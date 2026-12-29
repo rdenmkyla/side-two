@@ -1,4 +1,4 @@
-﻿# AGENTS.md — Side Two
+# AGENTS.md — Side Two
 
 ## Referensi
 - Baca `PRD.md` dan `DESIGN.md` sebelum sesi apa pun.
@@ -53,7 +53,7 @@
 - Setelah fitur selesai: centang PRD, catat hasil tes di bawah, lalu commit.
 
 ## Catatan Tes
-- Sesi 1: build + lint lolos; tes login manual menunggu VITE_SPOTIFY_CLIENT_ID
+- Sesi 1: LULUS - build + lint lolos; login PKCE berhasil, 10 artis teratas tampil (29 Des 2026)
 - Sesi 2: [belum]
 - Sesi 3: [belum]
 - Sesi 4: [belum]

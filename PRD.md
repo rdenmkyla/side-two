@@ -1,4 +1,4 @@
-﻿# Side Two — PRD
+# Side Two — PRD
 
 > Your taste, one layer deeper.
 
@@ -16,7 +16,7 @@ Mencari album baru yang cocok dengan selera sering membuat ragu di depan terlalu
 ## 4. Fitur Wajib + Kriteria Selesai
 
 ### Tahap 1 — Wajib
-- [ ] **Masuk dengan Spotify (PKCE)**
+- [x] **Masuk dengan Spotify (PKCE)**
   - Kriteria: klik "Masuk dengan Spotify" -> setujui scope `user-top-read` -> kembali ke app dengan token tersimpan; jika token kedaluwarsa, otomatis di-refresh.
 - [ ] **Pilihan seed (dari apa rekomendasi dicari)**
   - Kriteria: pengguna bisa memakai artis teratas dari Spotify, atau memilih sendiri artis/album/genre yang sedang atau pernah didengar.
