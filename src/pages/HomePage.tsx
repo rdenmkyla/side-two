@@ -1,18 +1,46 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { AlbumView } from '../components/AlbumView'
+import { GENRES, SetupPanel } from '../components/SetupPanel'
+import { LastfmError } from '../lib/lastfm'
+import {
+  RecommendationError,
+  RecommendationPool,
+  type Recommendation,
+  type RecommendationMode,
+} from '../lib/recommend'
 import { AuthError, hasStoredSession, isSpotifyConfigured, logout, startLogin } from '../lib/spotifyAuth'
 import { getTopArtists, type SpotifyArtist } from '../lib/spotifyApi'
 
-function pickImage(images: SpotifyArtist['images']): string | null {
-  if (!images || images.length === 0) return null
-  return images[2]?.url ?? images[1]?.url ?? images[0]?.url ?? null
+function describeError(err: unknown): string {
+  if (err instanceof AuthError || err instanceof LastfmError || err instanceof RecommendationError) {
+    return err.message
+  }
+  return 'Terjadi kesalahan. Silakan coba lagi.'
+}
+
+function isExpiredSession(err: unknown): err is AuthError {
+  return err instanceof AuthError && (err.code === 'NOT_LOGGED_IN' || err.code === 'SESSION_EXPIRED')
 }
 
 export function HomePage() {
   const [loggedIn, setLoggedIn] = useState<boolean>(() => hasStoredSession())
   const [artists, setArtists] = useState<SpotifyArtist[] | null>(null)
-  const [loading, setLoading] = useState<boolean>(() => hasStoredSession())
-  const [error, setError] = useState<string | null>(null)
+  const [artistsLoading, setArtistsLoading] = useState<boolean>(() => hasStoredSession())
+  const [artistsError, setArtistsError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const [loginError, setLoginError] = useState<string | null>(null)
+
+  const [mode, setMode] = useState<RecommendationMode>('similar')
+  const [selectedArtist, setSelectedArtist] = useState('')
+  const [customArtist, setCustomArtist] = useState('')
+  const [selectedGenre, setSelectedGenre] = useState(GENRES[0])
+
+  const [recommendation, setRecommendation] = useState<Recommendation | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [exhausted, setExhausted] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const poolRef = useRef<RecommendationPool | null>(null)
+  const runIdRef = useRef(0)
 
   useEffect(() => {
     if (!loggedIn) return
@@ -22,21 +50,25 @@ export function HomePage() {
       .then((result) => {
         if (cancelled) return
         setArtists(result)
-        setError(null)
-        setLoading(false)
+        setArtistsError(null)
+        setArtistsLoading(false)
+        setSelectedArtist((current) => {
+          if (current && result.some((artist) => artist.name === current)) return current
+          return result[0]?.name ?? ''
+        })
       })
       .catch((err: unknown) => {
         if (cancelled) return
         setArtists(null)
-        if (err instanceof AuthError) {
-          setError(err.message)
-          if (err.code === 'NOT_LOGGED_IN' || err.code === 'SESSION_EXPIRED') {
-            setLoggedIn(false)
-          }
-        } else {
-          setError('Terjadi kesalahan. Silakan coba lagi.')
+        setArtistsError(isExpiredSession(err) ? null : describeError(err))
+        setArtistsLoading(false)
+        if (isExpiredSession(err)) {
+          poolRef.current = null
+          setRecommendation(null)
+          setBusy(false)
+          setLoggedIn(false)
+          setLoginError(err.message)
         }
-        setLoading(false)
       })
 
     return () => {
@@ -45,26 +77,128 @@ export function HomePage() {
   }, [loggedIn, reloadKey])
 
   async function handleLogin() {
-    setError(null)
+    setLoginError(null)
     try {
       await startLogin()
     } catch (err) {
-      setError(err instanceof AuthError ? err.message : 'Tidak dapat memulai proses masuk.')
+      setLoginError(describeError(err))
     }
   }
 
-  function handleReload() {
-    setLoading(true)
-    setError(null)
+  function handleReloadArtists() {
+    setArtistsLoading(true)
+    setArtistsError(null)
     setReloadKey((key) => key + 1)
   }
 
+  function leaveToLogin(message: string) {
+    poolRef.current = null
+    runIdRef.current += 1
+    setRecommendation(null)
+    setBusy(false)
+    setExhausted(false)
+    setActionError(null)
+    setLoggedIn(false)
+    setLoginError(message)
+  }
+
   function handleLogout() {
+    poolRef.current = null
+    runIdRef.current += 1
     logout()
     setLoggedIn(false)
     setArtists(null)
-    setLoading(false)
-    setError(null)
+    setArtistsLoading(false)
+    setArtistsError(null)
+    setSelectedArtist('')
+    setCustomArtist('')
+    setRecommendation(null)
+    setBusy(false)
+    setExhausted(false)
+    setActionError(null)
+    setLoginError(null)
+  }
+
+  function handleModeChange(nextMode: RecommendationMode) {
+    setMode(nextMode)
+    setActionError(null)
+  }
+
+  function handleSelectArtist(name: string) {
+    setSelectedArtist(name)
+    setCustomArtist('')
+    setActionError(null)
+  }
+
+  function handleCustomArtistChange(value: string) {
+    setCustomArtist(value)
+    setActionError(null)
+  }
+
+  function handleSelectGenre(genre: string) {
+    setSelectedGenre(genre)
+    setActionError(null)
+  }
+
+  async function handleStart() {
+    const seed = mode === 'similar' ? customArtist.trim() || selectedArtist : selectedGenre
+    setActionError(null)
+    if (!seed) {
+      setActionError('Pilih artis terlebih dahulu.')
+      return
+    }
+
+    const runId = runIdRef.current + 1
+    runIdRef.current = runId
+    setBusy(true)
+    setExhausted(false)
+    const pool = new RecommendationPool(mode, mode === 'similar' ? seed : seed.toLowerCase())
+
+    try {
+      const first = await pool.next()
+      if (runIdRef.current !== runId) return
+      poolRef.current = pool
+      setRecommendation(first)
+      setBusy(false)
+      void pool.prefetch()
+    } catch (err) {
+      if (runIdRef.current !== runId) return
+      setBusy(false)
+      if (isExpiredSession(err)) {
+        leaveToLogin(err.message)
+        return
+      }
+      setActionError(describeError(err))
+    }
+  }
+
+  async function handleNext() {
+    const pool = poolRef.current
+    if (!pool) return
+    setActionError(null)
+    setBusy(true)
+
+    try {
+      const next = await pool.next()
+      setRecommendation(next)
+      setBusy(false)
+      void pool.prefetch()
+    } catch (err) {
+      setBusy(false)
+      if (isExpiredSession(err)) {
+        leaveToLogin(err.message)
+        return
+      }
+      if (err instanceof RecommendationError && err.code === 'EXHAUSTED') setExhausted(true)
+      setActionError(describeError(err))
+    }
+  }
+
+  function handleBack() {
+    poolRef.current = null
+    setRecommendation(null)
+    setExhausted(false)
+    setActionError(null)
   }
 
   return (
@@ -85,9 +219,9 @@ export function HomePage() {
             <button className="btn btn-primary" type="button" onClick={() => void handleLogin()}>
               Masuk dengan Spotify
             </button>
-            {error && (
+            {loginError && (
               <p className="error" role="alert">
-                {error}
+                {loginError}
               </p>
             )}
             {!isSpotifyConfigured() && (
@@ -97,51 +231,34 @@ export function HomePage() {
               </p>
             )}
           </section>
+        ) : recommendation ? (
+          <AlbumView
+            recommendation={recommendation}
+            busy={busy}
+            exhausted={exhausted}
+            error={actionError}
+            onChange={() => void handleNext()}
+            onBack={handleBack}
+          />
         ) : (
-          <section className="panel">
-            <p className="eyebrow">Terhubung ke Spotify</p>
-            <h1 className="title">Artis yang sering Anda dengarkan</h1>
-
-            {loading && <p className="muted">Memuat...</p>}
-
-            {!loading && error && (
-              <p className="error" role="alert">
-                {error}
-              </p>
-            )}
-
-            {!loading && !error && artists && artists.length === 0 && (
-              <p className="muted">Belum ada data artis. Dengarkan beberapa lagu di Spotify, lalu muat ulang.</p>
-            )}
-
-            {artists && artists.length > 0 && (
-              <ol className="artist-list">
-                {artists.map((artist, index) => {
-                  const image = pickImage(artist.images)
-                  return (
-                    <li key={artist.id} className="artist-item">
-                      <span className="artist-index">{String(index + 1).padStart(2, '0')}</span>
-                      {image ? (
-                        <img className="artist-thumb" src={image} alt="" width={40} height={40} loading="lazy" />
-                      ) : (
-                        <span className="artist-thumb artist-thumb-empty" aria-hidden="true" />
-                      )}
-                      <span className="artist-name">{artist.name}</span>
-                    </li>
-                  )
-                })}
-              </ol>
-            )}
-
-            <div className="actions">
-              <button className="btn btn-secondary" type="button" onClick={handleReload} disabled={loading}>
-                Muat ulang
-              </button>
-              <button className="btn btn-text" type="button" onClick={handleLogout}>
-                Keluar
-              </button>
-            </div>
-          </section>
+          <SetupPanel
+            artists={artists}
+            artistsLoading={artistsLoading}
+            artistsError={artistsError}
+            mode={mode}
+            onModeChange={handleModeChange}
+            selectedArtist={selectedArtist}
+            onSelectArtist={handleSelectArtist}
+            customArtist={customArtist}
+            onCustomArtistChange={handleCustomArtistChange}
+            selectedGenre={selectedGenre}
+            onSelectGenre={handleSelectGenre}
+            busy={busy}
+            error={actionError}
+            onStart={() => void handleStart()}
+            onReloadArtists={handleReloadArtists}
+            onLogout={handleLogout}
+          />
         )}
       </main>
 

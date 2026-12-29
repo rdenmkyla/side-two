@@ -1,4 +1,5 @@
-﻿import { AuthError, clearToken, getAccessToken } from './spotifyAuth'
+﻿import type { SpotifySearchAlbum } from './match'
+import { AuthError, clearToken, getAccessToken } from './spotifyAuth'
 
 export type SpotifyArtist = {
   id: string
@@ -11,38 +12,52 @@ type TopArtistsResponse = {
   items: SpotifyArtist[]
 }
 
-export async function getTopArtists(limit = 10): Promise<SpotifyArtist[]> {
+type SearchResponse = {
+  albums?: { items?: SpotifySearchAlbum[] }
+}
+
+async function spotifyGet<T>(path: string): Promise<T> {
   const token = await getAccessToken()
   if (!token) {
     throw new AuthError('Silakan masuk dengan Spotify terlebih dahulu.', 'NOT_LOGGED_IN')
   }
 
-  let res: Response
+  let response: Response
   try {
-    res = await fetch(`https://api.spotify.com/v1/me/top/artists?time_range=medium_term&limit=${limit}`, {
+    response = await fetch(`https://api.spotify.com/v1${path}`, {
       headers: { Authorization: `Bearer ${token}` },
     })
   } catch {
     throw new AuthError('Tidak dapat terhubung ke Spotify. Periksa koneksi internet Anda.', 'TOKEN_FAILED')
   }
 
-  if (res.status === 401) {
+  if (response.status === 401) {
     clearToken()
     throw new AuthError('Sesi berakhir. Silakan masuk kembali.', 'SESSION_EXPIRED')
   }
-  if (res.status === 403) {
+  if (response.status === 403) {
     throw new AuthError(
       'Akun ini belum terdaftar di User Management Spotify Developer Dashboard. Tambahkan email akun Anda terlebih dahulu.',
       'FORBIDDEN',
     )
   }
-  if (res.status === 429) {
+  if (response.status === 429) {
     throw new AuthError('Terlalu banyak permintaan ke Spotify. Tunggu sebentar lalu coba lagi.', 'TOKEN_FAILED')
   }
-  if (!res.ok) {
+  if (!response.ok) {
     throw new AuthError('Gagal membaca data Spotify. Coba lagi.', 'TOKEN_FAILED')
   }
 
-  const data = (await res.json()) as TopArtistsResponse
-  return data.items
+  return (await response.json()) as T
+}
+
+export async function getTopArtists(limit = 10): Promise<SpotifyArtist[]> {
+  const data = await spotifyGet<TopArtistsResponse>(`/me/top/artists?time_range=medium_term&limit=${limit}`)
+  return data.items ?? []
+}
+
+export async function searchAlbums(query: string): Promise<SpotifySearchAlbum[]> {
+  const params = new URLSearchParams({ q: query.slice(0, 250), type: 'album', limit: '10' })
+  const data = await spotifyGet<SearchResponse>(`/search?${params.toString()}`)
+  return data.albums?.items ?? []
 }
