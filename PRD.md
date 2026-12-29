@@ -42,7 +42,7 @@ Mencari album baru yang cocok dengan selera sering membuat ragu di depan terlalu
 ## 6. Logika Rekomendasi
 1. `GET /me/top/artists` (scope `user-top-read`) -> artis teratas pengguna.
 2. Genre album dari metadata genre Deezer.
-3. **Sesuai Selera:** Deezer `search/artist` -> `artist/{id}/related` -> `artist/{id}/albums` (urut fans).
+3. **Sesuai Selera:** Deezer `search/artist` -> `artist/{id}/related` -> `artist/{id}/albums` (urut fans). Jika artis terkait atau albumnya kosong di Deezer, pakai album populer artis seed sendiri (fallback).
 4. **Eksplorasi Genre:** genre pilihan pengguna -> daftar artis kurasi per genre -> album terpopuler tiap artis di Deezer (urut fans).
 5. Cocokkan album di Spotify: `GET /search?type=album` (fuzzy match judul + artis, verifikasi hasil).
 6. Buang single, album live/kompilasi/soundtrack, album yang sudah didengar, dan yang tidak disukai (hanya album studio).

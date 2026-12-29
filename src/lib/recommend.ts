@@ -1,4 +1,4 @@
-import { getArtistTopAlbums, getGenreTopAlbums, getSimilarArtists } from './deezer'
+import { getArtistTopAlbums, getArtistTopAlbumsByName, getGenreTopAlbums, getSimilarArtists } from './deezer'
 import { compact, isStudioAlbumTitle, normalizeArtist, normalizeTitle, pickAlbumMatch, type SpotifySearchAlbum } from './match'
 import { searchAlbums } from './spotifyApi'
 import { AuthError } from './spotifyAuth'
@@ -79,34 +79,55 @@ async function buildSimilarCandidates(seedArtist: string): Promise<Candidate[]> 
     .filter((artist) => artist.name.trim().length > 0 && compact(normalizeArtist(artist.name)) !== seedKey)
     .slice(0, SIMILAR_ARTIST_LIMIT)
 
-  if (similar.length === 0) return []
-
   const reason = `Direkomendasikan karena Anda mendengarkan ${seed}.`
-  const results = await Promise.allSettled(
-    similar.map(async (artist) => {
-      const albums = await getArtistTopAlbums(artist)
-      return albums
-        .filter((album) => isStudioAlbumTitle(album.title))
-        .slice(0, ALBUMS_PER_ARTIST)
-        .map<Candidate>((album) => ({
-          title: album.title,
-          artist: album.artist || artist.name,
-          genre: album.genre,
-          reason,
-        }))
-    }),
-  )
+  let relatedError: unknown = null
 
-  const fulfilled = results.filter(
-    (result): result is PromiseFulfilledResult<Candidate[]> => result.status === 'fulfilled',
-  )
-  if (fulfilled.length === 0) {
+  if (similar.length > 0) {
+    const results = await Promise.allSettled(
+      similar.map(async (artist) => {
+        const albums = await getArtistTopAlbums(artist)
+        return albums
+          .filter((album) => isStudioAlbumTitle(album.title))
+          .slice(0, ALBUMS_PER_ARTIST)
+          .map<Candidate>((album) => ({
+            title: album.title,
+            artist: album.artist || artist.name,
+            genre: album.genre,
+            reason,
+          }))
+      }),
+    )
+
+    const fulfilled = results.filter(
+      (result): result is PromiseFulfilledResult<Candidate[]> => result.status === 'fulfilled',
+    )
+    const relatedCandidates = dedupeCandidates(fulfilled.flatMap((result) => result.value))
+    if (relatedCandidates.length > 0) return shuffle(relatedCandidates)
+
     const rejected = results.find((result): result is PromiseRejectedResult => result.status === 'rejected')
-    if (rejected) throw rejected.reason
-    return []
+    if (rejected) relatedError = rejected.reason
   }
 
-  return shuffle(dedupeCandidates(fulfilled.flatMap((result) => result.value)))
+  // Deezer tidak selalu punya data artis terkait (mis. Kelompok Penerbang Roket):
+  // pakai album populer dari artis seed sendiri agar rekomendasi tetap tersedia.
+  try {
+    const albums = await getArtistTopAlbumsByName(seed)
+    const fallback = albums
+      .filter((album) => isStudioAlbumTitle(album.title) && album.title.length > 0)
+      .map<Candidate>((album) => ({
+        title: album.title,
+        artist: album.artist || seed,
+        genre: album.genre,
+        reason,
+      }))
+    if (fallback.length > 0) return shuffle(dedupeCandidates(fallback))
+  } catch (err) {
+    if (relatedError) throw relatedError
+    throw err
+  }
+
+  if (relatedError) throw relatedError
+  return []
 }
 
 async function buildGenreCandidates(tag: string): Promise<Candidate[]> {

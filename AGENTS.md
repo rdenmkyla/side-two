@@ -24,7 +24,7 @@
 
 ### Sesi 2 — Rekomendasi (Sesuai Selera & Eksplorasi Genre)
 - [ ] Netlify Function proxy Deezer API publik (tanpa API key; tidak ada rahasia di browser).
-- [ ] Mode Sesuai Selera: seed -> artis mirip Deezer -> album populer -> cocokkan Spotify search.
+- [ ] Mode Sesuai Selera: seed -> artis mirip Deezer -> album populer -> cocokkan Spotify search (fallback album artis seed bila artis terkait Deezer kosong).
 - [ ] Mode Eksplorasi Genre: pilih genre -> artis kurasi genre -> album populer Deezer -> cocokkan Spotify search.
 - [ ] Buang single, album live/kompilasi/soundtrack, album sudah didengar, yang tidak disukai; pilih acak (hanya album studio).
 - [ ] Kartu album satu fokus + alasan rekomendasi sesuai `DESIGN.md`.

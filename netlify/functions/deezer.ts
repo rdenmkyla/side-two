@@ -1,7 +1,7 @@
 const DEEZER_API = 'https://api.deezer.com'
 const CACHE_TTL_MS = 10 * 60 * 1000
 const MAX_ALBUMS_PER_ARTIST = 8
-const ARTIST_SEARCH_LIMIT = 5
+const ARTIST_SEARCH_LIMIT = 25
 
 class ProxyError extends Error {
   status: number
@@ -18,13 +18,14 @@ class ProxyError extends Error {
 type CacheEntry = { expiresAt: number; payload: unknown }
 const cache = new Map<string, CacheEntry>()
 
-type RawArtist = { id?: number | string; name?: string }
+type RawArtist = { id?: number | string; name?: string; nb_fan?: number; fans?: number }
 type RawAlbum = {
   id?: number
   title?: string
   record_type?: string
   genre_id?: number
   fans?: number
+  artist?: RawArtist
 }
 type AlbumCandidate = { title: string; artist: string; genre: string | null }
 type ArtistRef = { id: number; name: string }
@@ -249,18 +250,29 @@ function toArtist(value: RawArtist | null | undefined): ArtistRef | null {
   return { id, name }
 }
 
+function artistPopularity(value: RawArtist): number {
+  return Math.max(Number(value.nb_fan) || 0, Number(value.fans) || 0)
+}
+
 function pickArtist(items: RawArtist[], target: string): ArtistRef | null {
   const key = normalizeName(target)
-  const artists = items.map(toArtist).filter((item): item is ArtistRef => item !== null)
-  if (!key || artists.length === 0) return null
-  return (
-    artists.find((artist) => normalizeName(artist.name) === key) ??
-    artists.find((artist) => {
-      const candidate = normalizeName(artist.name)
-      return candidate.length >= 4 && (` ${candidate} `.includes(` ${key} `) || ` ${key} `.includes(` ${candidate} `))
-    }) ??
-    artists[0]
-  )
+  const candidates = items.flatMap((raw, index) => {
+    const artist = toArtist(raw)
+    return artist ? [{ artist, fans: artistPopularity(raw), index }] : []
+  })
+  if (!key || candidates.length === 0) return null
+
+  const exact = candidates.filter(({ artist }) => normalizeName(artist.name) === key)
+  if (exact.length > 0) {
+    exact.sort((left, right) => right.fans - left.fans || left.index - right.index)
+    return exact[0].artist
+  }
+
+  const contained = candidates.find(({ artist }) => {
+    const candidate = normalizeName(artist.name)
+    return candidate.length >= 4 && (` ${candidate} `.includes(` ${key} `) || ` ${key} `.includes(` ${candidate} `))
+  })
+  return contained?.artist ?? candidates[0].artist
 }
 
 async function deezerGet<T>(path: string): Promise<T> {
@@ -329,6 +341,44 @@ function isStudioAlbumTitle(title: string): boolean {
   return !LIVE_TITLE_PATTERN.test(value) && !NON_STUDIO_TITLE_PATTERN.test(value)
 }
 
+function artistNameMatches(candidate: string, target: string): boolean {
+  const targetKey = normalizeName(target)
+  if (!targetKey) return false
+  if (normalizeName(candidate) === targetKey) return true
+  return candidate
+    .split(/[,&/]|\bfeat\.?\b|\bfeaturing\b|\bwith\b|\bx\b/i)
+    .some((part) => normalizeName(part) === targetKey)
+}
+
+async function searchAlbumsByArtist(artistName: string): Promise<AlbumCandidate[]> {
+  const name = artistName.trim().slice(0, 100)
+  if (!name) return []
+  return cached(`album-search:${normalizeName(name)}`, async () => {
+    const data = await deezerGet<{ data?: RawAlbum[] }>(
+      `/search/album?q=${encodeURIComponent(name)}&limit=100`,
+    )
+    const seen = new Set<string>()
+    const albums: AlbumCandidate[] = []
+    for (const album of data.data ?? []) {
+      if (album.record_type !== 'album') continue
+      const title = typeof album.title === 'string' ? album.title.trim() : ''
+      if (!title || !isStudioAlbumTitle(title)) continue
+      const artist = typeof album.artist?.name === 'string' ? album.artist.name.trim() : ''
+      if (!artist || !artistNameMatches(artist, name)) continue
+      const dedupeKey = `${normalizeName(title)}|${normalizeName(artist)}`
+      if (seen.has(dedupeKey)) continue
+      seen.add(dedupeKey)
+      albums.push({
+        title,
+        artist,
+        genre: typeof album.genre_id === 'number' ? (GENRE_NAMES[album.genre_id] ?? null) : null,
+      })
+      if (albums.length >= MAX_ALBUMS_PER_ARTIST) break
+    }
+    return albums
+  })
+}
+
 async function getArtistAlbums(artist: ArtistRef): Promise<AlbumCandidate[]> {
   return cached(`artist-albums:${artist.id}`, async () => {
     const data = await deezerGet<{ data?: RawAlbum[] }>(`/artist/${artist.id}/albums?limit=100`)
@@ -386,8 +436,17 @@ async function resolveArtistFromParams(url: URL): Promise<ArtistRef | null> {
 
 async function artistAlbumsAction(url: URL): Promise<unknown> {
   const artist = await resolveArtistFromParams(url)
+  if (artist) {
+    const albums = await getArtistAlbums(artist)
+    if (albums.length > 0) return { albums }
+  }
+  const nameParam = getParam(url, 'artist')
+  if (nameParam) {
+    const fallback = await searchAlbumsByArtist(nameParam)
+    if (fallback.length > 0) return { albums: fallback }
+  }
   if (!artist) throw new ProxyError(404, 'ARTIST_NOT_FOUND', 'Artis tidak ditemukan di Deezer.')
-  return { albums: await getArtistAlbums(artist) }
+  return { albums: [] }
 }
 
 async function genreAlbums(url: URL): Promise<unknown> {

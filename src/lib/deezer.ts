@@ -59,6 +59,14 @@ export async function getArtistTopAlbums(artist: { id: string; name: string }): 
   return data.albums
 }
 
+export async function getArtistTopAlbumsByName(artist: string): Promise<DeezerAlbum[]> {
+  const data = await request<{ albums: DeezerAlbum[] }>({
+    action: 'artist-albums',
+    artist,
+  })
+  return data.albums
+}
+
 export async function getGenreTopAlbums(genre: string): Promise<DeezerAlbum[]> {
   const data = await request<{ albums: DeezerAlbum[] }>({ action: 'genre-albums', genre })
   return data.albums
