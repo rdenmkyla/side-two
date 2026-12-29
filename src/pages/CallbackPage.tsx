@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AuthError, completeLogin } from '../lib/spotifyAuth'
 
 type Props = {
@@ -65,7 +65,7 @@ export function CallbackPage({ onDone }: Props) {
           )}
         </section>
       </main>
-      <footer className="footer">Data dari Spotify dan Last.fm.</footer>
+      <footer className="footer">Data dari Spotify dan Deezer.</footer>
     </div>
   )
 }

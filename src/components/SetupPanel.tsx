@@ -2,18 +2,18 @@ import type { RecommendationMode } from '../lib/recommend'
 import type { SpotifyArtist } from '../lib/spotifyApi'
 
 export const GENRES = [
-  'Indie Rock',
-  'Alternative Rock',
-  'Rock',
   'Pop',
-  'Jazz',
+  'Rock',
   'Hip Hop',
-  'Electronic',
+  'R&B',
+  'Alternative',
+  'Electro',
   'Folk',
+  'Jazz',
   'Metal',
-  'Soul',
-  'Ambient',
-  'Dangdut',
+  'Soul & Funk',
+  'Reggae',
+  'Blues',
 ]
 
 type Props = {

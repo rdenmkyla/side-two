@@ -1,4 +1,4 @@
-import { getArtistTopAlbums, getArtistTopTags, getGenreTopAlbums, getSimilarArtists } from './lastfm'
+import { getArtistTopAlbums, getGenreTopAlbums, getSimilarArtists } from './deezer'
 import { compact, normalizeArtist, normalizeTitle, pickAlbumMatch, type SpotifySearchAlbum } from './match'
 import { searchAlbums } from './spotifyApi'
 import { AuthError } from './spotifyAuth'
@@ -84,15 +84,11 @@ async function buildSimilarCandidates(seedArtist: string): Promise<Candidate[]> 
   const reason = `Direkomendasikan karena Anda mendengarkan ${seed}.`
   const results = await Promise.allSettled(
     similar.map(async (artist) => {
-      const [albums, tags] = await Promise.all([
-        getArtistTopAlbums(artist.name),
-        getArtistTopTags(artist.name).catch(() => []),
-      ])
-      const genre = tags[0]?.name ? titleCase(tags[0].name) : null
+      const albums = await getArtistTopAlbums(artist)
       return albums.slice(0, ALBUMS_PER_ARTIST).map<Candidate>((album) => ({
         title: album.title,
         artist: album.artist || artist.name,
-        genre,
+        genre: album.genre,
         reason,
       }))
     }),
@@ -123,7 +119,7 @@ async function buildGenreCandidates(tag: string): Promise<Candidate[]> {
       .map((album) => ({ title: album.title, artist: album.artist, genre: label, reason })),
   )
 
-  // Eksplorasi menampilkan album populer dulu: acak hanya di dalam blok kecil sesuai peringkat Last.fm.
+  // Eksplorasi menampilkan album populer dulu: acak hanya di dalam blok kecil sesuai peringkat Deezer.
   const ordered: Candidate[] = []
   for (let index = 0; index < candidates.length; index += GENRE_CHUNK_SIZE) {
     ordered.push(...shuffle(candidates.slice(index, index + GENRE_CHUNK_SIZE)))

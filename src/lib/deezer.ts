@@ -1,0 +1,65 @@
+export type SimilarArtist = {
+  id: string
+  name: string
+}
+
+export type DeezerAlbum = {
+  title: string
+  artist: string
+  genre: string | null
+}
+
+export class DeezerError extends Error {
+  code: string
+
+  constructor(message: string, code: string) {
+    super(message)
+    this.name = 'DeezerError'
+    this.code = code
+  }
+}
+
+async function request<T>(params: Record<string, string>): Promise<T> {
+  let response: Response
+  try {
+    response = await fetch(`/api/deezer?${new URLSearchParams(params).toString()}`)
+  } catch {
+    throw new DeezerError('Tidak dapat terhubung ke layanan rekomendasi. Periksa koneksi internet Anda.', 'NETWORK')
+  }
+
+  let body: unknown
+  try {
+    body = await response.json()
+  } catch {
+    throw new DeezerError('Respons layanan rekomendasi tidak valid.', 'BAD_RESPONSE')
+  }
+
+  if (!response.ok) {
+    const failure = body as { error?: string; message?: string }
+    throw new DeezerError(
+      failure.message || 'Layanan rekomendasi sedang bermasalah. Coba lagi.',
+      failure.error || 'DEEZER_ERROR',
+    )
+  }
+
+  return body as T
+}
+
+export async function getSimilarArtists(artist: string): Promise<SimilarArtist[]> {
+  const data = await request<{ artists: SimilarArtist[] }>({ action: 'similar-artists', artist })
+  return data.artists
+}
+
+export async function getArtistTopAlbums(artist: { id: string; name: string }): Promise<DeezerAlbum[]> {
+  const data = await request<{ albums: DeezerAlbum[] }>({
+    action: 'artist-albums',
+    artistId: artist.id,
+    artist: artist.name,
+  })
+  return data.albums
+}
+
+export async function getGenreTopAlbums(genre: string): Promise<DeezerAlbum[]> {
+  const data = await request<{ albums: DeezerAlbum[] }>({ action: 'genre-albums', genre })
+  return data.albums
+}

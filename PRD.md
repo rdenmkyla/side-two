@@ -21,9 +21,9 @@ Mencari album baru yang cocok dengan selera sering membuat ragu di depan terlalu
 - [ ] **Pilihan seed (dari apa rekomendasi dicari)**
   - Kriteria: pengguna bisa memakai artis teratas dari Spotify, atau memilih sendiri artis/album/genre yang sedang atau pernah didengar.
 - [ ] **Mode Sesuai Selera**
-  - Kriteria: dari seed, ambil artis mirip (Last.fm `artist.getSimilar`) dan albumnya (`artist.getTopAlbums`), cocokkan ke Spotify, tampilkan satu album.
+  - Kriteria: dari seed, ambil artis mirip (Deezer related artists) dan album populernya, cocokkan ke Spotify, tampilkan satu album.
 - [ ] **Mode Eksplorasi Genre**
-  - Kriteria: pengguna memilih genre (atau memakai saran genre dari profil); tampilkan album populer dulu (`tag.getTopAlbums`), bukan langsung yang niche.
+  - Kriteria: pengguna memilih genre; tampilkan album populer dulu dari artis kurasi genre tersebut di Deezer, bukan langsung yang niche.
 - [ ] **Kartu album satu fokus**
   - Kriteria: menampilkan sampul, judul, artis, tahun, genre, dan **alasan rekomendasi** (contoh: "Direkomendasikan karena Anda mendengarkan The Adams.").
 - [ ] **Aksi**: Buka di Spotify (link langsung ke album), Ganti Rekomendasi, Sudah Pernah Didengar, Simpan Album.
@@ -41,20 +41,20 @@ Mencari album baru yang cocok dengan selera sering membuat ragu di depan terlalu
 
 ## 6. Logika Rekomendasi
 1. `GET /me/top/artists` (scope `user-top-read`) -> artis teratas pengguna.
-2. Genre tiap artis dari Last.fm `artist.getTopTags`.
-3. **Sesuai Selera:** `artist.getSimilar` -> `artist.getTopAlbums`.
-4. **Eksplorasi Genre:** pilih genre yang jarang muncul di profil tapi berdekatan, atau genre pilihan pengguna -> `tag.getTopAlbums`.
+2. Genre album dari metadata genre Deezer.
+3. **Sesuai Selera:** Deezer `search/artist` -> `artist/{id}/related` -> `artist/{id}/albums` (urut fans).
+4. **Eksplorasi Genre:** genre pilihan pengguna -> daftar artis kurasi per genre -> album terpopuler tiap artis di Deezer (urut fans).
 5. Cocokkan album di Spotify: `GET /search?type=album` (fuzzy match judul + artis, verifikasi hasil).
 6. Buang single, album yang sudah didengar, dan yang tidak disukai.
 7. Pilih satu secara acak; simpan alasan asal-usul rekomendasi.
 
 ## 7. Batasan Teknis
 - **Jangan pakai** endpoint Spotify `recommendations`, `related-artists`, `audio-features`.
-- Jangan andalkan field `genres` Spotify; genre dari Last.fm.
+- Jangan andalkan field `genres` Spotify; genre dari Deezer.
 - Spotify Personal tier: pemilik wajib Premium, maksimal 5 pengguna tambahan di User Management, ada kuota/rate limit.
 - Login Authorization Code with PKCE; **tanpa Client Secret** di kode.
 - Redirect URI: HTTPS (Netlify) atau loopback `http://127.0.0.1:<port>/callback` (bukan `localhost`).
-- API key Last.fm disimpan sebagai environment variable di Netlify Function, tidak pernah dikirim ke browser.
+- Deezer API publik dipakai lewat proxy Netlify Function (tanpa API key); tidak ada rahasia sumber rekomendasi yang dikirim ke browser.
 - Cek dokumentasi resmi Spotify terbaru sebelum menulis kode (tier/endpoint bisa berubah).
 
 ## 8. Data & Penyimpanan
@@ -71,11 +71,11 @@ Mencari album baru yang cocok dengan selera sering membuat ragu di depan terlalu
 - Mobile-first, minimalis, terang; satu album jadi fokus. Lihat `DESIGN.md`.
 - Satu halaman = satu keputusan utama, tanpa katalog panjang.
 - Teks antarmuka formal dan singkat; nama produk, tagline, dan judul album berbahasa Inggris/asalnya.
-- Cantumkan atribusi data Spotify dan Last.fm.
+- Cantumkan atribusi data Spotify dan Deezer.
 
 ## 11. Stack Teknis
 - Vite + React + TypeScript.
-- Netlify (static + Netlify Functions) untuk proxy Last.fm dan deploy.
+- Netlify (static + Netlify Functions) untuk proxy Deezer dan deploy.
 - Perintah: `npm.cmd run dev`, `npm.cmd run build`, `npm.cmd run lint`.
 
 ## 12. Strategi Tes
@@ -87,5 +87,6 @@ Mencari album baru yang cocok dengan selera sering membuat ragu di depan terlalu
 - Seed menyertakan "lagi dengerin apa/album yang pernah didengar" agar tidak mulai dari kosong (dari diskusi).
 - Eksplorasi genre menampilkan album populer dulu, baru bisa lebih niche.
 - Menu "Suka" masuk Tahap 2, tetapi struktur data `liked` sudah disiapkan.
-- Daftar genre untuk kondisi kosong: pakai tag Last.fm populer yang dikurasi.
+- Daftar genre untuk kondisi kosong: pakai genre Deezer yang dikurasi beserta artis populer per genre.
+- Sumber rekomendasi: Deezer API publik (tanpa API key) menggantikan Last.fm karena pendaftaran akun Last.fm tidak dapat diakses; disetujui pemilik proyek (29 Des 2026).
 - Tema visual final menunggu referensi desain dari pemilik proyek.

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AlbumView } from '../components/AlbumView'
 import { GENRES, SetupPanel } from '../components/SetupPanel'
-import { LastfmError } from '../lib/lastfm'
+import { DeezerError } from '../lib/deezer'
 import {
   RecommendationError,
   RecommendationPool,
@@ -12,7 +12,7 @@ import { AuthError, hasStoredSession, isSpotifyConfigured, logout, startLogin } 
 import { getTopArtists, type SpotifyArtist } from '../lib/spotifyApi'
 
 function describeError(err: unknown): string {
-  if (err instanceof AuthError || err instanceof LastfmError || err instanceof RecommendationError) {
+  if (err instanceof AuthError || err instanceof DeezerError || err instanceof RecommendationError) {
     return err.message
   }
   return 'Terjadi kesalahan. Silakan coba lagi.'
@@ -262,7 +262,7 @@ export function HomePage() {
         )}
       </main>
 
-      <footer className="footer">Data dari Spotify dan Last.fm.</footer>
+      <footer className="footer">Data dari Spotify dan Deezer.</footer>
     </div>
   )
 }

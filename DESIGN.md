@@ -1,4 +1,4 @@
-﻿# Side Two — DESIGN.md
+# Side Two — DESIGN.md
 
 > Pedoman visual. Tema terang, minimalis, tanpa AI slop.
 
@@ -55,7 +55,7 @@
 
 ## 8. Konten
 - Nama: "Side Two". Tagline: "Your taste, one layer deeper."
-- Atribusi wajib di footer: "Data dari Spotify dan Last.fm".
+- Atribusi wajib di footer: "Data dari Spotify dan Deezer".
 - Nada teks: formal, singkat, tanpa seruan berlebihan.
 - Contoh alasan: "Direkomendasikan karena Anda mendengarkan The Adams."
 - Kondisi kosong: ajakan singkat memilih genre atau seed.

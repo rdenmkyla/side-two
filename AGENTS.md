@@ -23,13 +23,13 @@
 - Commit: `feat: spotify pkce auth and top artists`
 
 ### Sesi 2 — Rekomendasi (Sesuai Selera & Eksplorasi Genre)
-- [ ] Netlify Function proxy Last.fm (API key di env, tidak bocor ke browser).
-- [ ] Mode Sesuai Selera: seed -> `artist.getSimilar` -> `artist.getTopAlbums` -> cocokkan Spotify search.
-- [ ] Mode Eksplorasi Genre: pilih genre -> `tag.getTopAlbums` -> cocokkan Spotify search.
+- [ ] Netlify Function proxy Deezer API publik (tanpa API key; tidak ada rahasia di browser).
+- [ ] Mode Sesuai Selera: seed -> artis mirip Deezer -> album populer -> cocokkan Spotify search.
+- [ ] Mode Eksplorasi Genre: pilih genre -> artis kurasi genre -> album populer Deezer -> cocokkan Spotify search.
 - [ ] Buang single, album sudah didengar, yang tidak disukai; pilih acak.
 - [ ] Kartu album satu fokus + alasan rekomendasi sesuai `DESIGN.md`.
 - Tes: tiap mode menampilkan album + alasan; album yang di-mark heard tidak muncul lagi.
-- Commit: `feat: recommendation engine and album card`
+- Commit: `feat: recommendation engine and album card` (sumber diganti Deezer: `refactor: switch recommendation source to deezer`).
 
 ### Sesi 3 — Aksi album
 - [ ] Buka di Spotify (link langsung ke album).
