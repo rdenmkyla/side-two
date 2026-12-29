@@ -10,6 +10,14 @@ import {
 } from '../lib/recommend'
 import { AuthError, hasStoredSession, isSpotifyConfigured, logout, startLogin } from '../lib/spotifyAuth'
 import { getTopArtists, type SpotifyArtist } from '../lib/spotifyApi'
+import {
+  readLibrary,
+  toggleDisliked,
+  toggleHeard,
+  toggleLiked,
+  toggleSaved,
+  type LibraryState,
+} from '../lib/storage'
 
 function describeError(err: unknown): string {
   if (err instanceof AuthError || err instanceof DeezerError || err instanceof RecommendationError) {
@@ -22,7 +30,11 @@ function isExpiredSession(err: unknown): err is AuthError {
   return err instanceof AuthError && (err.code === 'NOT_LOGGED_IN' || err.code === 'SESSION_EXPIRED')
 }
 
-export function HomePage() {
+type Props = {
+  onOpenCollection: () => void
+}
+
+export function HomePage({ onOpenCollection }: Props) {
   const [loggedIn, setLoggedIn] = useState<boolean>(() => hasStoredSession())
   const [artists, setArtists] = useState<SpotifyArtist[] | null>(null)
   const [artistsLoading, setArtistsLoading] = useState<boolean>(() => hasStoredSession())
@@ -36,6 +48,7 @@ export function HomePage() {
   const [selectedGenre, setSelectedGenre] = useState(GENRES[0])
 
   const [recommendation, setRecommendation] = useState<Recommendation | null>(null)
+  const [library, setLibrary] = useState<LibraryState>(() => readLibrary())
   const [busy, setBusy] = useState(false)
   const [exhausted, setExhausted] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -201,10 +214,43 @@ export function HomePage() {
     setActionError(null)
   }
 
+  function handleToggleSaved() {
+    if (!recommendation) return
+    setLibrary(toggleSaved(recommendation.album.id))
+  }
+
+  function handleToggleHeard() {
+    if (!recommendation) return
+    setLibrary(toggleHeard(recommendation.album.id))
+  }
+
+  function handleToggleLiked() {
+    if (!recommendation) return
+    setLibrary(toggleLiked(recommendation.album.id))
+  }
+
+  function handleToggleDisliked() {
+    if (!recommendation) return
+    setLibrary(toggleDisliked(recommendation.album.id))
+  }
+
+  const currentId = recommendation?.album.id ?? null
+  const saved = currentId !== null && library.saved.includes(currentId)
+  const heard = currentId !== null && library.heard.includes(currentId)
+  const liked = currentId !== null && library.liked.includes(currentId)
+  const disliked = currentId !== null && library.disliked.includes(currentId)
+
   return (
     <div className="page">
       <header className="site-header">
-        <span className="brand">Side Two</span>
+        <div className="brand-row">
+          <span className="brand">Side Two</span>
+          {loggedIn && (
+            <button className="nav-link" type="button" onClick={onOpenCollection}>
+              Koleksi
+            </button>
+          )}
+        </div>
         <span className="brand-tag">Your taste, one layer deeper.</span>
       </header>
 
@@ -237,6 +283,14 @@ export function HomePage() {
             busy={busy}
             exhausted={exhausted}
             error={actionError}
+            saved={saved}
+            heard={heard}
+            liked={liked}
+            disliked={disliked}
+            onToggleSaved={handleToggleSaved}
+            onToggleHeard={handleToggleHeard}
+            onToggleLiked={handleToggleLiked}
+            onToggleDisliked={handleToggleDisliked}
             onChange={() => void handleNext()}
             onBack={handleBack}
           />

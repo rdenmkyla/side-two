@@ -10,11 +10,34 @@ type Props = {
   busy: boolean
   exhausted: boolean
   error: string | null
+  saved: boolean
+  heard: boolean
+  liked: boolean
+  disliked: boolean
+  onToggleSaved: () => void
+  onToggleHeard: () => void
+  onToggleLiked: () => void
+  onToggleDisliked: () => void
   onChange: () => void
   onBack: () => void
 }
 
-export function AlbumView({ recommendation, busy, exhausted, error, onChange, onBack }: Props) {
+export function AlbumView({
+  recommendation,
+  busy,
+  exhausted,
+  error,
+  saved,
+  heard,
+  liked,
+  disliked,
+  onToggleSaved,
+  onToggleHeard,
+  onToggleLiked,
+  onToggleDisliked,
+  onChange,
+  onBack,
+}: Props) {
   const { album, reason, mode } = recommendation
   const artistLine = album.artists.join(', ')
   const meta = [album.year, album.genre].filter((value): value is string => Boolean(value))
@@ -52,6 +75,46 @@ export function AlbumView({ recommendation, busy, exhausted, error, onChange, on
         <a className="btn btn-primary btn-block" href={album.spotifyUrl} target="_blank" rel="noopener noreferrer">
           Buka di Spotify
         </a>
+
+        <div className="action-grid">
+          <button
+            className={`chip action-chip${saved ? ' chip-active' : ''}`}
+            type="button"
+            aria-pressed={saved}
+            onClick={onToggleSaved}
+            disabled={busy}
+          >
+            {saved ? 'Tersimpan' : 'Simpan'}
+          </button>
+          <button
+            className={`chip action-chip${heard ? ' chip-active' : ''}`}
+            type="button"
+            aria-pressed={heard}
+            onClick={onToggleHeard}
+            disabled={busy}
+          >
+            Sudah Didengar
+          </button>
+          <button
+            className={`chip action-chip${liked ? ' chip-active' : ''}`}
+            type="button"
+            aria-pressed={liked}
+            onClick={onToggleLiked}
+            disabled={busy}
+          >
+            {liked ? 'Disukai' : 'Suka'}
+          </button>
+          <button
+            className={`chip action-chip${disliked ? ' chip-active' : ''}`}
+            type="button"
+            aria-pressed={disliked}
+            onClick={onToggleDisliked}
+            disabled={busy}
+          >
+            Tidak Suka
+          </button>
+        </div>
+
         <button className="btn btn-secondary btn-block" type="button" onClick={onChange} disabled={busy || exhausted}>
           {busy ? 'Mencari album lain...' : exhausted ? 'Rekomendasi habis' : 'Ganti Rekomendasi'}
         </button>
