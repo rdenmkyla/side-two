@@ -317,13 +317,28 @@ async function findArtist(name: string): Promise<ArtistRef | null> {
   })
 }
 
+const LIVE_TITLE_PATTERN =
+  /(?:[[(][^)\]]*\blive\b[^)\]]*[)\]]|\bunplugged\b|\blivestream\b|\blive\s*stream\b|\blive\s*[-–—:/]\s*|\blive\s+(?:at|from|in|on|after|acoustic|session|sessions|performance|concert|show|broadcast|recording|recordings|album|versions?)\b|\b(?:live|alive)\s+(?:19|20)\d{2}\b|\b(?:in concert|en concert|en vivo|ao vivo|live album|live session|live sessions|live recording|live recordings|concert recording|tour edition|bbc sessions?|peel sessions?)\b|\blive[\s.!]*$)/i
+
+const NON_STUDIO_TITLE_PATTERN =
+  /\b(greatest hits|best of|the essential|essentials|anthology|retrospective|rarities|b-sides|definitive collection|ultimate collection|singles collection|hits collection|superhits|collections?|hits|singles|dj mix|remixes|original soundtrack|soundtrack|motion picture|tv series)\b/i
+
+function isStudioAlbumTitle(title: string): boolean {
+  const value = title.trim()
+  if (!value) return false
+  return !LIVE_TITLE_PATTERN.test(value) && !NON_STUDIO_TITLE_PATTERN.test(value)
+}
+
 async function getArtistAlbums(artist: ArtistRef): Promise<AlbumCandidate[]> {
   return cached(`artist-albums:${artist.id}`, async () => {
     const data = await deezerGet<{ data?: RawAlbum[] }>(`/artist/${artist.id}/albums?limit=100`)
     return (data.data ?? [])
       .filter(
         (album) =>
-          album.record_type === 'album' && typeof album.title === 'string' && album.title.trim().length > 0,
+          album.record_type === 'album' &&
+          typeof album.title === 'string' &&
+          album.title.trim().length > 0 &&
+          isStudioAlbumTitle(album.title),
       )
       .sort((left, right) => (Number(right.fans) || 0) - (Number(left.fans) || 0))
       .slice(0, MAX_ALBUMS_PER_ARTIST)

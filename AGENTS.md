@@ -26,7 +26,7 @@
 - [ ] Netlify Function proxy Deezer API publik (tanpa API key; tidak ada rahasia di browser).
 - [ ] Mode Sesuai Selera: seed -> artis mirip Deezer -> album populer -> cocokkan Spotify search.
 - [ ] Mode Eksplorasi Genre: pilih genre -> artis kurasi genre -> album populer Deezer -> cocokkan Spotify search.
-- [ ] Buang single, album sudah didengar, yang tidak disukai; pilih acak.
+- [ ] Buang single, album live/kompilasi/soundtrack, album sudah didengar, yang tidak disukai; pilih acak (hanya album studio).
 - [ ] Kartu album satu fokus + alasan rekomendasi sesuai `DESIGN.md`.
 - Tes: tiap mode menampilkan album + alasan; album yang di-mark heard tidak muncul lagi.
 - Commit: `feat: recommendation engine and album card` (sumber diganti Deezer: `refactor: switch recommendation source to deezer`).
@@ -35,6 +35,7 @@
 - [ ] Buka di Spotify (link langsung ke album).
 - [ ] Simpan Album, Sudah Pernah Didengar, Suka / Tidak Suka, Ganti Rekomendasi.
 - [ ] Update `localStorage` kunci `side-two:v1`.
+- [ ] Halaman `/koleksi` menampilkan album tersimpan dengan aksi buka di Spotify dan hapus.
 - Tes: aksi tersimpan setelah refresh; Ganti Rekomendasi memberi album berbeda.
 - Commit: `feat: album actions and local storage`
 

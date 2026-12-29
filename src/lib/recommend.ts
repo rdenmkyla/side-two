@@ -1,5 +1,5 @@
 import { getArtistTopAlbums, getGenreTopAlbums, getSimilarArtists } from './deezer'
-import { compact, normalizeArtist, normalizeTitle, pickAlbumMatch, type SpotifySearchAlbum } from './match'
+import { compact, isStudioAlbumTitle, normalizeArtist, normalizeTitle, pickAlbumMatch, type SpotifySearchAlbum } from './match'
 import { searchAlbums } from './spotifyApi'
 import { AuthError } from './spotifyAuth'
 import { readLibrary } from './storage'
@@ -85,12 +85,15 @@ async function buildSimilarCandidates(seedArtist: string): Promise<Candidate[]> 
   const results = await Promise.allSettled(
     similar.map(async (artist) => {
       const albums = await getArtistTopAlbums(artist)
-      return albums.slice(0, ALBUMS_PER_ARTIST).map<Candidate>((album) => ({
-        title: album.title,
-        artist: album.artist || artist.name,
-        genre: album.genre,
-        reason,
-      }))
+      return albums
+        .filter((album) => isStudioAlbumTitle(album.title))
+        .slice(0, ALBUMS_PER_ARTIST)
+        .map<Candidate>((album) => ({
+          title: album.title,
+          artist: album.artist || artist.name,
+          genre: album.genre,
+          reason,
+        }))
     }),
   )
 
@@ -115,7 +118,7 @@ async function buildGenreCandidates(tag: string): Promise<Candidate[]> {
   const reason = `Direkomendasikan karena Anda memilih genre ${label}.`
   const candidates = dedupeCandidates(
     albums
-      .filter((album) => album.title.length > 0 && album.artist.length > 0)
+      .filter((album) => album.title.length > 0 && album.artist.length > 0 && isStudioAlbumTitle(album.title))
       .map((album) => ({ title: album.title, artist: album.artist, genre: label, reason })),
   )
 

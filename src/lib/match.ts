@@ -1,4 +1,4 @@
-﻿export type SpotifySearchArtist = {
+export type SpotifySearchArtist = {
   id: string
   name: string
 }
@@ -40,6 +40,17 @@ export function normalizeArtist(value: string): string {
   return normalizeText(value).replace(/^the /, '')
 }
 
+const LIVE_TITLE_PATTERN =
+  /(?:[[(][^)\]]*\blive\b[^)\]]*[)\]]|\bunplugged\b|\blivestream\b|\blive\s*stream\b|\blive\s*[-–—:/]\s*|\blive\s+(?:at|from|in|on|after|acoustic|session|sessions|performance|concert|show|broadcast|recording|recordings|album|versions?)\b|\b(?:live|alive)\s+(?:19|20)\d{2}\b|\b(?:in concert|en concert|en vivo|ao vivo|live album|live session|live sessions|live recording|live recordings|concert recording|tour edition|bbc sessions?|peel sessions?)\b|\blive[\s.!]*$)/i
+
+const NON_STUDIO_TITLE_PATTERN =
+  /\b(greatest hits|best of|the essential|essentials|anthology|retrospective|rarities|b-sides|definitive collection|ultimate collection|singles collection|hits collection|superhits|collections?|hits|singles|dj mix|remixes|original soundtrack|soundtrack|motion picture|tv series)\b/i
+
+export function isStudioAlbumTitle(title: string): boolean {
+  const value = title.trim()
+  if (!value) return false
+  return !LIVE_TITLE_PATTERN.test(value) && !NON_STUDIO_TITLE_PATTERN.test(value)
+}
 function containsPhrase(haystack: string, needle: string): boolean {
   if (needle.length < 4 || haystack.length < needle.length) return false
   return ` ${haystack} `.includes(` ${needle} `)
@@ -85,6 +96,7 @@ export function pickAlbumMatch(
 
   for (const item of items) {
     if (!item || item.album_type !== 'album' || !item.id) continue
+    if (!isStudioAlbumTitle(item.name)) continue
     if (!item.external_urls?.spotify) continue
     const artistNames = (item.artists ?? []).map((entry) => normalizeArtist(entry.name))
     if (!artistNames.some((name) => artistsMatch(targetArtist, name))) continue
