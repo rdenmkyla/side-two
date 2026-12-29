@@ -1,0 +1,91 @@
+﻿# Side Two — PRD
+
+> Your taste, one layer deeper.
+
+## 1. Ringkasan
+Side Two adalah web generator rekomendasi album: membaca selera musik pengguna dari Spotify, lalu merekomendasikan **satu album** per layar beserta alasannya. Ringan, mobile-first, tanpa distraksi.
+
+## 2. Pengguna
+- Pemilik proyek (Spotify Premium) — pengguna utama, dari HP Android (Samsung).
+- Maksimal 5 pengguna tambahan lewat User Management di Spotify Developer Dashboard.
+- Desktop didukung sebatas responsif.
+
+## 3. Masalah
+Mencari album baru yang cocok dengan selera sering membuat ragu di depan terlalu banyak pilihan. Side Two mempersempitnya menjadi satu album yang relevan, dengan alasan yang jelas.
+
+## 4. Fitur Wajib + Kriteria Selesai
+
+### Tahap 1 — Wajib
+- [ ] **Masuk dengan Spotify (PKCE)**
+  - Kriteria: klik "Masuk dengan Spotify" -> setujui scope `user-top-read` -> kembali ke app dengan token tersimpan; jika token kedaluwarsa, otomatis di-refresh.
+- [ ] **Pilihan seed (dari apa rekomendasi dicari)**
+  - Kriteria: pengguna bisa memakai artis teratas dari Spotify, atau memilih sendiri artis/album/genre yang sedang atau pernah didengar.
+- [ ] **Mode Sesuai Selera**
+  - Kriteria: dari seed, ambil artis mirip (Last.fm `artist.getSimilar`) dan albumnya (`artist.getTopAlbums`), cocokkan ke Spotify, tampilkan satu album.
+- [ ] **Mode Eksplorasi Genre**
+  - Kriteria: pengguna memilih genre (atau memakai saran genre dari profil); tampilkan album populer dulu (`tag.getTopAlbums`), bukan langsung yang niche.
+- [ ] **Kartu album satu fokus**
+  - Kriteria: menampilkan sampul, judul, artis, tahun, genre, dan **alasan rekomendasi** (contoh: "Direkomendasikan karena Anda mendengarkan The Adams.").
+- [ ] **Aksi**: Buka di Spotify (link langsung ke album), Ganti Rekomendasi, Sudah Pernah Didengar, Simpan Album.
+
+### Tahap 2
+- [ ] **Sudah Pernah Didengar** — album tidak muncul lagi.
+- [ ] **Simpan Album** + halaman **Koleksi Tersimpan**.
+- [ ] **Suka / Tidak Suka** — memengaruhi rekomendasi berikutnya.
+
+### Tahap 3 (nanti)
+- [ ] Album Hari Ini, Riwayat Genre, Bagikan Album.
+
+## 5. Alur Pengguna
+1. Buka web -> 2. Masuk dengan Spotify -> 3. App membaca artis teratas (atau pilih seed sendiri) -> 4. Pilih mode -> 5. Satu album tampil + alasan -> 6. Buka di Spotify / Simpan / Sudah Didengar / Ganti.
+
+## 6. Logika Rekomendasi
+1. `GET /me/top/artists` (scope `user-top-read`) -> artis teratas pengguna.
+2. Genre tiap artis dari Last.fm `artist.getTopTags`.
+3. **Sesuai Selera:** `artist.getSimilar` -> `artist.getTopAlbums`.
+4. **Eksplorasi Genre:** pilih genre yang jarang muncul di profil tapi berdekatan, atau genre pilihan pengguna -> `tag.getTopAlbums`.
+5. Cocokkan album di Spotify: `GET /search?type=album` (fuzzy match judul + artis, verifikasi hasil).
+6. Buang single, album yang sudah didengar, dan yang tidak disukai.
+7. Pilih satu secara acak; simpan alasan asal-usul rekomendasi.
+
+## 7. Batasan Teknis
+- **Jangan pakai** endpoint Spotify `recommendations`, `related-artists`, `audio-features`.
+- Jangan andalkan field `genres` Spotify; genre dari Last.fm.
+- Spotify Personal tier: pemilik wajib Premium, maksimal 5 pengguna tambahan di User Management, ada kuota/rate limit.
+- Login Authorization Code with PKCE; **tanpa Client Secret** di kode.
+- Redirect URI: HTTPS (Netlify) atau loopback `http://127.0.0.1:<port>/callback` (bukan `localhost`).
+- API key Last.fm disimpan sebagai environment variable di Netlify Function, tidak pernah dikirim ke browser.
+- Cek dokumentasi resmi Spotify terbaru sebelum menulis kode (tier/endpoint bisa berubah).
+
+## 8. Data & Penyimpanan
+- Tanpa database. `localStorage` dengan kunci berversi: `side-two:v1` berisi `{ heard, saved, disliked, liked }` (array ID album Spotify).
+- Token Spotify (access/refresh) disimpan di `localStorage` dan di-refresh otomatis.
+- Tag/alasan rekomendasi ikut disimpan bersama kandidat agar tidak perlu memanggil ulang API.
+
+## 9. Halaman
+- `/` — Beranda/masuk + pilih seed & mode.
+- `/callback` — Handler redirect OAuth Spotify.
+- `/koleksi` — (Tahap 2) Koleksi Tersimpan.
+
+## 10. Desain & Bahasa
+- Mobile-first, minimalis, terang; satu album jadi fokus. Lihat `DESIGN.md`.
+- Satu halaman = satu keputusan utama, tanpa katalog panjang.
+- Teks antarmuka formal dan singkat; nama produk, tagline, dan judul album berbahasa Inggris/asalnya.
+- Cantumkan atribusi data Spotify dan Last.fm.
+
+## 11. Stack Teknis
+- Vite + React + TypeScript.
+- Netlify (static + Netlify Functions) untuk proxy Last.fm dan deploy.
+- Perintah: `npm.cmd run dev`, `npm.cmd run build`, `npm.cmd run lint`.
+
+## 12. Strategi Tes
+- Build + lint harus lolos.
+- Tes manual alur inti: login -> top artists -> rekomendasi -> buka di Spotify -> tandai sudah didengar -> ganti rekomendasi (album yang sama tidak muncul lagi).
+- Tes kondisi: riwayat sedikit -> pilih genre manual; sesi habis -> diminta masuk lagi; album tidak ketemu di Spotify -> cari kandidat lain.
+
+## 13. Asumsi & Pertanyaan Terbuka
+- Seed menyertakan "lagi dengerin apa/album yang pernah didengar" agar tidak mulai dari kosong (dari diskusi).
+- Eksplorasi genre menampilkan album populer dulu, baru bisa lebih niche.
+- Menu "Suka" masuk Tahap 2, tetapi struktur data `liked` sudah disiapkan.
+- Daftar genre untuk kondisi kosong: pakai tag Last.fm populer yang dikurasi.
+- Tema visual final menunggu referensi desain dari pemilik proyek.
