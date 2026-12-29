@@ -55,6 +55,8 @@ export function SetupPanel({
 }: Props) {
   const seed = mode === 'similar' ? customArtist.trim() || selectedArtist : selectedGenre
   const canStart = Boolean(seed) && !busy
+  const artistCount = artists?.length ?? 0
+  const hasFewArtists = !artistsLoading && !artistsError && artists !== null && artistCount < 3
 
   return (
     <section className="panel">
@@ -82,20 +84,36 @@ export function SetupPanel({
         </button>
       </div>
 
+      {mode === 'similar' && hasFewArtists && (
+        <div className="notice">
+          <p className="notice-text">
+            {artistCount === 0
+              ? 'Belum ada riwayat artis yang cukup dari Spotify.'
+              : 'Riwayat mendengarkan masih sedikit.'}{' '}
+            Pilih genre secara manual agar rekomendasi lebih sesuai.
+          </p>
+          <button
+            className="btn btn-secondary btn-small"
+            type="button"
+            onClick={() => onModeChange('explore')}
+            disabled={busy}
+          >
+            Pilih Genre Manual
+          </button>
+        </div>
+      )}
+
       {mode === 'similar' ? (
         <>
           <div className="field">
             <span className="field-label">Artis teratas Anda</span>
-            {artistsLoading && <p className="muted">Memuat artis...</p>}
+            {artistsLoading && <p className="muted loading-text">Memuat artis...</p>}
             {!artistsLoading && artistsError && (
               <p className="error" role="alert">
                 {artistsError}
               </p>
             )}
-            {!artistsLoading && !artistsError && artists && artists.length === 0 && (
-              <p className="muted">Belum ada data artis. Ketik nama artis secara manual di bawah.</p>
-            )}
-            {!artistsLoading && !artistsError && artists && artists.length > 0 && (
+            {!artistsLoading && !artistsError && artists && artistCount > 0 && (
               <div className="chip-group">
                 {artists.map((artist) => {
                   const active = !customArtist && selectedArtist === artist.name
@@ -155,13 +173,32 @@ export function SetupPanel({
       )}
 
       {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
+        <div className="error-box">
+          <p className="error" role="alert">
+            {error}
+          </p>
+          {mode === 'similar' && (
+            <button
+              className="btn btn-secondary btn-small btn-block"
+              type="button"
+              onClick={() => onModeChange('explore')}
+              disabled={busy}
+            >
+              Coba Eksplorasi Genre
+            </button>
+          )}
+        </div>
       )}
 
       <button className="btn btn-primary btn-block" type="button" onClick={onStart} disabled={!canStart}>
-        {busy ? 'Mencari album...' : 'Tampilkan Rekomendasi'}
+        {busy ? (
+          <>
+            <span className="spinner" aria-hidden="true" />
+            Mencari album...
+          </>
+        ) : (
+          'Tampilkan Rekomendasi'
+        )}
       </button>
 
       <div className="actions">

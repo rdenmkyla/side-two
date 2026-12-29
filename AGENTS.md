@@ -1,4 +1,4 @@
-# AGENTS.md — Side Two
+﻿# AGENTS.md â€” Side Two
 
 ## Referensi
 - Baca `PRD.md` dan `DESIGN.md` sebelum sesi apa pun.
@@ -14,7 +14,7 @@
 
 ## Urutan Fitur (satu fitur per sesi)
 
-### Sesi 1 — Login Spotify PKCE + top artists
+### Sesi 1 â€” Login Spotify PKCE + top artists
 - [ ] Login Authorization Code with PKCE (tanpa Client Secret), state + code_verifier.
 - [ ] Redirect URI default `window.location.origin + "/callback"`.
 - [ ] Simpan token di localStorage, refresh otomatis saat expired.
@@ -22,7 +22,7 @@
 - Tes: build + lint lolos; login di `http://127.0.0.1:5173` berhasil; `top artists` tampil.
 - Commit: `feat: spotify pkce auth and top artists`
 
-### Sesi 2 — Rekomendasi (Sesuai Selera & Eksplorasi Genre)
+### Sesi 2 â€” Rekomendasi (Sesuai Selera & Eksplorasi Genre)
 - [ ] Netlify Function proxy Deezer API publik (tanpa API key; tidak ada rahasia di browser).
 - [ ] Mode Sesuai Selera: seed -> artis mirip Deezer -> album populer -> cocokkan Spotify search (fallback album artis seed bila artis terkait Deezer kosong).
 - [ ] Mode Eksplorasi Genre: pilih genre -> artis kurasi genre -> album populer Deezer -> cocokkan Spotify search.
@@ -31,7 +31,7 @@
 - Tes: tiap mode menampilkan album + alasan; album yang di-mark heard tidak muncul lagi.
 - Commit: `feat: recommendation engine and album card` (sumber diganti Deezer: `refactor: switch recommendation source to deezer`).
 
-### Sesi 3 — Aksi album
+### Sesi 3 â€” Aksi album
 - [ ] Buka di Spotify (link langsung ke album).
 - [ ] Simpan Album, Sudah Pernah Didengar, Suka / Tidak Suka, Ganti Rekomendasi.
 - [ ] Update `localStorage` kunci `side-two:v1`.
@@ -39,7 +39,7 @@
 - Tes: aksi tersimpan setelah refresh; Ganti Rekomendasi memberi album berbeda.
 - Commit: `feat: album actions and local storage`
 
-### Sesi 4 — Kondisi kosong & error
+### Sesi 4 â€” Kondisi kosong & error
 - [ ] Riwayat sedikit -> pilih genre manual.
 - [ ] Album tidak ketemu di Spotify -> cari kandidat lain otomatis.
 - [ ] Sesi habis -> minta masuk kembali.

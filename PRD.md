@@ -1,4 +1,4 @@
-# Side Two — PRD
+﻿# Side Two â€” PRD
 
 > Your taste, one layer deeper.
 
@@ -6,7 +6,7 @@
 Side Two adalah web generator rekomendasi album: membaca selera musik pengguna dari Spotify, lalu merekomendasikan **satu album** per layar beserta alasannya. Ringan, mobile-first, tanpa distraksi.
 
 ## 2. Pengguna
-- Pemilik proyek (Spotify Premium) — pengguna utama, dari HP Android (Samsung).
+- Pemilik proyek (Spotify Premium) â€” pengguna utama, dari HP Android (Samsung).
 - Maksimal 5 pengguna tambahan lewat User Management di Spotify Developer Dashboard.
 - Desktop didukung sebatas responsif.
 
@@ -15,7 +15,7 @@ Mencari album baru yang cocok dengan selera sering membuat ragu di depan terlalu
 
 ## 4. Fitur Wajib + Kriteria Selesai
 
-### Tahap 1 — Wajib
+### Tahap 1 â€” Wajib
 - [x] **Masuk dengan Spotify (PKCE)**
   - Kriteria: klik "Masuk dengan Spotify" -> setujui scope `user-top-read` -> kembali ke app dengan token tersimpan; jika token kedaluwarsa, otomatis di-refresh.
 - [ ] **Pilihan seed (dari apa rekomendasi dicari)**
@@ -29,9 +29,9 @@ Mencari album baru yang cocok dengan selera sering membuat ragu di depan terlalu
 - [ ] **Aksi**: Buka di Spotify (link langsung ke album), Ganti Rekomendasi, Sudah Pernah Didengar, Simpan Album.
 
 ### Tahap 2
-- [ ] **Sudah Pernah Didengar** — album tidak muncul lagi.
+- [ ] **Sudah Pernah Didengar** â€” album tidak muncul lagi.
 - [ ] **Simpan Album** + halaman **Koleksi Tersimpan**.
-- [ ] **Suka / Tidak Suka** — memengaruhi rekomendasi berikutnya.
+- [ ] **Suka / Tidak Suka** â€” memengaruhi rekomendasi berikutnya.
 
 ### Tahap 3 (nanti)
 - [ ] Album Hari Ini, Riwayat Genre, Bagikan Album.
@@ -63,9 +63,9 @@ Mencari album baru yang cocok dengan selera sering membuat ragu di depan terlalu
 - Tag/alasan rekomendasi ikut disimpan bersama kandidat agar tidak perlu memanggil ulang API.
 
 ## 9. Halaman
-- `/` — Beranda/masuk + pilih seed & mode.
-- `/callback` — Handler redirect OAuth Spotify.
-- `/koleksi` — (Tahap 2) Koleksi Tersimpan.
+- `/` â€” Beranda/masuk + pilih seed & mode.
+- `/callback` â€” Handler redirect OAuth Spotify.
+- `/koleksi` â€” (Tahap 2) Koleksi Tersimpan.
 
 ## 10. Desain & Bahasa
 - Mobile-first, minimalis, terang; satu album jadi fokus. Lihat `DESIGN.md`.

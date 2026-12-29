@@ -14,7 +14,7 @@
 ## 3. Signature
 - Cover album sebagai elemen terbesar dan satu-satunya gambar besar.
 - Metadata (tahun, genre) ditulis kecil, uppercase, monospace — seperti label katalog.
-- Judul album memakai serif (Georgia / serif sistem) agar terasa editorial, bukan template SaaS.
+- Judul album memakai bold geometric sans Plus Jakarta Sans, bukan serif � terasa modern dan mirip Spotify\.
 
 ## 4. Font
 - UI/body: system sans — `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`.
