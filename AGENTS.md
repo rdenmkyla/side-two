@@ -53,7 +53,7 @@
 - Setelah fitur selesai: centang PRD, catat hasil tes di bawah, lalu commit.
 
 ## Catatan Tes
-- Sesi 1: [belum]
+- Sesi 1: build + lint lolos; tes login manual menunggu VITE_SPOTIFY_CLIENT_ID
 - Sesi 2: [belum]
 - Sesi 3: [belum]
 - Sesi 4: [belum]
