@@ -20,7 +20,7 @@ Gradasi dipasang lewat `.shell::before` (fixed, full viewport) supaya di desktop
 
 ## 3. Signature
 - **Frame album** sebagai hero: cover persegi 1:1, radius 18–22px, object-fit cover, shadow lembut; tanpa vinyl di area rekomendasi.
-- **Logo**: ikon piringan hitam kecil dengan teks "SIDE TWO" melengkung di ring luar + wordmark "Side Two" 800.
+- **Logo**: ikon piringan hitam kecil (32px) dengan teks "SIDE TWO" melengkung di ring luar + wordmark "Side Two" 800. Ikon PWA memakai piringan yang sama di atas latar gradasi pink→ungu.
 - **Alasan rekomendasi** tampil di kartu putih floating (rounded 22px, shadow lembut), teks tengah tebal — seperti kartu lirik di referensi.
 - **Aksi**: dock pill putih berisi tombol "Ganti" (ikon refresh) + pill hitam "Buka di Spotify ↗"; "Ubah selera" jadi tautan teks kecil di bawah.
 - **Simpan & Koleksi**: dua tombol bulat putih 44px di topbar (bookmark = simpan album ini, ikon stack = halaman Koleksi).
@@ -67,6 +67,7 @@ Gradasi dipasang lewat `.shell::before` (fixed, full viewport) supaya di desktop
 - **Skeleton loading**: piringan `rgba(255,255,255,0.5)` + 2 baris, animasi pulse 1.5s.
 - **Fokus keyboard**: outline 2px `#111115` offset 3px.
 - **Transisi**: perpindahan rekomendasi memakai fade + gerak vertikal kecil (180–240ms); sheet naik 260ms; kontrol memakai transform/color/opacity/background 100–200ms. Tidak ada animasi autoplay atau vinyl berputar terus-menerus. Hormati `prefers-reduced-motion`.
+- **Spacing**: konten utama di tengah vertikal (`.main > * { margin-block: auto }`); jarak lead→tombol login 22px; pada layar ≤700px tinggi vinyl/frame dan font judul login mengecil agar muat satu layar tanpa scroll; padding shell mengikuti `env(safe-area-inset-*)`.
 
 ## 8. Konten
 - Nama: "Side Two". Tagline: "Your taste, one layer deeper."
@@ -85,4 +86,5 @@ Gradasi dipasang lewat `.shell::before` (fixed, full viewport) supaya di desktop
 
 ## 10. PWA
 - Ikon: tetap ikon yang ada di `public/icons/`; `theme_color` `#f5f2ec` di `index.html` (pink pastel jadi latar utama setelah app dimuat).
-- Service worker `side-two-v3`: shell di-cache, navigasi network-first, `/api/*` tidak di-cache.
+- Service worker `side-two-v4`: shell + font di-cache, navigasi network-first, `/api/*` tidak di-cache, fallback `/offline.html` saat offline.
+- Font Plus Jakarta Sans di-self-host di `public/fonts/` (tanpa request ke Google Fonts). Manifest: `id`, `display_override`, `screenshots`, `theme_color` `#f5f2ec`; ikon 192/512/maskable/apple-touch memakai logo vinyl "SIDE TWO".

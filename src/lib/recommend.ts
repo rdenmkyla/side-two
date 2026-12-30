@@ -197,9 +197,10 @@ export class RecommendationPool {
   private exhausted = false
   private filling: Promise<void> | null = null
 
-  constructor(mode: RecommendationMode, seed: string) {
+  constructor(mode: RecommendationMode, seed: string, seenIds: string[] = []) {
     this.mode = mode
     this.seed = seed
+    for (const id of seenIds) this.seenIds.add(id)
   }
 
   async next(): Promise<Recommendation> {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { RecommendationMode } from '../lib/recommend'
 import type { SpotifyArtist } from '../lib/spotifyApi'
 
@@ -50,12 +50,50 @@ export function TasteSheet({ artists, initialMode, initialSeed, busy, onClose, o
   const [customArtist, setCustomArtist] = useState(initial.customArtist)
   const [genre, setGenre] = useState(initial.genre)
 
+  const sheetRef = useRef<HTMLDivElement>(null)
+  const restoreFocusRef = useRef<HTMLElement | null>(null)
+
   useEffect(() => {
+    restoreFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const sheet = sheetRef.current
+    const focusable = () =>
+      sheet
+        ? Array.from(
+            sheet.querySelectorAll<HTMLElement>(
+              'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])',
+            ),
+          ).filter((el) => el.offsetParent !== null)
+        : []
+    focusable()[0]?.focus()
+
     function handleKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (event.key !== 'Tab') return
+      const items = focusable()
+      if (items.length === 0) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
+
     document.addEventListener('keydown', handleKey)
-    return () => document.removeEventListener('keydown', handleKey)
+    return () => {
+      document.removeEventListener('keydown', handleKey)
+      document.body.style.overflow = previousOverflow
+      restoreFocusRef.current?.focus()
+    }
   }, [onClose])
 
   const seed = tab === 'similar' ? customArtist.trim() || artist : genre
@@ -69,6 +107,7 @@ export function TasteSheet({ artists, initialMode, initialSeed, busy, onClose, o
   return (
     <div className="sheet-backdrop" role="presentation" onClick={onClose}>
       <div
+        ref={sheetRef}
         className="sheet"
         role="dialog"
         aria-modal="true"

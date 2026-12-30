@@ -19,15 +19,14 @@ type Props = {
 }
 
 export function CollectionPage({ onBack }: Props) {
+  const [loggedIn] = useState<boolean>(() => hasStoredSession())
   const [ids, setIds] = useState<string[]>(() => readLibrary().saved)
   const [albums, setAlbums] = useState<SpotifyAlbum[] | null>(() => (readLibrary().saved.length === 0 ? [] : null))
   const [loading, setLoading] = useState<boolean>(() => hasStoredSession() && readLibrary().saved.length > 0)
-  const [error, setError] = useState<string | null>(() =>
-    hasStoredSession() ? null : 'Silakan masuk dengan Spotify terlebih dahulu.',
-  )
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (ids.length === 0 || !hasStoredSession()) return
+    if (ids.length === 0 || !loggedIn) return
     let cancelled = false
 
     getAlbums(ids)
@@ -47,7 +46,7 @@ export function CollectionPage({ onBack }: Props) {
     return () => {
       cancelled = true
     }
-  }, [ids])
+  }, [ids, loggedIn])
 
   function handleRemove(id: string) {
     const next = toggleSaved(id)
@@ -76,15 +75,37 @@ export function CollectionPage({ onBack }: Props) {
           <h1 className="page-title">Koleksi</h1>
           <p className="page-sub">{count > 0 ? `${count} album tersimpan` : 'Album yang Anda simpan.'}</p>
 
-          {error && (
+          {!loggedIn && (
+            <div className="empty">
+              <p className="empty-title">Masuk untuk melihat koleksi</p>
+              <p className="empty-text">Album yang Anda simpan di Side Two tersimpan di perangkat ini setelah masuk dengan Spotify.</p>
+              <button className="btn btn-dark" type="button" onClick={onBack}>
+                Masuk dengan Spotify
+              </button>
+            </div>
+          )}
+
+          {loggedIn && error && (
             <p className="notice" role="alert">
               {error}
             </p>
           )}
 
-          {loading && <p className="muted">Memuat album…</p>}
+          {loggedIn && loading && (
+            <ul className="collection-list" aria-label="Memuat album">
+              {[0, 1, 2].map((item) => (
+                <li className="collection-item collection-item-skeleton" key={item} aria-hidden="true">
+                  <span className="skeleton collection-skeleton-cover" />
+                  <span className="collection-body">
+                    <span className="skeleton collection-skeleton-line" />
+                    <span className="skeleton collection-skeleton-line collection-skeleton-line-short" />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
 
-          {!loading && !error && albums && albums.length > 0 && (
+          {loggedIn && !loading && !error && albums && albums.length > 0 && (
             <ul className="collection-list">
               {albums.map((album) => {
                 const artistLine = album.artists.join(', ')
@@ -125,7 +146,7 @@ export function CollectionPage({ onBack }: Props) {
             </ul>
           )}
 
-          {!loading && !error && albums && albums.length === 0 && (
+          {loggedIn && !loading && !error && albums && albums.length === 0 && (
             <div className="empty">
               <p className="empty-title">Belum ada album tersimpan</p>
               <p className="empty-text">Tekan ikon simpan di kanan atas saat sebuah album muncul.</p>
@@ -138,12 +159,16 @@ export function CollectionPage({ onBack }: Props) {
       </main>
 
       <footer className="footer">
-        <button className="footer-link" type="button" onClick={handleLogout}>
-          Keluar dari Spotify
-        </button>
-        <span className="footer-sep" aria-hidden="true">
-          ·
-        </span>
+        {loggedIn && (
+          <>
+            <button className="footer-link" type="button" onClick={handleLogout}>
+              Keluar dari Spotify
+            </button>
+            <span className="footer-sep" aria-hidden="true">
+              ·
+            </span>
+          </>
+        )}
         Data dari Spotify dan Deezer.
       </footer>
     </div>

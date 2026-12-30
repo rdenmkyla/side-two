@@ -30,7 +30,7 @@ Mencari album baru yang cocok dengan selera sering membuat ragu di depan terlalu
 
 ### Tahap 1.5 — PWA (mobile)
 - [x] **Installable di HP**: manifest, ikon 192/512/maskable + apple-touch-icon, `display: standalone`, theme-color.
-- [x] **Service worker**: app shell tersimpan untuk buka offline; request `/api/*` tidak di-cache.
+- [x] **Service worker**: app shell + font tersimpan untuk buka offline, fallback `/offline.html`; request `/api/*` tidak di-cache.
 - [x] Tombol "Koleksi" persisten + shortcut `L`, preview "Dengarkan lagi" di bawah kartu album (permintaan pemilik proyek).
 
 ### Tahap 2
@@ -49,6 +49,12 @@ Mencari album baru yang cocok dengan selera sering membuat ragu di depan terlalu
 - [x] Pertahankan tema pastel dengan frame cover album kotak, wordmark vinyl kecil, dan hierarki editorial yang menempatkan cover serta aksi utama sebagai fokus.
 - [x] Tambahkan transisi masuk singkat untuk pergantian album, respons hover koleksi, dan tata letak lebih ringkas pada layar pendek.
 - [x] Hormati `prefers-reduced-motion`; tidak ada animasi autoplay.
+
+### Tahap 2.7 — Perbaikan UX & PWA (30 Des 2026)
+- [x] Spacing: konten utama center vertikal, jarak lead→tombol login, layout ringkas untuk layar pendek (iPhone SE), safe-area padding.
+- [x] Font Plus Jakarta Sans di-self-host; ikon PWA baru (vinyl "SIDE TWO"), manifest lengkap (`id`, `display_override`, `screenshots`, theme color), halaman offline.
+- [x] Flow: rekomendasi aktif tersimpan saat reload, tombol undo setelah Ganti, kondisi habis punya aksi "Ubah selera", Koleksi tanpa sesi punya tombol masuk, skeleton koleksi, error boundary.
+- [x] Aksesibilitas: focus trap + restore focus di bottom sheet, `aria-live` untuk pergantian album, kontras teks sekunder dinaikkan.
 
 ### Tahap 3 (nanti)
 - [ ] Album Hari Ini, Riwayat Genre, Bagikan Album.

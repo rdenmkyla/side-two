@@ -6,18 +6,34 @@ type Props = {
   busy: boolean
   exhausted: boolean
   error: string | null
+  canUndo: boolean
   onOpenSpotify: () => void
   onChange: () => void
+  onUndo: () => void
   onOpenTaste: () => void
 }
 
-export function AlbumView({ recommendation, busy, exhausted, error, onOpenSpotify, onChange, onOpenTaste }: Props) {
+export function AlbumView({
+  recommendation,
+  busy,
+  exhausted,
+  error,
+  canUndo,
+  onOpenSpotify,
+  onChange,
+  onUndo,
+  onOpenTaste,
+}: Props) {
   const { album, reason } = recommendation
   const artistLine = album.artists.join(', ')
   const meta = [album.year, album.genre].filter((value): value is string => Boolean(value))
 
   return (
     <section className="album" aria-label="Rekomendasi album">
+      <p className="sr-only" aria-live="polite">
+        {`Album ${album.title} oleh ${artistLine}. ${reason}`}
+      </p>
+
       <div className="album-frame" key={album.id}>
         {album.coverUrl ? (
           <img
@@ -43,7 +59,7 @@ export function AlbumView({ recommendation, busy, exhausted, error, onOpenSpotif
 
       <p className="reason-card">{reason}</p>
 
-      {error && (
+      {error && !exhausted && (
         <p className="notice" role="alert">
           {error}
         </p>
@@ -73,9 +89,27 @@ export function AlbumView({ recommendation, busy, exhausted, error, onOpenSpotif
         </a>
       </div>
 
-      <button className="taste-link" type="button" onClick={onOpenTaste} disabled={busy}>
-        Ubah selera
-      </button>
+      {exhausted ? (
+        <div className="exhausted-card">
+          <p className="exhausted-text">
+            Semua album untuk pilihan ini sudah Anda lihat. Coba artis atau genre lain untuk melanjutkan.
+          </p>
+          <button className="btn btn-dark btn-compact" type="button" onClick={onOpenTaste}>
+            Ubah selera
+          </button>
+        </div>
+      ) : (
+        <div className="album-extras">
+          <button className="taste-link" type="button" onClick={onOpenTaste} disabled={busy}>
+            Ubah selera
+          </button>
+          {canUndo && (
+            <button className="undo-btn" type="button" onClick={onUndo} disabled={busy}>
+              Kembali ke album sebelumnya
+            </button>
+          )}
+        </div>
+      )}
     </section>
   )
 }

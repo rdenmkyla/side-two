@@ -13,6 +13,7 @@ import {
 import { AuthError, hasStoredSession, isSpotifyConfigured, startLogin } from '../lib/spotifyAuth'
 import { getTopArtists, type SpotifyArtist } from '../lib/spotifyApi'
 import { readLibrary, toggleHeard, toggleSaved, type LibraryState } from '../lib/storage'
+import { clearActive, readActive, saveActive } from '../lib/active'
 
 function describeError(err: unknown): string {
   if (err instanceof AuthError || err instanceof DeezerError || err instanceof RecommendationError) {
@@ -46,12 +47,17 @@ export function HomePage({ onOpenCollection }: Props) {
   const [bootKey, setBootKey] = useState(0)
   const [taste, setTaste] = useState<{ mode: RecommendationMode; seed: string }>({ mode: 'similar', seed: '' })
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [previous, setPrevious] = useState<Recommendation | null>(null)
 
   const poolRef = useRef<RecommendationPool | null>(null)
+  const seenRef = useRef<string[]>([])
   const runIdRef = useRef(0)
 
   const leaveToLogin = useCallback((message: string) => {
     poolRef.current = null
+    seenRef.current = []
+    clearActive()
+    setPrevious(null)
     runIdRef.current += 1
     setRecommendation(null)
     setBusy(false)
@@ -70,6 +76,18 @@ export function HomePage({ onOpenCollection }: Props) {
 
     ;(async () => {
       try {
+        const saved = readActive()
+        if (saved) {
+          const pool = new RecommendationPool(saved.mode, saved.seed)
+          poolRef.current = pool
+          setTaste({ mode: saved.mode, seed: saved.seed })
+          setRecommendation(saved.recommendation)
+          seenRef.current = [saved.recommendation.album.id]
+          setLoading(false)
+          const top = await getTopArtists(10).catch(() => null)
+          if (!cancelled && top) setArtists(top)
+          return
+        }
         const top = await getTopArtists(10)
         if (cancelled) return
         setArtists(top)
@@ -85,6 +103,8 @@ export function HomePage({ onOpenCollection }: Props) {
         const first = await pool.next()
         if (cancelled || runIdRef.current !== runId) return
         poolRef.current = pool
+        seenRef.current = [first.album.id]
+        saveActive({ recommendation: first, mode: 'similar', seed })
         setRecommendation(first)
         setLoading(false)
         void pool.prefetch()
@@ -143,6 +163,8 @@ export function HomePage({ onOpenCollection }: Props) {
     poolRef.current = null
     setTaste({ mode: nextMode, seed })
     setExhausted(false)
+    setPrevious(null)
+    seenRef.current = []
     setLoading(true)
     setRecommendation(null)
 
@@ -151,6 +173,8 @@ export function HomePage({ onOpenCollection }: Props) {
       const first = await pool.next()
       if (runIdRef.current !== runId) return
       poolRef.current = pool
+      seenRef.current = [first.album.id]
+      saveActive({ recommendation: first, mode: nextMode, seed })
       setRecommendation(first)
       setLoading(false)
       void pool.prefetch()
@@ -193,6 +217,9 @@ export function HomePage({ onOpenCollection }: Props) {
     try {
       const next = await pool.next()
       if (runIdRef.current !== runId) return
+      setPrevious((current) => recommendation ?? current)
+      seenRef.current = [...seenRef.current, next.album.id]
+      saveActive({ recommendation: next, mode: taste.mode, seed: taste.seed })
       setRecommendation(next)
       setBusy(false)
       void pool.prefetch()
@@ -208,6 +235,15 @@ export function HomePage({ onOpenCollection }: Props) {
     }
   }
 
+  function handleUndo() {
+    if (!previous) return
+    setExhausted(false)
+    setError(null)
+    setRecommendation(previous)
+    setPrevious(null)
+    saveActive({ recommendation: previous, mode: taste.mode, seed: taste.seed })
+  }
+
   function handleOpenSpotify() {
     if (!recommendation) return
     const id = recommendation.album.id
@@ -220,7 +256,7 @@ export function HomePage({ onOpenCollection }: Props) {
   }
 
   const saved = recommendation !== null && library.saved.includes(recommendation.album.id)
-  const noArtists = artists !== null && artists.length === 0
+  const noArtists = artists !== null && artists.length === 0 && !loading
 
   if (!loggedIn) {
     return (
@@ -277,6 +313,7 @@ export function HomePage({ onOpenCollection }: Props) {
             <button className="btn btn-dark btn-lg" type="button" onClick={() => void handleLogin()}>
               Masuk dengan Spotify
             </button>
+            <p className="hint">Side Two hanya membaca artis teratas Anda. Tanpa posting, tanpa mengubah playlist.</p>
             {loginError && (
               <p className="notice" role="alert">
                 {loginError}
@@ -333,7 +370,7 @@ export function HomePage({ onOpenCollection }: Props) {
             <div className="skeleton skeleton-line" style={{ width: '36%', margin: '10px auto 0' }} />
             <p className="loading-text">
               <span className="spinner" aria-hidden="true" />
-              Mencari album untuk Anda…
+              Menyiapkan album untuk Anda…
             </p>
           </section>
         ) : recommendation ? (
@@ -342,8 +379,10 @@ export function HomePage({ onOpenCollection }: Props) {
             busy={busy}
             exhausted={exhausted}
             error={error}
+            canUndo={previous !== null}
             onOpenSpotify={handleOpenSpotify}
             onChange={() => void handleNext()}
+            onUndo={handleUndo}
             onOpenTaste={() => setSheetOpen(true)}
           />
         ) : noArtists && !error ? (
