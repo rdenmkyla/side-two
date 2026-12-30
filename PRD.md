@@ -1,4 +1,4 @@
-﻿# Side Two — PRD
+# Side Two — PRD
 
 > Your taste, one layer deeper.
 
@@ -22,10 +22,10 @@ Urutan bagian:
 3. **Jelajah** — pencarian musisi; setelah memilih musisi tampil album/EP musisi tersebut dan album/EP dari musisi lain yang berdekatan.
 
 ### 3.2 Rekomendasi (`/rekomendasi`, alias `/dengaran`)
-- Halaman khusus berisi daftar panjang album/EP dari artis yang berdekatan dengan musisi yang diputar pengguna di Spotify, bisa di-scroll sampai bawah.
-- Tiap kartu menampilkan label sumber "Rekomendasi karena kamu mendengarkan {artis}."
+- Halaman khusus berisi daftar panjang album/EP dari artis yang berdekatan dengan musisi yang diputar pengguna di Spotify, bisa di-scroll sampai bawah; refresh dengan tarik ke bawah.
+- Tiap kartu menampilkan label sumber "Karena kamu mendengarkan {artis}."
 - Kartu disusun satu kolom dengan cover di kiri, detail di kanan, dan baris aksi sejajar di bawah (Buka Spotify, Simpan, Sudah Didengar, Ganti).
-- Tombol "Muat ulang" / "Muat ulang rekomendasi" mengacak ulang pilihan; refresh browser juga menghasilkan rekomendasi baru.
+- Tarik ke bawah (pull-to-refresh) mengacak ulang pilihan; refresh browser juga menghasilkan rekomendasi baru.
 - Jika belum login, tampilkan ajakan masuk.
 - Kartu bisa diklik untuk membuka layar detail album.
 

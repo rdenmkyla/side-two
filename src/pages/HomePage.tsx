@@ -251,7 +251,6 @@ export function HomePage({ onOpenListening, canInstall = false, onInstall }: Hom
                 </span>
               </button>
               <div className="daily-body">
-                <p className="eyebrow">Peringkat teratas</p>
                 <h2 className="daily-title">{dailyAlbum.title}</h2>
                 <p className="daily-artist">{dailyAlbum.artists.join(', ')}</p>
                 <p className="daily-meta">
@@ -310,9 +309,9 @@ export function HomePage({ onOpenListening, canInstall = false, onInstall }: Hom
           </div>
           <button className="explore-link" type="button" onClick={onOpenListening}>
             <span>
-              <strong>Rekomendasi dari artis yang kamu dengarkan</strong>
+              <strong>Rekomendasi</strong>
               <br />
-              Lihat daftar album dan EP berdasarkan histori dengaranmu.
+              Dari artis yang kamu dengarkan.
             </span>
             <IconArrowUpRight size={18} />
           </button>

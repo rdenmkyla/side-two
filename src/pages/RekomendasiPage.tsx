@@ -35,7 +35,7 @@ function shuffle<T>(items: T[]): T[] {
 }
 
 function reasonForArtist(artist: string): string {
-  return `Rekomendasi karena kamu mendengarkan ${artist}.`
+  return `Karena kamu mendengarkan ${artist}.`
 }
 
 export function RekomendasiPage() {
@@ -51,6 +51,8 @@ export function RekomendasiPage() {
   const [queues, setQueues] = useState<Record<string, CatalogAlbum[]>>({})
   const [refreshKey, setRefreshKey] = useState(0)
   const [detailAlbum, setDetailAlbum] = useState<CatalogAlbum | null>(null)
+  const [pullDistance, setPullDistance] = useState(0)
+  const pullRef = useRef(0)
   const seqRef = useRef(0)
 
   const savedIds = useMemo(() => new Set(savedItems.map((item) => item.id)), [savedItems])
@@ -200,10 +202,53 @@ export function RekomendasiPage() {
     setCards((current) => current.map((item, idx) => (idx === index ? { album: next, reason: card.reason } : item)))
   }
 
-  function reload() {
+  const reload = useCallback(() => {
     setQueues({})
     setRefreshKey((key) => key + 1)
-  }
+  }, [])
+
+  useEffect(() => {
+    if (!loggedIn) return
+    let startY: number | null = null
+    let pulling = false
+    function setPull(value: number) {
+      pullRef.current = value
+      setPullDistance(value)
+    }
+    function onStart(event: TouchEvent) {
+      if (loading || window.scrollY > 0 || event.touches.length !== 1) return
+      startY = event.touches[0].clientY
+      pulling = true
+    }
+    function onMove(event: TouchEvent) {
+      if (!pulling || startY === null) return
+      const dy = event.touches[0].clientY - startY
+      if (dy <= 0) {
+        if (pullRef.current !== 0) setPull(0)
+        return
+      }
+      if (dy > 5 && event.cancelable) event.preventDefault()
+      setPull(Math.min(88, dy * 0.5))
+    }
+    function onEnd() {
+      if (!pulling) return
+      pulling = false
+      startY = null
+      const shouldReload = pullRef.current >= 56
+      setPull(0)
+      if (shouldReload) reload()
+    }
+    document.addEventListener('touchstart', onStart, { passive: true })
+    document.addEventListener('touchmove', onMove, { passive: false })
+    document.addEventListener('touchend', onEnd)
+    document.addEventListener('touchcancel', onEnd)
+    return () => {
+      document.removeEventListener('touchstart', onStart)
+      document.removeEventListener('touchmove', onMove)
+      document.removeEventListener('touchend', onEnd)
+      document.removeEventListener('touchcancel', onEnd)
+    }
+  }, [loggedIn, loading, reload])
 
   async function handleLogin() {
     setLoginError(null)
@@ -221,25 +266,26 @@ export function RekomendasiPage() {
       </header>
 
       <main className="main dengaran">
+        <div className="pull-indicator" style={{ height: loading ? 36 : pullDistance }} aria-hidden="true">
+          {(loading || pullDistance > 0) && (
+            <span className={loading ? 'pull-spinner' : 'pull-arrow'} style={{ transform: loading ? undefined : `rotate(${Math.min(180, pullDistance * 2.4)}deg)` }}>
+              <IconRefresh size={18} />
+            </span>
+          )}
+        </div>
         <section className="dengaran-head">
           <div>
             <p className="eyebrow">Dari Spotify</p>
             <h1 className="page-title page-title-left">Rekomendasi</h1>
-            <p className="lead">
-              Rekomendasi album dan EP berdasarkan artis yang kamu dengarkan di Spotify. Label di tiap kartu menunjukkan sumbernya.
-            </p>
+            <p className="lead">Album dan EP dari artis yang kamu dengarkan.</p>
+            {loggedIn && <p className="pull-hint">Tarik ke bawah untuk memperbarui.</p>}
           </div>
-          {loggedIn && (
-            <button className="btn btn-secondary btn-small" type="button" onClick={reload} disabled={loading || artists.length === 0}>
-              Muat ulang
-            </button>
-          )}
         </section>
 
         {!loggedIn ? (
           <div className="login-prompt">
             <p className="login-prompt-text">
-              Masuk dengan Spotify untuk melihat rekomendasi album dan EP dari artis yang kamu dengarkan.
+              Masuk untuk melihat rekomendasi dari artis yang kamu dengarkan.
             </p>
             <button className="btn btn-primary btn-small" type="button" onClick={() => void handleLogin()}>
               Masuk dengan Spotify
@@ -269,10 +315,7 @@ export function RekomendasiPage() {
         ) : cards.length === 0 ? (
           <div className="empty">
             <p className="empty-title">Belum ada rekomendasi</p>
-            <p className="empty-text">Coba muat ulang atau cari musisi di halaman Jelajah.</p>
-            <button className="btn btn-primary btn-small" type="button" onClick={reload}>
-              Muat ulang rekomendasi
-            </button>
+            <p className="empty-text">Tarik ke bawah untuk mencoba lagi.</p>
           </div>
         ) : (
           <>
@@ -347,12 +390,6 @@ export function RekomendasiPage() {
                   </article>
                 )
               })}
-            </div>
-            <div className="rekomendasi-end">
-              <p className="muted">Sudah sampai bawah. Muat ulang untuk rekomendasi baru.</p>
-              <button className="btn btn-secondary btn-small" type="button" onClick={reload} disabled={loading}>
-                Muat ulang rekomendasi
-              </button>
             </div>
           </>
         )}

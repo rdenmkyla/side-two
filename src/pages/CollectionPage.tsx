@@ -90,8 +90,8 @@ export function CollectionPage({ onBack }: Props) {
       <main className="main collection">
         <section className="collection">
           <p className="eyebrow">Koleksi</p>
-          <h1 className="page-title page-title-left">Tersimpan</h1>
-          <p className="page-sub page-sub-left">{count > 0 ? `${count} album/EP tersimpan` : 'Belum ada album atau EP yang disimpan.'}</p>
+          <h1 className="page-title page-title-left">Koleksi</h1>
+          {count > 0 && <p className="page-sub page-sub-left">{count} album tersimpan</p>}
 
           {error && (
             <p className="notice" role="alert">
@@ -139,10 +139,10 @@ export function CollectionPage({ onBack }: Props) {
 
           {!loading && !error && items.length === 0 && (
             <div className="empty">
-              <p className="empty-title">Koleksi masih kosong</p>
-              <p className="empty-text">Simpan album atau EP dari Beranda atau Jelajah untuk melihatnya di sini.</p>
+              <p className="empty-title">Belum ada album tersimpan</p>
+              <p className="empty-text">Simpan dari Beranda atau Jelajah.</p>
               <button className="btn btn-primary btn-small" type="button" onClick={onBack}>
-                Kembali ke Beranda
+                Ke Beranda
               </button>
             </div>
           )}

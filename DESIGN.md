@@ -1,4 +1,4 @@
-﻿# Side Two — DESIGN.md
+# Side Two — DESIGN.md
 
 > Pedoman visual. Arah: pastel modern ala audio player (referensi Sonora), diadaptasi untuk penemuan album/EP.
 
@@ -19,7 +19,7 @@
 Dipasang lewat `.app-shell::before` (fixed, full viewport) dengan `data-page` pada wrapper aplikasi.
 
 ## 3. Signature
-- **Logo**: vinyl kecil dengan teks "SIDE TWO" melengkung + wordmark "Side Two" 800.
+- **Logo**: squircle gradient pink→ungu dengan piringan vinyl putih bersih + wordmark "Side Two" 800; ikon PWA memakai mark yang sama.
 - **Kartu album**: cover persegi 1:1 radius 20px, kartu putih translusen radius 24px, shadow lembut.
 - **Best Album of All Time**: kartu besar putih dengan cover penuh, label "Rolling Stone 500", judul 800, dan aksi pill hitam.
 - **Aksi**: pill hitam "Buka Spotify"; pill putih "Simpan"; tombol bulat putih untuk Sudah Didengar dan Ganti.
@@ -49,7 +49,7 @@ Dipasang lewat `.app-shell::before` (fixed, full viewport) dengan `data-page` pa
 - Grid album 2 kolom di mobile, 3 kolom di ≥560px.
 - Kartu Best Album of All Time: vertikal di mobile, horizontal (cover 220px) di ≥560px.
 - Jelajah: kartu album utama + daftar musisi berdekatan dengan layout cover kiri, detail kanan.
-- Rekomendasi: daftar kartu satu kolom panjang (bisa di-scroll) agar tinggi dan baris aksi konsisten; tombol muat ulang di atas dan bawah.
+- Rekomendasi: daftar kartu satu kolom panjang (bisa di-scroll); refresh dengan tarik ke bawah (pull-to-refresh), tanpa tombol muat ulang.
 - Jelajah: album & EP musisi ditampilkan berurutan berdasarkan tanggal rilis terbaru.
 
 ## 7. Komponen
@@ -62,7 +62,7 @@ Dipasang lewat `.app-shell::before` (fixed, full viewport) dengan `data-page` pa
 
 ## 8. Konten & Nada
 - Profesional, ringkas, faktual. Hindari "cocok untukmu".
-- Label sumber: "Karena kamu memutar {artis}." / "Musisi yang berdekatan dengan {artis}." / "Rolling Stone 500".
+- Label sumber: "Karena kamu mendengarkan {artis}." / "Berdekatan dengan {artis}." / "Rolling Stone 500".
 - Nama: "Side Two". Tagline: "Your taste, one layer deeper."
 - Atribusi wajib: "Data dari Spotify dan Deezer."
 

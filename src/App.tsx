@@ -103,7 +103,7 @@ export default function App() {
     <div className="app-shell" data-page={active}>
       {!online && (
         <div className="offline-banner" role="status">
-          Kamu sedang offline. Rekomendasi baru butuh koneksi internet.
+          Kamu sedang offline.
         </div>
       )}
       {active === 'home' && (

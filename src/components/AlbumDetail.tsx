@@ -32,7 +32,7 @@ function formatRelease(value: string | null | undefined, year?: string | null): 
       }
     }
   }
-  return year ? `Tahun ${year}` : 'Tanggal rilis belum tersedia'
+  return year ? `Tahun ${year}` : 'Rilis belum tersedia'
 }
 
 function formatDuration(seconds: number): string {

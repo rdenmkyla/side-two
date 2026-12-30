@@ -172,7 +172,7 @@ export function ExplorePage() {
               <p className="eyebrow">Jelajah</p>
               <h1 className="page-title page-title-left">Cari musisi</h1>
               <p className="lead">
-                Telusuri album dan EP dari musisi yang kamu cari, lalu lihat musisi lain yang berdekatan.
+                Album, EP, dan musisi berdekatan.
               </p>
               <label className="search-field">
                 <IconSearch size={18} />
@@ -249,7 +249,6 @@ export function ExplorePage() {
               <section className="detail-section" aria-labelledby="artist-albums-title">
                 <div className="section-head">
                   <div>
-                    <p className="eyebrow">Berdasarkan tanggal rilis</p>
                     <h2 className="section-title" id="artist-albums-title">
                       Album &amp; EP
                     </h2>
@@ -270,7 +269,7 @@ export function ExplorePage() {
                     />
                   ))}
                 </div>
-                <p className="muted small-note">Diurutkan dari tanggal rilis terbaru.</p>
+                <p className="muted small-note">Terbaru dulu.</p>
               </section>
             )}
 
@@ -278,7 +277,6 @@ export function ExplorePage() {
               <section className="detail-section" aria-labelledby="related-title">
                 <div className="section-head">
                   <div>
-                    <p className="eyebrow">Berdekatan</p>
                     <h2 className="section-title" id="related-title">
                       Musisi lain
                     </h2>
@@ -291,10 +289,10 @@ export function ExplorePage() {
                     if (!album) return null
                     return (
                       <div className="related-block" key={item.artist.id}>
-                        <p className="related-name">Bersebelahan dengan {item.artist.name}</p>
+                        <p className="related-name">Berkaitan: {item.artist.name}</p>
                         <AlbumCard
                           album={album}
-                          reason={`Musisi yang berdekatan dengan ${selected.name}.`}
+                          reason={`Berdekatan dengan ${selected.name}.`}
                           saved={savedIds.has(album.id)}
                           heard={heardSet.has(album.id)}
                           onSave={() => handleSave(album)}
