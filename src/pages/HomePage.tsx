@@ -78,7 +78,7 @@ export function HomePage({ onOpenCollection }: Props) {
       try {
         const saved = readActive()
         if (saved) {
-          const pool = new RecommendationPool(saved.mode, saved.seed)
+          const pool = new RecommendationPool(saved.mode, saved.seed, [saved.recommendation.album.id])
           poolRef.current = pool
           setTaste({ mode: saved.mode, seed: saved.seed })
           setRecommendation(saved.recommendation)
