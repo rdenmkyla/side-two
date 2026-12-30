@@ -215,9 +215,12 @@ export function HomePage({ onOpenListening, canInstall = false, onInstall }: Hom
               <div className="skeleton daily-skeleton-line" />
             </div>
           ) : dailyError ? (
-            <p className="notice" role="alert">
-              {dailyError}
-            </p>
+            <div className="notice-row" role="alert">
+              <p className="notice">{dailyError}</p>
+              <button className="btn btn-secondary btn-small" type="button" onClick={() => void loadDaily(dailyOffset)}>
+                Coba lagi
+              </button>
+            </div>
           ) : dailyAlbum ? (
             <div className="daily">
               <button

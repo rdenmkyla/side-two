@@ -8,6 +8,12 @@ import { getArtistDetails, searchArtists, type DeezerArtist, type DeezerArtistDe
 import { readLibrary, readSavedItems, rememberSavedAlbum, forgetSavedAlbum, toggleHeard, toggleSaved, type LibraryState } from '../lib/storage'
 import { haptic, showToast } from '../lib/toast'
 
+function formatFans(fans: number): string {
+  if (fans >= 1_000_000) return `${(fans / 1_000_000).toFixed(1).replace('.', ',')} jt pendengar`
+  if (fans >= 1_000) return `${Math.round(fans / 1_000)} rb pendengar`
+  return `${fans} pendengar`
+}
+
 function errorText(err: unknown): string {
   if (err && typeof err === 'object' && 'message' in err && typeof (err as { message?: unknown }).message === 'string') {
     return (err as { message: string }).message
@@ -20,6 +26,7 @@ export function ExplorePage() {
   const [results, setResults] = useState<DeezerArtist[]>([])
   const [searching, setSearching] = useState(false)
   const [searchError, setSearchError] = useState<string | null>(null)
+  const [searchNonce, setSearchNonce] = useState(0)
   const [selected, setSelected] = useState<DeezerArtist | null>(null)
   const [details, setDetails] = useState<DeezerArtistDetails | null>(null)
   const [loadingDetails, setLoadingDetails] = useState(false)
@@ -68,7 +75,7 @@ export function ExplorePage() {
       }
     }, text.length < 2 ? 0 : 320)
     return () => window.clearTimeout(timer)
-  }, [query])
+  }, [query, searchNonce])
 
   async function openArtist(artist: DeezerArtist) {
     haptic(6)
@@ -188,6 +195,16 @@ export function ExplorePage() {
                   type="search"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') {
+                      setQuery('')
+                      return
+                    }
+                    if (event.key === 'Enter' && results.length > 0) {
+                      event.preventDefault()
+                      void openArtist(results[0])
+                    }
+                  }}
                   placeholder="Nama musisi"
                   aria-label="Cari musisi"
                   autoComplete="off"
@@ -202,15 +219,24 @@ export function ExplorePage() {
             </section>
 
             {searchError && (
-              <p className="notice" role="alert">
-                {searchError}
+              <div className="notice-row" role="alert">
+                <p className="notice">{searchError}</p>
+                <button className="btn btn-secondary btn-small" type="button" onClick={() => setSearchNonce((n) => n + 1)}>
+                  Coba lagi
+                </button>
+              </div>
+            )}
+
+            {searching && (
+              <p className="muted" role="status" aria-live="polite">
+                Mencari musisi…
               </p>
             )}
 
-            {searching && <p className="muted">Mencari musisi…</p>}
-
             {!searching && query.trim().length >= 2 && results.length === 0 && !searchError && (
-              <p className="muted">Musisi tidak ditemukan. Coba nama lain.</p>
+              <p className="muted" role="status" aria-live="polite">
+                Musisi tidak ditemukan. Coba nama lain.
+              </p>
             )}
 
             {results.length > 0 && (
@@ -223,7 +249,12 @@ export function ExplorePage() {
                       ) : (
                         <span className="artist-avatar artist-avatar-empty" aria-hidden="true" />
                       )}
-                      <span className="artist-row-name">{artist.name}</span>
+                      <span className="artist-row-text">
+                        <span className="artist-row-name">{artist.name}</span>
+                        {typeof artist.fans === 'number' && artist.fans > 0 && (
+                          <span className="artist-row-meta">{formatFans(artist.fans)}</span>
+                        )}
+                      </span>
                     </button>
                   </li>
                 ))}
@@ -250,12 +281,15 @@ export function ExplorePage() {
             </div>
 
             {detailsError && (
-              <p className="notice" role="alert">
-                {detailsError}
-              </p>
+              <div className="notice-row" role="alert">
+                <p className="notice">{detailsError}</p>
+                <button className="btn btn-secondary btn-small" type="button" onClick={() => void openArtist(selected)}>
+                  Coba lagi
+                </button>
+              </div>
             )}
 
-            {loadingDetails && <p className="muted">Memuat album dan musisi berdekatan…</p>}
+            {loadingDetails && <p className="muted">Memuat…</p>}
 
             {!loadingDetails && artistCards.length > 0 && (
               <section className="detail-section" aria-labelledby="artist-albums-title">

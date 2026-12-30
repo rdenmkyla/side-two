@@ -1,4 +1,4 @@
-const CACHE_NAME = 'side-two-v10'
+﻿const CACHE_NAME = 'side-two-v12'
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -70,3 +70,4 @@ self.addEventListener('fetch', (event) => {
     }),
   )
 })
+
