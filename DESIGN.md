@@ -24,7 +24,7 @@ Dipasang lewat `.app-shell::before` (fixed, full viewport) dengan `data-page` pa
 - **Best Album of All Time**: kartu besar putih dengan cover penuh, label "Rolling Stone 500", judul 800, dan aksi pill hitam.
 - **Aksi**: pill hitam "Buka Spotify"; pill putih "Simpan"; tombol bulat putih untuk Sudah Didengar dan Ganti.
 - **Navbar**: pill putih mengambang di bawah (mobile) berisi Beranda / Rekomendasi / Jelajah / Koleksi; item aktif pill hitam.
-- **Best Album actions**: pill hitam "Buka Spotify" + tombol bulat putih Simpan & Sudah Didengar, lalu tombol teks "Next" lebar penuh di bawahnya.
+- **Best Album actions**: pill hitam "Buka Spotify" + tombol bulat putih Simpan & Sudah Didengar, lalu tombol teks "Next" lebar penuh di bawahnya. Cover bisa digeser ala Swipefy: kanan = Simpan, kiri = Lewati/Sudah Didengar; tap cover membuka detail album.
 - **Detail album**: overlay bottom sheet ala player — cover besar, judul, artis, baris tanggal rilis · durasi · jumlah lagu, tombol Buka Spotify / Simpan / Sudah Didengar, lalu daftar lagu dengan durasi. Tanpa kontrol pemutaran palsu.
 - **Dengaran page**: daftar kartu satu kolom; cover 104px kiri, detail kanan, baris aksi sejajar di bawah.
 
@@ -58,7 +58,7 @@ Dipasang lewat `.app-shell::before` (fixed, full viewport) dengan `data-page` pa
 - **Navbar**: fixed bottom, width `min(92vw, 420px)`, pill putih, item aktif hitam; di ≥560px label tampil.
 - **Search field**: pill putih tinggi 52px, ikon kaca pembesar, fokus ring hitam.
 - **Fokus keyboard**: outline 2px `#111115` offset 3px.
-- **Transisi**: 120–180ms pada transform/color/opacity; hormati `prefers-reduced-motion`.
+- **Transisi**: masuk halaman/card 280–340ms, swipe card 200ms, hover/tombol 120–180ms; hormati `prefers-reduced-motion`.
 
 ## 8. Konten & Nada
 - Profesional, ringkas, faktual. Hindari "cocok untukmu".

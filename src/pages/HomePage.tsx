@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react'
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
 import { IconArrowUpRight, IconBookmark, IconCheck } from '../components/Icons'
@@ -23,9 +23,11 @@ function describeError(err: unknown): string {
 
 type HomeProps = {
   onOpenListening: () => void
+  canInstall?: boolean
+  onInstall?: () => void
 }
 
-export function HomePage({ onOpenListening }: HomeProps) {
+export function HomePage({ onOpenListening, canInstall = false, onInstall }: HomeProps) {
   const [loggedIn] = useState(() => hasStoredSession())
   const [library, setLibrary] = useState<LibraryState>(() => readLibrary())
   const [savedItems, setSavedItems] = useState<CatalogAlbum[]>(() => readSavedItems())
@@ -35,6 +37,12 @@ export function HomePage({ onOpenListening }: HomeProps) {
   const [dailyLoading, setDailyLoading] = useState(true)
   const [dailyError, setDailyError] = useState<string | null>(null)
   const [detailAlbum, setDetailAlbum] = useState<CatalogAlbum | null>(null)
+  const [dragX, setDragX] = useState(0)
+  const [dragging, setDragging] = useState(false)
+  const startXRef = useRef(0)
+  const dragXRef = useRef(0)
+  const draggingRef = useRef(false)
+  const movedRef = useRef(false)
 
   const dateLabel = useMemo(() => {
     try {
@@ -102,6 +110,55 @@ export function HomePage({ onOpenListening }: HomeProps) {
     setDailyOffset((offset) => (offset + 1) % CURATED_ALBUMS.length)
   }
 
+  function handleSwipeStart(event: React.PointerEvent<HTMLButtonElement>) {
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+    event.currentTarget.setPointerCapture(event.pointerId)
+    startXRef.current = event.clientX
+    draggingRef.current = true
+    movedRef.current = false
+    setDragging(true)
+  }
+
+  function handleSwipeMove(event: React.PointerEvent<HTMLButtonElement>) {
+    if (!draggingRef.current) return
+    const dx = event.clientX - startXRef.current
+    if (Math.abs(dx) > 8) movedRef.current = true
+    dragXRef.current = dx
+    setDragX(dx)
+  }
+
+  function finishSwipe(direction?: 'left' | 'right') {
+    if (!draggingRef.current) return
+    draggingRef.current = false
+    setDragging(false)
+    if (!dailyAlbum) {
+      dragXRef.current = 0
+      setDragX(0)
+      return
+    }
+    const dx = dragXRef.current
+    const dir = direction ?? (dx > 80 ? 'right' : dx < -80 ? 'left' : null)
+    if (!dir) {
+      dragXRef.current = 0
+      setDragX(0)
+      return
+    }
+    if (dir === 'right') {
+      if (!savedIds.has(dailyAlbum.id)) handleSave(dailyAlbum)
+      dragXRef.current = 420
+      setDragX(420)
+    } else {
+      if (!heardSet.has(dailyAlbum.id)) handleHeard(dailyAlbum)
+      dragXRef.current = -420
+      setDragX(-420)
+    }
+    window.setTimeout(() => {
+      dragXRef.current = 0
+      setDragX(0)
+      nextDaily()
+    }, 170)
+  }
+
   async function handleLogin() {
     setLoginError(null)
     try {
@@ -115,11 +172,18 @@ export function HomePage({ onOpenListening }: HomeProps) {
     <div className="shell">
       <header className="topbar">
         <Brand />
-        {!loggedIn && (
-          <button className="topbar-link" type="button" onClick={() => void handleLogin()}>
-            Masuk
-          </button>
-        )}
+        <div className="topbar-actions">
+          {canInstall && onInstall && (
+            <button className="topbar-link" type="button" onClick={onInstall}>
+              Pasang
+            </button>
+          )}
+          {!loggedIn && (
+            <button className="topbar-link" type="button" onClick={() => void handleLogin()}>
+              Masuk
+            </button>
+          )}
+        </div>
       </header>
 
       <main className="main feed">
@@ -151,9 +215,20 @@ export function HomePage({ onOpenListening }: HomeProps) {
           ) : dailyAlbum ? (
             <div className="daily">
               <button
-                className="daily-cover-wrap daily-cover-btn"
+                className={`daily-cover-wrap daily-cover-btn${dragging ? ' swipe-dragging' : ''}`}
                 type="button"
-                onClick={() => setDetailAlbum(dailyAlbum)}
+                style={{ transform: `translateX(${dragX}px) rotate(${dragX * 0.025}deg)` }}
+                onPointerDown={handleSwipeStart}
+                onPointerMove={handleSwipeMove}
+                onPointerUp={() => finishSwipe()}
+                onPointerCancel={() => finishSwipe()}
+                onClick={() => {
+                  if (movedRef.current) {
+                    movedRef.current = false
+                    return
+                  }
+                  setDetailAlbum(dailyAlbum)
+                }}
                 aria-label={`Lihat detail ${dailyAlbum.title} oleh ${dailyAlbum.artists.join(', ')}`}
               >
                 {dailyAlbum.coverUrl ? (
@@ -163,10 +238,17 @@ export function HomePage({ onOpenListening }: HomeProps) {
                     alt={`Sampul ${dailyAlbum.title} oleh ${dailyAlbum.artists.join(', ')}`}
                     width={480}
                     height={480}
+                    draggable={false}
                   />
                 ) : (
                   <div className="daily-cover daily-cover-empty" aria-hidden="true" />
                 )}
+                <span className="swipe-badge swipe-badge-save" style={{ opacity: Math.max(0, Math.min(1, dragX / 80)) }} aria-hidden="true">
+                  Simpan
+                </span>
+                <span className="swipe-badge swipe-badge-skip" style={{ opacity: Math.max(0, Math.min(1, -dragX / 80)) }} aria-hidden="true">
+                  Lewati
+                </span>
               </button>
               <div className="daily-body">
                 <p className="eyebrow">Peringkat teratas</p>

@@ -8,6 +8,18 @@ import { HomePage } from './pages/HomePage'
 
 type Page = 'home' | 'rekomendasi' | 'explore' | 'collection'
 
+type InstallPromptEvent = Event & {
+  prompt: () => Promise<void>
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
+}
+
+const THEME_COLORS: Record<Page, string> = {
+  home: '#dfe6fb',
+  rekomendasi: '#f8d7e3',
+  explore: '#e6ddfa',
+  collection: '#dcece1',
+}
+
 function pageFromPath(path: string): Page | 'callback' {
   if (path === '/callback') return 'callback'
   if (path === '/rekomendasi' || path === '/dengaran') return 'rekomendasi'
@@ -25,12 +37,48 @@ function pathForPage(page: Page): string {
 
 export default function App() {
   const [path, setPath] = useState(() => window.location.pathname)
+  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
+  const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null)
 
   useEffect(() => {
     const handlePopState = () => setPath(window.location.pathname)
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
+
+  useEffect(() => {
+    const handleOnline = () => setOnline(true)
+    const handleOffline = () => setOnline(false)
+    const handleInstallPrompt = (event: Event) => {
+      event.preventDefault()
+      setInstallEvent(event as InstallPromptEvent)
+    }
+    const handleInstalled = () => setInstallEvent(null)
+    window.addEventListener('online', handleOnline)
+    window.addEventListener('offline', handleOffline)
+    window.addEventListener('beforeinstallprompt', handleInstallPrompt)
+    window.addEventListener('appinstalled', handleInstalled)
+    return () => {
+      window.removeEventListener('online', handleOnline)
+      window.removeEventListener('offline', handleOffline)
+      window.removeEventListener('beforeinstallprompt', handleInstallPrompt)
+      window.removeEventListener('appinstalled', handleInstalled)
+    }
+  }, [])
+
+  const activeForTheme: Page = pageFromPath(path) === 'callback' ? 'home' : (pageFromPath(path) as Page)
+
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) meta.setAttribute('content', THEME_COLORS[activeForTheme])
+  }, [activeForTheme])
+
+  const handleInstall = useCallback(async () => {
+    if (!installEvent) return
+    await installEvent.prompt()
+    await installEvent.userChoice
+    setInstallEvent(null)
+  }, [installEvent])
 
   const navigate = useCallback((page: Page) => {
     const next = pathForPage(page)
@@ -53,7 +101,18 @@ export default function App() {
 
   return (
     <div className="app-shell" data-page={active}>
-      {active === 'home' && <HomePage onOpenListening={() => navigate('rekomendasi')} />}
+      {!online && (
+        <div className="offline-banner" role="status">
+          Kamu sedang offline. Rekomendasi baru butuh koneksi internet.
+        </div>
+      )}
+      {active === 'home' && (
+        <HomePage
+          onOpenListening={() => navigate('rekomendasi')}
+          canInstall={installEvent !== null}
+          onInstall={() => void handleInstall()}
+        />
+      )}
       {active === 'rekomendasi' && <RekomendasiPage />}
       {active === 'explore' && <ExplorePage />}
       {active === 'collection' && <CollectionPage onBack={() => navigate('home')} />}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'side-two-v7'
+const CACHE_NAME = 'side-two-v8'
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -10,6 +10,9 @@ const APP_SHELL = [
   '/icons/apple-touch-icon.png',
   '/fonts/plus-jakarta-sans-latin.woff2',
   '/fonts/newsreader-latin.woff2',
+  '/fonts/plus-jakarta-sans-latin-ext.woff2',
+  '/fonts/newsreader-latin-ext.woff2',
+  '/icons/icon-maskable-512.png',
 ]
 
 self.addEventListener('install', (event) => {
@@ -48,7 +51,7 @@ self.addEventListener('fetch', (event) => {
           }
           return response
         })
-        .catch(async () => (await caches.match('/offline.html')) || caches.match('/index.html')),
+        .catch(async () => (await caches.match('/index.html')) || caches.match('/offline.html')),
     )
     return
   }
