@@ -79,7 +79,7 @@ async function buildSimilarCandidates(seedArtist: string): Promise<Candidate[]> 
     .filter((artist) => artist.name.trim().length > 0 && compact(normalizeArtist(artist.name)) !== seedKey)
     .slice(0, SIMILAR_ARTIST_LIMIT)
 
-  const reason = `Direkomendasikan karena Anda mendengarkan ${seed}.`
+  const reason = `Karena Anda mendengarkan ${seed}.`
   let relatedError: unknown = null
 
   if (similar.length > 0) {
@@ -136,7 +136,7 @@ async function buildGenreCandidates(tag: string): Promise<Candidate[]> {
 
   const label = titleCase(cleanTag)
   const albums = await getGenreTopAlbums(cleanTag)
-  const reason = `Direkomendasikan karena Anda memilih genre ${label}.`
+  const reason = `Karena Anda memilih genre ${label}.`
   const candidates = dedupeCandidates(
     albums
       .filter((album) => album.title.length > 0 && album.artist.length > 0 && isStudioAlbumTitle(album.title))

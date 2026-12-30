@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AlbumView } from '../components/AlbumView'
-import { GENRES, SetupPanel } from '../components/SetupPanel'
+import { Brand } from '../components/Brand'
+import { IconBookmark, IconStack } from '../components/Icons'
+import { GENRES, TasteSheet } from '../components/TasteSheet'
 import { DeezerError } from '../lib/deezer'
 import {
   RecommendationError,
@@ -8,16 +10,9 @@ import {
   type Recommendation,
   type RecommendationMode,
 } from '../lib/recommend'
-import { AuthError, hasStoredSession, isSpotifyConfigured, logout, startLogin } from '../lib/spotifyAuth'
+import { AuthError, hasStoredSession, isSpotifyConfigured, startLogin } from '../lib/spotifyAuth'
 import { getTopArtists, type SpotifyArtist } from '../lib/spotifyApi'
-import {
-  readLibrary,
-  toggleDisliked,
-  toggleHeard,
-  toggleLiked,
-  toggleSaved,
-  type LibraryState,
-} from '../lib/storage'
+import { readLibrary, toggleHeard, toggleSaved, type LibraryState } from '../lib/storage'
 
 function describeError(err: unknown): string {
   if (err instanceof AuthError || err instanceof DeezerError || err instanceof RecommendationError) {
@@ -30,6 +25,10 @@ function isExpiredSession(err: unknown): err is AuthError {
   return err instanceof AuthError && (err.code === 'NOT_LOGGED_IN' || err.code === 'SESSION_EXPIRED')
 }
 
+function normalizeSeed(mode: RecommendationMode, raw: string): string {
+  return mode === 'similar' ? raw.trim() : raw.trim().toLowerCase()
+}
+
 type Props = {
   onOpenCollection: () => void
 }
@@ -37,61 +36,77 @@ type Props = {
 export function HomePage({ onOpenCollection }: Props) {
   const [loggedIn, setLoggedIn] = useState<boolean>(() => hasStoredSession())
   const [artists, setArtists] = useState<SpotifyArtist[] | null>(null)
-  const [artistsLoading, setArtistsLoading] = useState<boolean>(() => hasStoredSession())
-  const [artistsError, setArtistsError] = useState<string | null>(null)
-  const [reloadKey, setReloadKey] = useState(0)
-  const [loginError, setLoginError] = useState<string | null>(null)
-
-  const [mode, setMode] = useState<RecommendationMode>('similar')
-  const [selectedArtist, setSelectedArtist] = useState('')
-  const [customArtist, setCustomArtist] = useState('')
-  const [selectedGenre, setSelectedGenre] = useState(GENRES[0])
-
+  const [loading, setLoading] = useState<boolean>(() => hasStoredSession())
   const [recommendation, setRecommendation] = useState<Recommendation | null>(null)
   const [library, setLibrary] = useState<LibraryState>(() => readLibrary())
   const [busy, setBusy] = useState(false)
   const [exhausted, setExhausted] = useState(false)
-  const [actionError, setActionError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [loginError, setLoginError] = useState<string | null>(null)
+  const [bootKey, setBootKey] = useState(0)
+  const [taste, setTaste] = useState<{ mode: RecommendationMode; seed: string }>({ mode: 'similar', seed: '' })
+  const [sheetOpen, setSheetOpen] = useState(false)
+
   const poolRef = useRef<RecommendationPool | null>(null)
   const runIdRef = useRef(0)
 
+  const leaveToLogin = useCallback((message: string) => {
+    poolRef.current = null
+    runIdRef.current += 1
+    setRecommendation(null)
+    setBusy(false)
+    setLoading(false)
+    setExhausted(false)
+    setError(null)
+    setSheetOpen(false)
+    setLoggedIn(false)
+    setLoginError(message)
+  }, [])
+
+  // Saat pertama masuk: baca artis teratas, lalu langsung tampilkan satu album.
   useEffect(() => {
     if (!loggedIn) return
     let cancelled = false
 
-    getTopArtists(10)
-      .then((result) => {
+    ;(async () => {
+      try {
+        const top = await getTopArtists(10)
         if (cancelled) return
-        setArtists(result)
-        setArtistsError(null)
-        setArtistsLoading(false)
-        setSelectedArtist((current) => {
-          if (current && result.some((artist) => artist.name === current)) return current
-          return result[0]?.name ?? ''
-        })
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return
-        setArtists(null)
-        setArtistsError(isExpiredSession(err) ? null : describeError(err))
-        setArtistsLoading(false)
-        if (isExpiredSession(err)) {
-          poolRef.current = null
-          setRecommendation(null)
-          setBusy(false)
-          setLoggedIn(false)
-          setLoginError(err.message)
+        setArtists(top)
+        if (top.length === 0) {
+          setLoading(false)
+          return
         }
-      })
+        const runId = runIdRef.current + 1
+        runIdRef.current = runId
+        const seed = top[0].name
+        setTaste({ mode: 'similar', seed })
+        const pool = new RecommendationPool('similar', seed)
+        const first = await pool.next()
+        if (cancelled || runIdRef.current !== runId) return
+        poolRef.current = pool
+        setRecommendation(first)
+        setLoading(false)
+        void pool.prefetch()
+      } catch (err) {
+        if (cancelled) return
+        setLoading(false)
+        if (isExpiredSession(err)) {
+          leaveToLogin(err.message)
+          return
+        }
+        setError(describeError(err))
+      }
+    })()
 
     return () => {
       cancelled = true
     }
-  }, [loggedIn, reloadKey])
+  }, [loggedIn, bootKey, leaveToLogin])
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.metaKey || event.ctrlKey || event.altKey) return
+      if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return
       const target = event.target
       if (target instanceof HTMLElement) {
         const tag = target.tagName
@@ -115,134 +130,88 @@ export function HomePage({ onOpenCollection }: Props) {
     }
   }
 
-  function handleReloadArtists() {
-    setArtistsLoading(true)
-    setArtistsError(null)
-    setReloadKey((key) => key + 1)
-  }
-
-  function leaveToLogin(message: string) {
-    poolRef.current = null
-    runIdRef.current += 1
-    setRecommendation(null)
-    setBusy(false)
-    setExhausted(false)
-    setActionError(null)
-    setLoggedIn(false)
-    setLoginError(message)
-  }
-
-  function handleLogout() {
-    poolRef.current = null
-    runIdRef.current += 1
-    logout()
-    setLoggedIn(false)
-    setArtists(null)
-    setArtistsLoading(false)
-    setArtistsError(null)
-    setSelectedArtist('')
-    setCustomArtist('')
-    setRecommendation(null)
-    setBusy(false)
-    setExhausted(false)
-    setActionError(null)
-    setLoginError(null)
-  }
-
-  function handleModeChange(nextMode: RecommendationMode) {
-    setMode(nextMode)
-    setActionError(null)
-  }
-
-  function handleSelectArtist(name: string) {
-    setSelectedArtist(name)
-    setCustomArtist('')
-    setActionError(null)
-  }
-
-  function handleCustomArtistChange(value: string) {
-    setCustomArtist(value)
-    setActionError(null)
-  }
-
-  function handleSelectGenre(genre: string) {
-    setSelectedGenre(genre)
-    setActionError(null)
-  }
-
   async function runRecommendation(nextMode: RecommendationMode, rawSeed: string) {
-    const seed = nextMode === 'similar' ? rawSeed.trim() : rawSeed.trim().toLowerCase()
-    setActionError(null)
+    const seed = normalizeSeed(nextMode, rawSeed)
+    setError(null)
     if (!seed) {
-      setActionError('Pilih artis terlebih dahulu.')
+      setError(nextMode === 'similar' ? 'Pilih artis terlebih dahulu.' : 'Pilih genre terlebih dahulu.')
       return
     }
 
     const runId = runIdRef.current + 1
     runIdRef.current = runId
-    setBusy(true)
+    poolRef.current = null
+    setTaste({ mode: nextMode, seed })
     setExhausted(false)
-    const pool = new RecommendationPool(nextMode, seed)
+    setLoading(true)
+    setRecommendation(null)
 
+    const pool = new RecommendationPool(nextMode, seed)
     try {
       const first = await pool.next()
       if (runIdRef.current !== runId) return
       poolRef.current = pool
       setRecommendation(first)
-      setBusy(false)
+      setLoading(false)
       void pool.prefetch()
     } catch (err) {
       if (runIdRef.current !== runId) return
-      setBusy(false)
+      setLoading(false)
       if (isExpiredSession(err)) {
         leaveToLogin(err.message)
         return
       }
-      setActionError(describeError(err))
+      setError(describeError(err))
     }
   }
 
-  function handleStart() {
-    const seed = mode === 'similar' ? customArtist.trim() || selectedArtist : selectedGenre
-    void runRecommendation(mode, seed)
+  function handleRetry() {
+    setError(null)
+    if (taste.seed) {
+      void runRecommendation(taste.mode, taste.seed)
+      return
+    }
+    setLoading(true)
+    setBootKey((key) => key + 1)
   }
 
-  function handleSelectSeed(artist: string) {
-    const name = artist.trim()
-    if (!name) return
-    setMode('similar')
-    setSelectedArtist(name)
-    setCustomArtist('')
-    void runRecommendation('similar', name)
+  function handleApplyTaste(nextMode: RecommendationMode, rawSeed: string) {
+    setSheetOpen(false)
+    void runRecommendation(nextMode, rawSeed)
+  }
+
+  function handlePickGenre(genre: string) {
+    void runRecommendation('explore', genre)
   }
 
   async function handleNext() {
     const pool = poolRef.current
     if (!pool) return
-    setActionError(null)
+    setError(null)
     setBusy(true)
-
+    const runId = runIdRef.current
     try {
       const next = await pool.next()
+      if (runIdRef.current !== runId) return
       setRecommendation(next)
       setBusy(false)
       void pool.prefetch()
     } catch (err) {
+      if (runIdRef.current !== runId) return
       setBusy(false)
       if (isExpiredSession(err)) {
         leaveToLogin(err.message)
         return
       }
       if (err instanceof RecommendationError && err.code === 'EXHAUSTED') setExhausted(true)
-      setActionError(describeError(err))
+      setError(describeError(err))
     }
   }
 
-  function handleBack() {
-    poolRef.current = null
-    setRecommendation(null)
-    setExhausted(false)
-    setActionError(null)
+  function handleOpenSpotify() {
+    if (!recommendation) return
+    const id = recommendation.album.id
+    if (!library.heard.includes(id)) setLibrary(toggleHeard(id))
   }
 
   function handleToggleSaved() {
@@ -250,55 +219,66 @@ export function HomePage({ onOpenCollection }: Props) {
     setLibrary(toggleSaved(recommendation.album.id))
   }
 
-  function handleToggleHeard() {
-    if (!recommendation) return
-    setLibrary(toggleHeard(recommendation.album.id))
-  }
+  const saved = recommendation !== null && library.saved.includes(recommendation.album.id)
+  const noArtists = artists !== null && artists.length === 0
 
-  function handleToggleLiked() {
-    if (!recommendation) return
-    setLibrary(toggleLiked(recommendation.album.id))
-  }
+  if (!loggedIn) {
+    return (
+      <div className="shell shell-login shell-center">
+        <header className="topbar">
+          <Brand />
+        </header>
 
-  function handleToggleDisliked() {
-    if (!recommendation) return
-    setLibrary(toggleDisliked(recommendation.album.id))
-  }
+        <main className="main">
+          <section className="login">
+            <div className="login-art" aria-hidden="true">
+              <svg viewBox="0 0 300 224" role="presentation">
+                <defs>
+                  <linearGradient id="art-grad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stopColor="#ff8fc4" />
+                    <stop offset="0.55" stopColor="#b79cff" />
+                    <stop offset="1" stopColor="#7c5cf6" />
+                  </linearGradient>
+                </defs>
+                <g transform="translate(198 112)">
+                  <circle r="96" fill="#131316" />
+                  <circle r="84" fill="none" stroke="#2b2b32" strokeWidth="1.5" />
+                  <circle r="72" fill="none" stroke="#2b2b32" strokeWidth="1.5" />
+                  <circle r="60" fill="none" stroke="#2b2b32" strokeWidth="1.5" />
+                  <circle r="30" fill="#c4b5fd" />
+                  <circle r="5" fill="#131316" />
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="95"
+                    fill="none"
+                    stroke="#8b5cf6"
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                    strokeDasharray="150 447"
+                    transform="rotate(-70)"
+                  />
+                </g>
+                <g transform="translate(10 40) rotate(-8 76 76)">
+                  <rect width="152" height="152" rx="30" fill="#ffffff" opacity="0.94" />
+                  <rect x="10" y="10" width="132" height="132" rx="22" fill="url(#art-grad)" />
+                  <circle cx="104" cy="44" r="20" fill="#ffffff" opacity="0.9" />
+                  <rect x="26" y="98" width="66" height="9" rx="4.5" fill="#ffffff" opacity="0.92" />
+                  <rect x="26" y="114" width="42" height="7" rx="3.5" fill="#ffffff" opacity="0.55" />
+                </g>
+              </svg>
+            </div>
 
-  const currentId = recommendation?.album.id ?? null
-  const saved = currentId !== null && library.saved.includes(currentId)
-  const heard = currentId !== null && library.heard.includes(currentId)
-  const liked = currentId !== null && library.liked.includes(currentId)
-  const disliked = currentId !== null && library.disliked.includes(currentId)
-
-  return (
-    <div className="page">
-      <header className="site-header">
-        <div className="brand-row">
-          <span className="brand">Side Two</span>
-          <button className="nav-link" type="button" onClick={onOpenCollection}>
-            Koleksi
-            <kbd className="nav-key" aria-hidden="true">
-              L
-            </kbd>
-          </button>
-        </div>
-        <span className="brand-tag">Your taste, one layer deeper.</span>
-      </header>
-
-      <main className="main">
-        {!loggedIn ? (
-          <section className="panel">
-            <p className="eyebrow">Mulai</p>
-            <h1 className="title">Satu album, satu langkah lebih dalam.</h1>
+            <h1 className="login-title">Satu album baru, sesuai selera Anda.</h1>
             <p className="lead">
-              Masuk dengan Spotify. Side Two membaca artis yang sering Anda dengarkan, lalu memilihkan satu album.
+              Masuk dengan Spotify. Side Two membaca artis yang biasa Anda dengarkan, lalu memilihkan satu album untuk
+              Anda.
             </p>
-            <button className="btn btn-primary" type="button" onClick={() => void handleLogin()}>
+            <button className="btn btn-dark btn-lg" type="button" onClick={() => void handleLogin()}>
               Masuk dengan Spotify
             </button>
             {loginError && (
-              <p className="error" role="alert">
+              <p className="notice" role="alert">
                 {loginError}
               </p>
             )}
@@ -309,47 +289,107 @@ export function HomePage({ onOpenCollection }: Props) {
               </p>
             )}
           </section>
+        </main>
+
+        <footer className="footer">Data dari Spotify dan Deezer.</footer>
+      </div>
+    )
+  }
+
+  return (
+    <div className="shell shell-album">
+      <header className="topbar">
+        <Brand />
+        <div className="topbar-actions">
+          {recommendation && (
+            <button
+              className={`round-btn${saved ? ' round-btn-active' : ''}`}
+              type="button"
+              aria-pressed={saved}
+              aria-label={saved ? 'Hapus dari koleksi' : 'Simpan ke koleksi'}
+              title={saved ? 'Tersimpan di koleksi' : 'Simpan ke koleksi'}
+              onClick={handleToggleSaved}
+            >
+              <IconBookmark size={17} filled={saved} />
+            </button>
+          )}
+          <button
+            className="round-btn"
+            type="button"
+            aria-label="Koleksi album tersimpan"
+            title="Koleksi (L)"
+            onClick={onOpenCollection}
+          >
+            <IconStack size={17} />
+          </button>
+        </div>
+      </header>
+
+      <main className="main">
+        {loading ? (
+          <section className="loading" aria-busy="true" aria-live="polite">
+            <div className="skeleton skeleton-disc" />
+            <div className="skeleton skeleton-line" style={{ width: '64%', margin: '28px auto 0' }} />
+            <div className="skeleton skeleton-line" style={{ width: '36%', margin: '10px auto 0' }} />
+            <p className="loading-text">
+              <span className="spinner" aria-hidden="true" />
+              Mencari album untuk Anda…
+            </p>
+          </section>
         ) : recommendation ? (
           <AlbumView
             recommendation={recommendation}
             busy={busy}
             exhausted={exhausted}
-            error={actionError}
-            saved={saved}
-            heard={heard}
-            liked={liked}
-            disliked={disliked}
-            onToggleSaved={handleToggleSaved}
-            onToggleHeard={handleToggleHeard}
-            onToggleLiked={handleToggleLiked}
-            onToggleDisliked={handleToggleDisliked}
+            error={error}
+            onOpenSpotify={handleOpenSpotify}
             onChange={() => void handleNext()}
-            onBack={handleBack}
-            onSelectSeed={handleSelectSeed}
+            onOpenTaste={() => setSheetOpen(true)}
           />
+        ) : noArtists && !error ? (
+          <section className="picker">
+            <h1 className="picker-title">Pilih genre untuk mulai</h1>
+            <p className="lead">
+              Riwayat mendengarkan di Spotify masih sedikit. Pilih satu genre, Side Two carikan albumnya.
+            </p>
+            <div className="chips">
+              {GENRES.map((genre) => (
+                <button key={genre} className="chip" type="button" onClick={() => handlePickGenre(genre)}>
+                  {genre}
+                </button>
+              ))}
+            </div>
+          </section>
         ) : (
-          <SetupPanel
-            artists={artists}
-            artistsLoading={artistsLoading}
-            artistsError={artistsError}
-            mode={mode}
-            onModeChange={handleModeChange}
-            selectedArtist={selectedArtist}
-            onSelectArtist={handleSelectArtist}
-            customArtist={customArtist}
-            onCustomArtistChange={handleCustomArtistChange}
-            selectedGenre={selectedGenre}
-            onSelectGenre={handleSelectGenre}
-            busy={busy}
-            error={actionError}
-            onStart={handleStart}
-            onReloadArtists={handleReloadArtists}
-            onLogout={handleLogout}
-          />
+          <section className="error-view">
+            <h1 className="error-title">Belum bisa menampilkan album</h1>
+            <p className="error-text" role="alert">
+              {error ?? 'Terjadi kesalahan. Silakan coba lagi.'}
+            </p>
+            <div className="stack-actions">
+              <button className="btn btn-dark" type="button" onClick={handleRetry}>
+                Coba lagi
+              </button>
+              <button className="btn btn-soft" type="button" onClick={() => setSheetOpen(true)}>
+                Ubah selera
+              </button>
+            </div>
+          </section>
         )}
       </main>
 
       <footer className="footer">Data dari Spotify dan Deezer.</footer>
+
+      {sheetOpen && (
+        <TasteSheet
+          artists={artists}
+          initialMode={taste.mode}
+          initialSeed={taste.seed}
+          busy={loading}
+          onClose={() => setSheetOpen(false)}
+          onApply={handleApplyTaste}
+        />
+      )}
     </div>
   )
 }

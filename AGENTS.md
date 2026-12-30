@@ -59,3 +59,10 @@
 - Sesi 3: LULUS - build + lint lolos; aksi album tersimpan di `localStorage` dan tampil di `/koleksi` (commit 060aa25)
 - Sesi 4: LULUS - build + lint lolos; kondisi kosong, sesi habis, dan album tidak ketemu ditangani (commit 94bfd90)
 - PWA + deploy Vercel: build + lint lolos; `index.html` dipulihkan, manifest + service worker + ikon masuk `dist/` (30 Des 2026)
+
+### Sesi 5 — Redesign pastel (referensi Dribbble "Sonora") + penyederhanaan UI (30 Des 2026)
+- [x] Tema baru: latar gradasi pastel per layar (biru login, pink album, lavender koleksi), vinyl hero dengan sampul di tengah, pill hitam, tombol bulat putih, kartu alasan floating, logo squircle pink-ungu. Lihat `DESIGN.md`.
+- [x] Alur baru: setelah login langsung tampil 1 album (auto dari artis teratas); seed/mode pindah ke bottom sheet "Ubah selera"; tombol Suka/Tidak Suka/Sudah Didengar/Muat ulang/Dengarkan lagi/swipe dihapus dari UI.
+- [x] `SetupPanel.tsx` dihapus, diganti `TasteSheet.tsx`; komponen baru `Icons.tsx`, `Brand.tsx`.
+- [x] `public/sw.js` CACHE_NAME dinaikkan ke `side-two-v3`; `theme-color` index.html jadi `#f5f2ec`.
+- Tes: lint + build lolos (exit 0); preview statis 4 layar dicek visual.

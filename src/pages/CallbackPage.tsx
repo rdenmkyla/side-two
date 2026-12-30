@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Brand } from '../components/Brand'
 import { AuthError, completeLogin } from '../lib/spotifyAuth'
 
 type Props = {
@@ -39,32 +40,33 @@ export function CallbackPage({ onDone }: Props) {
   }, [onDone])
 
   return (
-    <div className="page">
-      <header className="site-header">
-        <span className="brand">Side Two</span>
+    <div className="shell shell-collection shell-center">
+      <header className="topbar">
+        <Brand />
       </header>
+
       <main className="main">
-        <section className="panel">
+        <section className="callback">
           {error ? (
             <>
-              <p className="eyebrow">Gagal masuk</p>
-              <h1 className="title">Tidak dapat terhubung ke Spotify</h1>
-              <p className="error" role="alert">
+              <h1 className="callback-title">Gagal terhubung</h1>
+              <p className="notice" role="alert">
                 {error}
               </p>
-              <a className="btn btn-primary" href="/">
+              <a className="btn btn-dark" href="/">
                 Kembali ke beranda
               </a>
             </>
           ) : (
             <>
-              <p className="eyebrow">Memproses</p>
-              <h1 className="title">Menghubungkan ke Spotify...</h1>
-              <p className="muted">Mohon tunggu sebentar.</p>
+              <span className="spinner spinner-lg" aria-hidden="true" />
+              <h1 className="callback-title">Menghubungkan ke Spotify…</h1>
+              <p className="callback-text">Mohon tunggu sebentar.</p>
             </>
           )}
         </section>
       </main>
+
       <footer className="footer">Data dari Spotify dan Deezer.</footer>
     </div>
   )

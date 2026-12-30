@@ -1,78 +1,85 @@
 # Side Two — DESIGN.md
 
-> Pedoman visual. Tema terang, minimalis, tanpa AI slop.
+> Pedoman visual. Arah: pastel modern ala audio player (referensi Dribbble "Sonora" oleh Sadekur Rahman), diadaptasi ke Side Two.
 
 ## 1. Arah
-- **Album sleeve editorial**: terasa seperti cover belakang vinyl — tipografi rapi, metadata kecil, banyak ruang kosong.
+- **Pastel + vinyl**: setiap layar punya latar gradasi pastel lembut (biru periwinkle → pink → lavender), tipografi hitam sangat tebal dengan tracking rapat, dan vinyl sebagai motif utama.
 - Mobile-first, satu album = satu layar, satu keputusan utama.
-- Tenang dan formal; produk tidak boleh terasa seperti landing page marketing.
+- Bersih dan modern: sedikit tombol, satu aksi utama jelas (pill hitam), sisanya ikon bulat putih yang tenang.
+- Referensi: <https://dribbble.com/shots/28017869-Audio-Player-Mobile-App-Design>.
 
-## 2. Referensi
-- (Diisi setelah pemilik proyek mengumpulkan referensi.)
-- Prinsip yang diambil: whitespace luas, hierarki tipografi kuat, aksen warna sangat hemat.
+## 2. Latar per layar
+| Layar | Gradasi |
+| --- | --- |
+| Login / callback | Periwinkle: `radial-gradient(125% 95% at 10% 0%, #f0f3fe 0%, #d6e0fa 46%, #bccbf3 100%)` |
+| Album (utama) | Pink: `radial-gradient(125% 100% at 10% 0%, #feeaf2 0%, #f7cbdc 48%, #eeadc8 100%)` |
+| Koleksi | Lavender: `radial-gradient(125% 95% at 10% 0%, #f0eafd 0%, #ddd3f8 48%, #ccc0f1 100%)` |
+
+Gradasi dipasang lewat `.shell::before` (fixed, full viewport) supaya di desktop tetap penuh layar di belakang kolom 440px.
 
 ## 3. Signature
-- Cover album sebagai elemen terbesar dan satu-satunya gambar besar.
-- Metadata (tahun, genre) ditulis kecil, uppercase, monospace — seperti label katalog.
-- Judul album memakai bold geometric sans Plus Jakarta Sans, bukan serif — terasa modern dan mirip Spotify.
+- **Vinyl disc** sebagai hero album: piringan hitam bergalur dengan sampul album di tengah (lingkaran), spindle hole kecil, pill kecil `33⅓ RPM` di atas label, dan busur ungu `#8b5cf6` di tepi piringan.
+- **Logo**: squircle gradasi pink→ungu (`#f25c9f → #7c5cf6`) berisi vinyl putih kecil + wordmark "Side Two" 800.
+- **Alasan rekomendasi** tampil di kartu putih floating (rounded 22px, shadow lembut), teks tengah tebal — seperti kartu lirik di referensi.
+- **Aksi**: dock pill putih berisi tombol "Ganti" (ikon refresh) + pill hitam "Buka di Spotify ↗"; "Ubah selera" jadi tautan teks kecil di bawah.
+- **Simpan & Koleksi**: dua tombol bulat putih 44px di topbar (bookmark = simpan album ini, ikon stack = halaman Koleksi).
 
 ## 4. Font
-- UI/body: `Plus Jakarta Sans, sans-serif` (fallback system sans).
-- Judul album: `Plus Jakarta Sans`, bold 700.
-- Metadata kecil: `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (uppercase, letter-spacing 0.06em).
-- Skala: 12px (metadata), 14px (body/artis), 20px (judul album mobile), 24px (judul album ≥421px), 28px (brand).
+- Satu keluarga: `Plus Jakarta Sans` (400, 500, 600, 700, 800).
+- Judul login: 800, `clamp(38px, 11vw, 48px)`, line-height 1.02, tracking `-0.045em`, max-width 12ch.
+- Judul album: 800, 29px (31px ≥480px), tracking `-0.035em`, line-height 1.08.
+- Nama artis: 500, 16px, warna muted.
+- Meta (tahun · genre): 700, 11px, uppercase, tracking `0.1em`, muted.
+- Body/lead: 15px, line-height 1.55.
 
 ## 5. Palet
-| Peran | Hex |
+| Peran | Nilai |
 | --- | --- |
-| Background | `#FAF9F6` (off-white hangat, bukan putih murni) |
-| Surface | `#FFFFFF` |
-| Text primary | `#141414` |
-| Text secondary | `#6B6B6B` |
-| Border | `#E4E1DA` |
-| Accent / aksi utama | `#1B5E3B` (hijau tua tenang) |
-| Accent hover | `#164D30` |
-| Danger / tidak suka | `#A33A2B` |
-
-- Maksimal satu warna aksen per layar. Warna lain hanya netral.
+| Text utama / pill hitam | `#111115` |
+| Text sekunder | `rgba(17,17,21,0.6)` / `rgba(17,17,21,0.78)` |
+| Putih / kartu | `#ffffff` (kartu pakai `rgba(255,255,255,0.92–0.94)`) |
+| Aksen pink | `#f25c9f` |
+| Aksen ungu (busur vinyl) | `#8b5cf6` |
+| Danger | `#b42318` |
+| Shadow kartu | `0 26px 50px -30px rgba(60,22,45,0.55), 0 4px 10px rgba(60,22,45,0.06)` |
+| Shadow tombol bulat | `0 10px 22px -12px rgba(40,18,40,0.45), 0 2px 4px rgba(40,18,40,0.06)` |
 
 ## 6. Layout & Spacing
-- Container mobile: padding 20px, max-width 420px, center.
-- Tablet/desktop (`min-width: 421px`): padding 32px, max-width 480px.
-- Grid 4 kolom (mobile), gutter 16px.
-- Skala spasi kelipatan 4px: 4, 8, 12, 16, 20, 24, 32, 48, 64.
-- Satu layar: brand kecil di atas, cover, judul, artis, alasan, metadata, aksi, preview "Dengarkan lagi". Tidak ada sidebar, tab panjang, atau feed.
+- Kolom: max-width 440px, center; padding shell 14px 22px 16px (22px 26px di ≥480px).
+- Topbar: min-height 48px, brand di kiri, tombol bulat/tautan di kanan.
+- Urutan layar album: topbar → vinyl (lebar `min(74vw, 296px)`, center) → judul → artis → meta → kartu alasan → dock aksi → "Ubah selera" → footer atribusi.
+- Footer: garis atas tipis `rgba(17,17,21,0.1)`, teks 11.5px muted, wajib "Data dari Spotify dan Deezer." (di Koleksi ditambah tautan "Keluar dari Spotify").
 
 ## 7. Komponen
-- **Tombol primer**: solid `#1B5E3B`, teks putih, radius 6px, tinggi 44px, font-weight 600, tanpa shadow.
-- **Tombol sekunder**: transparan, border 1px `#E4E1DA`, teks `#141414`, radius 6px.
-- **Tombol teks/tersier**: tanpa border, underline saat hover.
-- **Kartu album**: tanpa shadow, radius 8px, border 1px `#E4E1DA`, background `#FFFFFF`, padding 20px.
-- **Cover**: rasio 1:1, radius 4px, lebar penuh kartu.
-- **Alasan rekomendasi**: teks 13px `#6B6B6B`, di antara artis dan metadata.
-- **Tag mode**: pill kecil border 1px, monospace 12px (mis. `SESUAI SELERA`, `EKSPLORASI`).
-- **Chip aksi**: border 1px `#E4E1DA`, radius 6px, uppercase monospace 12px; hover background `#164D30` teks putih; aktif background `#1B5E3B` teks putih.
-- **Navigasi Koleksi**: tombol teks persisten di header + kbd `L`.
-- **Fokus keyboard**: outline 2px `#1B5E3B` offset 2px.
-- **Transisi**: hanya opacity/color 150ms ease; hormati `prefers-reduced-motion`.
+- **Pill hitam (`.btn-dark`, `.dock-primary`)**: background `#111115`, teks putih, radius 999px, tinggi 56px (dock 48px), font 700; shadow `0 18px 32px -18px rgba(17,17,21,0.7)`; hover `#24242c`; active `scale(0.98)`.
+- **Pill putih (`.btn-soft`, `.dock`)**: background `rgba(255,255,255,0.9–0.94)`, teks `#111115`, radius 999px, shadow kartu.
+- **Tombol bulat (`.round-btn`)**: 44px, lingkaran putih `rgba(255,255,255,0.92)`, ikon 17px garis 2px; state aktif (`aria-pressed="true"`) jadi hitam dengan ikon putih terisi.
+- **Dock aksi**: pill putih padding 6px, isi `[↻ Ganti]` + `[Buka di Spotify ↗]` (flex 1, pill hitam 48px).
+- **Kartu alasan (`.reason-card`)**: putih 94%, radius 22px, padding 16px 20px, teks 16px 700 center, shadow kartu.
+- **Kartu koleksi**: putih 93%, radius 22px, cover 54px radius 14px, judul 15px 700, meta 12.5px muted, ikon buka + tombol hapus bulat.
+- **Chip genre/artis**: pill tinggi 42px, padding 0 16px, font 600 14px; di latar pastel putih + shadow tipis; di dalam sheet `#f4f2f8` tanpa shadow; aktif hitam/putih.
+- **Tab sheet**: track pill `rgba(17,17,21,0.06)`, tab aktif pill hitam putih (seperti segmented control di referensi).
+- **Sheet "Ubah selera"**: bottom sheet putih radius 30px atas, handle 40×4px, backdrop `rgba(24,14,34,0.34)` + `backdrop-filter: blur(10px)`, animasi naik 260ms, tutup lewat backdrop / Esc / Batal.
+- **Input**: tinggi 50px, radius 16px, background `#f4f2f8`, fokus border hitam + ring `rgba(17,17,21,0.08)`.
+- **Skeleton loading**: piringan `rgba(255,255,255,0.5)` + 2 baris, animasi pulse 1.5s.
+- **Fokus keyboard**: outline 2px `#111115` offset 3px.
+- **Transisi**: hanya transform/color/opacity/background 100–260ms; hormati `prefers-reduced-motion`.
 
 ## 8. Konten
 - Nama: "Side Two". Tagline: "Your taste, one layer deeper."
+- Nada teks: ringkas, hangat, tidak berlebihan. Alasan: "Karena Anda mendengarkan {artis}." / "Karena Anda memilih genre {Genre}."
 - Atribusi wajib di footer: "Data dari Spotify dan Deezer".
-- Nada teks: formal, singkat, tanpa seruan berlebihan.
-- Contoh alasan: "Direkomendasikan karena Anda mendengarkan The Adams."
 - Kondisi kosong: ajakan singkat memilih genre atau seed.
+- Login: judul "Satu album baru, sesuai selera Anda.", lead singkat, satu pill hitam "Masuk dengan Spotify".
 
 ## 9. Larangan (Anti-Slop)
-- Tanpa gradient (terutama ungu/biru neon), glassmorphism, blur backdrop, atau glow.
-- Tanpa blob/particle/animasi auto-play; tanpa emoji di UI.
-- Tanpa icon library berlebihan; ikon hanya kalau perlu, dengan aria-label.
-- Tanpa shadow berat atau kartu bertumpuk; kedalaman cukup lewat border.
+- Tanpa glassmorphism berlebihan (blur hanya di backdrop sheet), tanpa glow neon, tanpa blob/particle/animasi auto-play, tanpa emoji di UI.
+- Tanpa ikon library berat; ikon garis 2px inline saja.
 - Tanpa banyak badge, progress bar, statistik palsu, atau copy marketing.
-- Tanpa dark mode toggle di Tahap 1.
-- Tanpa radius besar seragam (16–24px) di semua elemen.
-- Tanpa font dekoratif berlebihan atau lebih dari 2 keluarga font utama.
+- Tanpa dark mode toggle.
+- Tanpa radius kecil-kaku di semua elemen; pill dan kartu besar dipakai konsisten dengan referensi.
+- Maksimal satu keluarga font.
 
 ## 10. PWA
-- Ikon: lingkaran vinyl hijau `#1B5E3B` di atas krem `#FAF9F6`, tersedia 192, 512, maskable 512, dan apple-touch-icon 180.
-- `theme_color` dan `background_color` manifest: `#FAF9F6`; mode `standalone`.
+- Ikon: tetap ikon yang ada di `public/icons/`; `theme_color` `#f5f2ec` di `index.html` (pink pastel jadi latar utama setelah app dimuat).
+- Service worker `side-two-v3`: shell di-cache, navigasi network-first, `/api/*` tidak di-cache.

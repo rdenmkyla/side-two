@@ -25,7 +25,7 @@ Mencari album baru yang cocok dengan selera sering membuat ragu di depan terlalu
 - [x] **Mode Eksplorasi Genre**
   - Kriteria: pengguna memilih genre; tampilkan album populer dulu dari artis kurasi genre tersebut di Deezer, bukan langsung yang niche.
 - [x] **Kartu album satu fokus**
-  - Kriteria: menampilkan sampul, judul, artis, tahun, genre, dan **alasan rekomendasi** (contoh: "Direkomendasikan karena Anda mendengarkan The Adams.").
+  - Kriteria: menampilkan sampul, judul, artis, tahun, genre, dan **alasan rekomendasi** (contoh: "Karena Anda mendengarkan The Adams.").
 - [x] **Aksi**: Buka di Spotify (link langsung ke album), Ganti Rekomendasi, Sudah Pernah Didengar, Simpan Album.
 
 ### Tahap 1.5 — PWA (mobile)
@@ -34,15 +34,22 @@ Mencari album baru yang cocok dengan selera sering membuat ragu di depan terlalu
 - [x] Tombol "Koleksi" persisten + shortcut `L`, preview "Dengarkan lagi" di bawah kartu album (permintaan pemilik proyek).
 
 ### Tahap 2
-- [x] **Sudah Pernah Didengar** — album tidak muncul lagi.
-- [x] **Simpan Album** + halaman **Koleksi Tersimpan**.
-- [x] **Suka / Tidak Suka** — memengaruhi rekomendasi berikutnya.
+- [x] **Sudah Pernah Didengar** — album tidak muncul lagi (otomatis ditandai saat pengguna menekan "Buka di Spotify").
+- [x] **Simpan Album** + halaman **Koleksi Tersimpan** (tombol bookmark bulat di topbar).
+- [ ] **Suka / Tidak Suka** — dihapus dari UI pada penyederhanaan 30 Des 2026.
+
+### Tahap 2.5 — Penyederhanaan UI (30 Des 2026, permintaan pemilik)
+- [x] **Fokus ke fitur utama**: setelah masuk, Side Two langsung menampilkan satu album dari artis teratas (tanpa layar setup penuh tombol).
+- [x] Aksi utama hanya **Buka di Spotify** (pill hitam) dan **Ganti album** (dock) + tombol bulat **Simpan** & **Koleksi** di topbar.
+- [x] Seed & mode (Sesuai Selera / Eksplorasi Genre) dipindah ke bottom sheet **"Ubah selera"**; kondisi riwayat sedikit memakai pemilih genre.
+- [x] Tombol "Sudah Didengar", "Suka", "Tidak Suka", "Muat ulang artis", "Dengarkan lagi", dan swipe dihapus dari UI.
+- [x] Bahasa alasan dipersingkat: "Karena Anda mendengarkan {artis}." / "Karena Anda memilih genre {Genre}.".
 
 ### Tahap 3 (nanti)
 - [ ] Album Hari Ini, Riwayat Genre, Bagikan Album.
 
 ## 5. Alur Pengguna
-1. Buka web -> 2. Masuk dengan Spotify -> 3. App membaca artis teratas (atau pilih seed sendiri) -> 4. Pilih mode -> 5. Satu album tampil + alasan -> 6. Buka di Spotify / Simpan / Sudah Didengar / Ganti.
+1. Buka web -> 2. Masuk dengan Spotify -> 3. App membaca artis teratas dan **langsung menampilkan satu album** + alasan -> 4. Buka di Spotify / Ganti album (simpan lewat tombol bookmark, Koleksi lewat ikon stack) -> 5. "Ubah selera" hanya bila ingin ganti artis/genre atau riwayat masih sedikit.
 
 ## 6. Logika Rekomendasi
 1. `GET /me/top/artists` (scope `user-top-read`) -> artis teratas pengguna.
@@ -73,7 +80,7 @@ Mencari album baru yang cocok dengan selera sering membuat ragu di depan terlalu
 - `/koleksi` — Koleksi Tersimpan.
 
 ## 10. Desain & Bahasa
-- Mobile-first, minimalis, terang; satu album jadi fokus. Lihat `DESIGN.md`.
+- Mobile-first, pastel modern ala audio player (referensi Dribbble "Sonora"); vinyl jadi hero, tipografi hitam tebal, pill hitam, tombol bulat putih, kartu putih floating. Lihat `DESIGN.md`.
 - Satu halaman = satu keputusan utama, tanpa katalog panjang.
 - Teks antarmuka formal dan singkat; nama produk, tagline, dan judul album berbahasa Inggris/asalnya.
 - Cantumkan atribusi data Spotify dan Deezer.
