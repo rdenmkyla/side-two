@@ -17,7 +17,7 @@ Navbar utama: **Beranda**, **Rekomendasi**, **Jelajah**, **Koleksi**. Di mobile 
 
 ### 3.1 Beranda
 Urutan bagian:
-1. **Best Album of All Time** (Album of the Day) — satu album dari daftar Rolling Stone 500 Greatest Albums of All Time (edisi 2023, peringkat 1–50), sama untuk semua pengguna, berganti setiap hari. Daftar kurasi disimpan di repo (`src/data/curated.ts`) dan dicocokkan ke Spotify.
+1. **Best Album of All Time** (Album of the Day) — satu album dari daftar Rolling Stone 500 Greatest Albums of All Time (edisi 2023, peringkat 1–50), dipilih acak setiap kali app dibuka; tombol Next memilih album berikutnya. Daftar kurasi disimpan di repo (`src/data/curated.ts`) dan dicocokkan ke Spotify.
 2. **Dari dengaranmu** (hanya jika login Spotify) — beberapa album/EP dari artis yang mirip dengan artis yang pengguna putar. Label sumber: "Karena kamu memutar {artis}." atau format netral setara. Jika belum login, tampilkan ajakan login kecil, bukan bagian penuh.
 3. **Jelajah** — pencarian musisi; setelah memilih musisi tampil album/EP musisi tersebut dan album/EP dari musisi lain yang berdekatan.
 

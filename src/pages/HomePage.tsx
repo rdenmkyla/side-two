@@ -2,7 +2,7 @@
 import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
 import { IconArrowUpRight, IconBookmark, IconCheck } from '../components/Icons'
-import { CURATED_ALBUMS, curatedAlbumAt } from '../data/curated'
+import { CURATED_ALBUMS } from '../data/curated'
 import { lookupAlbum } from '../lib/deezer'
 import { deezerToCatalog, matchToSpotify, withSearchLink, type CatalogAlbum } from '../lib/catalog'
 import { AuthError, hasStoredSession, startLogin } from '../lib/spotifyAuth'
@@ -22,6 +22,18 @@ function describeError(err: unknown): string {
   return 'Terjadi kesalahan. Coba lagi.'
 }
 
+function pickInitialCuratedIndex(): number {
+  const total = CURATED_ALBUMS.length
+  try {
+    const last = Number(sessionStorage.getItem('side-two:last-curated') ?? -1)
+    let index = Math.floor(Math.random() * total)
+    if (total > 1 && index === last) index = (index + 1) % total
+    return index
+  } catch {
+    return Math.floor(Math.random() * total)
+  }
+}
+
 type HomeProps = {
   onOpenListening: () => void
   canInstall?: boolean
@@ -33,7 +45,7 @@ export function HomePage({ onOpenListening, canInstall = false, onInstall }: Hom
   const [library, setLibrary] = useState<LibraryState>(() => readLibrary())
   const [savedItems, setSavedItems] = useState<CatalogAlbum[]>(() => readSavedItems())
   const [loginError, setLoginError] = useState<string | null>(null)
-  const [dailyOffset, setDailyOffset] = useState(0)
+  const [dailyIndex, setDailyIndex] = useState(pickInitialCuratedIndex)
   const [dailyAlbum, setDailyAlbum] = useState<CatalogAlbum | null>(null)
   const [dailyLoading, setDailyLoading] = useState(true)
   const [dailyError, setDailyError] = useState<string | null>(null)
@@ -58,10 +70,10 @@ export function HomePage({ onOpenListening, canInstall = false, onInstall }: Hom
     setSavedItems(readSavedItems())
   }, [])
 
-  const loadDaily = useCallback(async (offset: number) => {
+  const loadDaily = useCallback(async (index: number) => {
     setDailyLoading(true)
     setDailyError(null)
-    const curated = curatedAlbumAt(offset)
+    const curated = CURATED_ALBUMS[index]
     try {
       const found = await lookupAlbum(curated.title, curated.artist)
       const matched = await matchToSpotify(found)
@@ -77,12 +89,20 @@ export function HomePage({ onOpenListening, canInstall = false, onInstall }: Hom
   useEffect(() => {
     let active = true
     void Promise.resolve().then(() => {
-      if (active) return loadDaily(dailyOffset)
+      if (active) return loadDaily(dailyIndex)
     })
     return () => {
       active = false
     }
-  }, [dailyOffset, loadDaily])
+  }, [dailyIndex, loadDaily])
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('side-two:last-curated', String(dailyIndex))
+    } catch {
+      // abaikan
+    }
+  }, [dailyIndex])
 
   const savedIds = useMemo(() => new Set(savedItems.map((item) => item.id)), [savedItems])
   const heardSet = useMemo(() => new Set(library.heard), [library.heard])
@@ -113,7 +133,7 @@ export function HomePage({ onOpenListening, canInstall = false, onInstall }: Hom
   }
 
   function nextDaily() {
-    setDailyOffset((offset) => (offset + 1) % CURATED_ALBUMS.length)
+    setDailyIndex((index) => (index + 1) % CURATED_ALBUMS.length)
   }
 
   function handleSwipeStart(event: React.PointerEvent<HTMLButtonElement>) {
@@ -217,7 +237,7 @@ export function HomePage({ onOpenListening, canInstall = false, onInstall }: Hom
           ) : dailyError ? (
             <div className="notice-row" role="alert">
               <p className="notice">{dailyError}</p>
-              <button className="btn btn-secondary btn-small" type="button" onClick={() => void loadDaily(dailyOffset)}>
+              <button className="btn btn-secondary btn-small" type="button" onClick={() => void loadDaily(dailyIndex)}>
                 Coba lagi
               </button>
             </div>
