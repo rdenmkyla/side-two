@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import deezerHandler from '../netlify/functions/deezer'
+import deezerHandler from '../netlify/functions/deezer.js'
 
 export default async function vercelHandler(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const host = req.headers.host ?? 'localhost'
