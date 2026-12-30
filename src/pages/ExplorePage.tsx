@@ -2,10 +2,11 @@
 import { AlbumCard } from '../components/AlbumCard'
 import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
-import { IconArrowLeft, IconSearch } from '../components/Icons'
+import { IconArrowLeft, IconClose, IconSearch } from '../components/Icons'
 import { matchMany, type CatalogAlbum } from '../lib/catalog'
 import { getArtistDetails, searchArtists, type DeezerArtist, type DeezerArtistDetails } from '../lib/deezer'
 import { readLibrary, readSavedItems, rememberSavedAlbum, forgetSavedAlbum, toggleHeard, toggleSaved, type LibraryState } from '../lib/storage'
+import { haptic, showToast } from '../lib/toast'
 
 function errorText(err: unknown): string {
   if (err && typeof err === 'object' && 'message' in err && typeof (err as { message?: unknown }).message === 'string') {
@@ -70,6 +71,7 @@ export function ExplorePage() {
   }, [query])
 
   async function openArtist(artist: DeezerArtist) {
+    haptic(6)
     setSelected(artist)
     setDetails(null)
     setDetailsError(null)
@@ -130,11 +132,16 @@ export function ExplorePage() {
     if (wasSaved) forgetSavedAlbum(album.id)
     else rememberSavedAlbum(album)
     refresh()
+    haptic(8)
+    showToast(wasSaved ? 'Dihapus dari koleksi' : 'Disimpan ke koleksi')
   }
 
   function handleHeard(album: CatalogAlbum) {
+    const wasHeard = heardSet.has(album.id)
     toggleHeard(album.id)
     refresh()
+    haptic(8)
+    showToast(wasHeard ? 'Ditandai belum didengar' : 'Ditandai sudah didengar')
   }
 
   function openAlbum(album: CatalogAlbum) {
@@ -174,19 +181,24 @@ export function ExplorePage() {
               <p className="lead">
                 Album, EP, dan musisi berdekatan.
               </p>
-              <label className="search-field">
+              <div className="search-field">
                 <IconSearch size={18} />
-                <span className="sr-only">Cari musisi</span>
                 <input
                   className="search-input"
                   type="search"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Nama musisi"
+                  aria-label="Cari musisi"
                   autoComplete="off"
                   spellCheck={false}
                 />
-              </label>
+                {query && (
+                  <button className="search-clear" type="button" onClick={() => setQuery('')} aria-label="Hapus pencarian">
+                    <IconClose size={15} />
+                  </button>
+                )}
+              </div>
             </section>
 
             {searchError && (

@@ -6,6 +6,7 @@ import { CURATED_ALBUMS, curatedAlbumAt } from '../data/curated'
 import { lookupAlbum } from '../lib/deezer'
 import { deezerToCatalog, matchToSpotify, withSearchLink, type CatalogAlbum } from '../lib/catalog'
 import { AuthError, hasStoredSession, startLogin } from '../lib/spotifyAuth'
+import { haptic, showToast } from '../lib/toast'
 import {
   forgetSavedAlbum,
   readLibrary,
@@ -92,11 +93,16 @@ export function HomePage({ onOpenListening, canInstall = false, onInstall }: Hom
     if (wasSaved) forgetSavedAlbum(album.id)
     else rememberSavedAlbum(album)
     refreshLibrary()
+    haptic(8)
+    showToast(wasSaved ? 'Dihapus dari koleksi' : 'Disimpan ke koleksi')
   }
 
   function handleHeard(album: CatalogAlbum) {
+    const wasHeard = heardSet.has(album.id)
     toggleHeard(album.id)
     refreshLibrary()
+    haptic(8)
+    showToast(wasHeard ? 'Ditandai belum didengar' : 'Ditandai sudah didengar')
   }
 
   function openAlbum(album: CatalogAlbum) {

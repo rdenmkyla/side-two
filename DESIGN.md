@@ -19,7 +19,7 @@
 Dipasang lewat `.app-shell::before` (fixed, full viewport) dengan `data-page` pada wrapper aplikasi.
 
 ## 3. Signature
-- **Logo**: squircle gradient pink→ungu dengan piringan vinyl putih bersih + wordmark "Side Two" 800; ikon PWA memakai mark yang sama.
+- **Logo**: piringan vinyl hitam dengan label pink berisi angka "2" + wordmark "Side Two" 800; ikon PWA memakai mark yang sama di latar krem.
 - **Kartu album**: cover persegi 1:1 radius 20px, kartu putih translusen radius 24px, shadow lembut.
 - **Best Album of All Time**: kartu besar putih dengan cover penuh, label "Rolling Stone 500", judul 800, dan aksi pill hitam.
 - **Aksi**: pill hitam "Buka Spotify"; pill putih "Simpan"; tombol bulat putih untuk Sudah Didengar dan Ganti.
@@ -58,7 +58,8 @@ Dipasang lewat `.app-shell::before` (fixed, full viewport) dengan `data-page` pa
 - **Navbar**: fixed bottom, width `min(92vw, 420px)`, pill putih, item aktif hitam; di ≥560px label tampil.
 - **Search field**: pill putih tinggi 52px, ikon kaca pembesar, fokus ring hitam.
 - **Fokus keyboard**: outline 2px `#111115` offset 3px.
-- **Transisi**: masuk halaman/card 280–340ms, swipe card 200ms, hover/tombol 120–180ms; hormati `prefers-reduced-motion`.
+- **Transisi**: masuk halaman/card 280–340ms, swipe card 200ms, hover/tombol 120–180ms, fade-in cover 320ms, pop ikon aktif 220ms; hormati `prefers-reduced-motion`.
+- **Micro-feedback**: toast singkat untuk simpan/didengar/refresh, haptic halus (jika didukung), judul tab per halaman, tombol hapus pencarian.
 
 ## 8. Konten & Nada
 - Profesional, ringkas, faktual. Hindari "cocok untukmu".

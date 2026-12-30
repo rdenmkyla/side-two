@@ -6,6 +6,7 @@ import { getArtistTopAlbums, getSimilarArtists, type DeezerAlbum } from '../lib/
 import { deezerToCatalog, matchToSpotify, withSearchLink, type AlbumSource, type CatalogAlbum } from '../lib/catalog'
 import { getTopArtists } from '../lib/spotifyApi'
 import { AuthError, hasStoredSession, startLogin } from '../lib/spotifyAuth'
+import { haptic, showToast } from '../lib/toast'
 import {
   forgetSavedAlbum,
   readLibrary,
@@ -54,6 +55,7 @@ export function RekomendasiPage() {
   const [pullDistance, setPullDistance] = useState(0)
   const pullRef = useRef(0)
   const seqRef = useRef(0)
+  const refreshedRef = useRef(false)
 
   const savedIds = useMemo(() => new Set(savedItems.map((item) => item.id)), [savedItems])
   const heardSet = useMemo(() => new Set(library.heard), [library.heard])
@@ -179,11 +181,16 @@ export function RekomendasiPage() {
     if (wasSaved) forgetSavedAlbum(album.id)
     else rememberSavedAlbum(album)
     refreshLibrary()
+    haptic(8)
+    showToast(wasSaved ? 'Dihapus dari koleksi' : 'Disimpan ke koleksi')
   }
 
   function handleHeard(album: CatalogAlbum) {
+    const wasHeard = heardSet.has(album.id)
     toggleHeard(album.id)
     refreshLibrary()
+    haptic(8)
+    showToast(wasHeard ? 'Ditandai belum didengar' : 'Ditandai sudah didengar')
   }
 
   function openAlbum(album: CatalogAlbum) {
@@ -200,12 +207,22 @@ export function RekomendasiPage() {
     if (!next) return
     setQueues((prev) => ({ ...prev, [card.reason]: (prev[card.reason] ?? []).slice(1) }))
     setCards((current) => current.map((item, idx) => (idx === index ? { album: next, reason: card.reason } : item)))
+    haptic(6)
   }
 
   const reload = useCallback(() => {
+    refreshedRef.current = true
     setQueues({})
     setRefreshKey((key) => key + 1)
   }, [])
+
+  useEffect(() => {
+    if (!loading && refreshedRef.current) {
+      refreshedRef.current = false
+      haptic(8)
+      showToast('Rekomendasi diperbarui')
+    }
+  }, [loading])
 
   useEffect(() => {
     if (!loggedIn) return

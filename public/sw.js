@@ -1,4 +1,4 @@
-const CACHE_NAME = 'side-two-v9'
+const CACHE_NAME = 'side-two-v10'
 const APP_SHELL = [
   '/',
   '/index.html',

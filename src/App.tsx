@@ -1,5 +1,7 @@
 ﻿import { useCallback, useEffect, useState } from 'react'
 import { Navbar } from './components/Navbar'
+import { ToastHost } from './components/ToastHost'
+import { showToast } from './lib/toast'
 import { CallbackPage } from './pages/CallbackPage'
 import { CollectionPage } from './pages/CollectionPage'
 import { RekomendasiPage } from './pages/RekomendasiPage'
@@ -11,6 +13,13 @@ type Page = 'home' | 'rekomendasi' | 'explore' | 'collection'
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
+}
+
+const PAGE_TITLES: Record<Page, string> = {
+  home: 'Beranda — Side Two',
+  rekomendasi: 'Rekomendasi — Side Two',
+  explore: 'Jelajah — Side Two',
+  collection: 'Koleksi — Side Two',
 }
 
 const THEME_COLORS: Record<Page, string> = {
@@ -47,13 +56,19 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    const handleOnline = () => setOnline(true)
+    const handleOnline = () => {
+      setOnline(true)
+      showToast('Kembali online')
+    }
     const handleOffline = () => setOnline(false)
     const handleInstallPrompt = (event: Event) => {
       event.preventDefault()
       setInstallEvent(event as InstallPromptEvent)
     }
-    const handleInstalled = () => setInstallEvent(null)
+    const handleInstalled = () => {
+      setInstallEvent(null)
+      showToast('Side Two terpasang')
+    }
     window.addEventListener('online', handleOnline)
     window.addEventListener('offline', handleOffline)
     window.addEventListener('beforeinstallprompt', handleInstallPrompt)
@@ -71,6 +86,7 @@ export default function App() {
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]')
     if (meta) meta.setAttribute('content', THEME_COLORS[activeForTheme])
+    document.title = PAGE_TITLES[activeForTheme]
   }, [activeForTheme])
 
   const handleInstall = useCallback(async () => {
@@ -117,6 +133,7 @@ export default function App() {
       {active === 'explore' && <ExplorePage />}
       {active === 'collection' && <CollectionPage onBack={() => navigate('home')} />}
       <Navbar page={active} onNavigate={navigate} />
+      <ToastHost />
     </div>
   )
 }

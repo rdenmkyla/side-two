@@ -3,6 +3,7 @@ import { Brand } from '../components/Brand'
 import { IconArrowUpRight, IconClose } from '../components/Icons'
 import type { CatalogAlbum } from '../lib/catalog'
 import { AuthError, hasStoredSession, logout } from '../lib/spotifyAuth'
+import { haptic, showToast } from '../lib/toast'
 import { getAlbums } from '../lib/spotifyApi'
 import { readLibrary, readSavedItems, forgetSavedAlbum, toggleSaved } from '../lib/storage'
 
@@ -66,6 +67,8 @@ export function CollectionPage({ onBack }: Props) {
     forgetSavedAlbum(id)
     setSavedItems(readSavedItems())
     setIds(readLibrary().saved)
+    haptic(8)
+    showToast('Dihapus dari koleksi')
   }
 
   function handleLogout() {
