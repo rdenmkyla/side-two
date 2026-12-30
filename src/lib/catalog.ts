@@ -15,6 +15,7 @@ export type CatalogAlbum = {
   coverUrl: string | null
   spotifyUrl: string | null
   spotifyId: string | null
+  releaseDate?: string | null
 }
 
 export type AlbumSource = {
@@ -30,6 +31,7 @@ export type DeezerLikeAlbum = {
   kind?: AlbumKind
   coverUrl?: string | null
   year?: string | null
+  releaseDate?: string | null
 }
 
 function normalizeKind(kind: string | undefined): AlbumKind {
@@ -50,6 +52,7 @@ export function deezerToCatalog(album: DeezerLikeAlbum): CatalogAlbum {
     coverUrl: album.coverUrl ?? null,
     spotifyUrl: null,
     spotifyId: null,
+    releaseDate: album.releaseDate ?? null,
   }
 }
 
@@ -85,6 +88,7 @@ function spotifyToCatalog(item: SpotifySearchAlbum, fallback: DeezerLikeAlbum): 
     coverUrl: item.images?.[0]?.url ?? fallback.coverUrl ?? null,
     spotifyUrl: item.external_urls?.spotify ?? `https://open.spotify.com/album/${item.id}`,
     spotifyId: item.id,
+    releaseDate: item.release_date ?? fallback.releaseDate ?? null,
   }
 }
 

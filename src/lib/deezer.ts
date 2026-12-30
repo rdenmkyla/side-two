@@ -11,6 +11,23 @@ export type DeezerAlbum = {
   kind: 'album' | 'ep'
   coverUrl: string | null
   year: string | null
+  releaseDate: string | null
+}
+
+export type DeezerTrack = { title: string; duration: number }
+
+export type DeezerAlbumDetails = {
+  id: string
+  title: string
+  artist: string
+  genre: string | null
+  kind: 'album' | 'ep'
+  coverUrl: string | null
+  year: string | null
+  releaseDate: string | null
+  duration: number
+  nbTracks: number
+  tracks: DeezerTrack[]
 }
 
 export type DeezerArtist = {
@@ -106,5 +123,10 @@ export async function getArtistDetails(artistId: string): Promise<DeezerArtistDe
 
 export async function lookupAlbum(title: string, artist: string): Promise<DeezerAlbum> {
   const data = await request<{ album: DeezerAlbum }>({ action: 'album-lookup', title, artist })
+  return data.album
+}
+
+export async function getAlbumDetails(albumId: string): Promise<DeezerAlbumDetails> {
+  const data = await request<{ album: DeezerAlbumDetails }>({ action: 'album-details', albumId })
   return data.album
 }

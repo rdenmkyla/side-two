@@ -1,5 +1,6 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react'
 import { AlbumCard } from '../components/AlbumCard'
+import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
 import { IconArrowLeft, IconSearch } from '../components/Icons'
 import { matchMany, type CatalogAlbum } from '../lib/catalog'
@@ -24,9 +25,10 @@ export function ExplorePage() {
   const [detailsError, setDetailsError] = useState<string | null>(null)
   const [library, setLibrary] = useState<LibraryState>(() => readLibrary())
   const [savedItems, setSavedItems] = useState<CatalogAlbum[]>(() => readSavedItems())
-  const [artistAlbums, setArtistAlbums] = useState<CatalogAlbum[]>([])
-  const [artistAlbumOffset, setArtistAlbumOffset] = useState(0)
+  const [artistCards, setArtistCards] = useState<CatalogAlbum[]>([])
+  const [relatedPool, setRelatedPool] = useState<CatalogAlbum[]>([])
   const [relatedAlbums, setRelatedAlbums] = useState<{ artist: DeezerArtist; albums: CatalogAlbum[]; offset: number }[]>([])
+  const [detailAlbum, setDetailAlbum] = useState<CatalogAlbum | null>(null)
   const [relatedBusy, setRelatedBusy] = useState(false)
   const searchSeq = useRef(0)
   const detailSeq = useRef(0)
@@ -71,9 +73,9 @@ export function ExplorePage() {
     setSelected(artist)
     setDetails(null)
     setDetailsError(null)
-    setArtistAlbums([])
+    setArtistCards([])
+    setRelatedPool([])
     setRelatedAlbums([])
-    setArtistAlbumOffset(0)
     const seq = detailSeq.current + 1
     detailSeq.current = seq
     setLoadingDetails(true)
@@ -81,9 +83,12 @@ export function ExplorePage() {
       const data = await getArtistDetails(artist.id)
       if (detailSeq.current !== seq) return
       setDetails(data)
-      const own = await matchMany(data.albums.slice(0, 8))
+      const sorted = [...data.albums].sort((a, b) =>
+        (b.releaseDate ?? b.year ?? '').localeCompare(a.releaseDate ?? a.year ?? ''),
+      )
+      const own = await matchMany(sorted.slice(0, 16), 16)
       if (detailSeq.current !== seq) return
-      setArtistAlbums(own)
+      setArtistCards(own)
 
       setRelatedBusy(true)
       const related = await Promise.all(
@@ -93,7 +98,9 @@ export function ExplorePage() {
         }),
       )
       if (detailSeq.current !== seq) return
-      setRelatedAlbums(related.filter((item) => item.albums.length > 0))
+      const filtered = related.filter((item) => item.albums.length > 0)
+      setRelatedAlbums(filtered)
+      setRelatedPool(filtered.flatMap((item) => item.albums))
       setRelatedBusy(false)
     } catch (err) {
       if (detailSeq.current !== seq) return
@@ -111,7 +118,8 @@ export function ExplorePage() {
     setSelected(null)
     setDetails(null)
     setDetailsError(null)
-    setArtistAlbums([])
+    setArtistCards([])
+    setRelatedPool([])
     setRelatedAlbums([])
     setLoadingDetails(false)
   }
@@ -136,9 +144,11 @@ export function ExplorePage() {
     }
   }
 
-  function cycleArtistAlbum() {
-    if (artistAlbums.length <= 1) return
-    setArtistAlbumOffset((offset) => (offset + 1) % artistAlbums.length)
+  function swapArtistAlbum(index: number) {
+    const next = relatedPool[0]
+    if (!next) return
+    setRelatedPool((pool) => pool.slice(1))
+    setArtistCards((current) => current.map((album, idx) => (idx === index ? next : album)))
   }
 
   function cycleRelated(index: number) {
@@ -148,8 +158,6 @@ export function ExplorePage() {
       ),
     )
   }
-
-  const currentArtistAlbum = artistAlbums[artistAlbumOffset % Math.max(1, artistAlbums.length)] ?? null
 
   return (
     <div className="shell">
@@ -237,32 +245,32 @@ export function ExplorePage() {
 
             {loadingDetails && <p className="muted">Memuat album dan musisi berdekatan…</p>}
 
-            {!loadingDetails && currentArtistAlbum && (
+            {!loadingDetails && artistCards.length > 0 && (
               <section className="detail-section" aria-labelledby="artist-albums-title">
                 <div className="section-head">
-                  <h2 className="section-title" id="artist-albums-title">
-                    Album &amp; EP
-                  </h2>
-                  {artistAlbums.length > 1 && (
-                    <button className="text-btn" type="button" onClick={cycleArtistAlbum}>
-                      Ganti album
-                    </button>
-                  )}
+                  <div>
+                    <p className="eyebrow">Berdasarkan tanggal rilis</p>
+                    <h2 className="section-title" id="artist-albums-title">
+                      Album &amp; EP
+                    </h2>
+                  </div>
                 </div>
                 <div className="featured-grid">
-                  <AlbumCard
-                    album={currentArtistAlbum}
-                    saved={savedIds.has(currentArtistAlbum.id)}
-                    heard={heardSet.has(currentArtistAlbum.id)}
-                    onSave={() => handleSave(currentArtistAlbum)}
-                    onHeard={() => handleHeard(currentArtistAlbum)}
-                    onOpen={() => openAlbum(currentArtistAlbum)}
-                    onChange={cycleArtistAlbum}
-                  />
+                  {artistCards.map((album, index) => (
+                    <AlbumCard
+                      key={`${album.id}-${index}`}
+                      album={album}
+                      saved={savedIds.has(album.id)}
+                      heard={heardSet.has(album.id)}
+                      onSave={() => handleSave(album)}
+                      onHeard={() => handleHeard(album)}
+                      onOpen={() => openAlbum(album)}
+                      onChange={() => swapArtistAlbum(index)}
+                      onDetails={() => setDetailAlbum(album)}
+                    />
+                  ))}
                 </div>
-                {artistAlbums.length > 1 && (
-                  <p className="muted small-note">{artistAlbums.length} album/EP tersedia untuk {selected.name}.</p>
-                )}
+                <p className="muted small-note">Diurutkan dari tanggal rilis terbaru.</p>
               </section>
             )}
 
@@ -293,6 +301,7 @@ export function ExplorePage() {
                           onHeard={() => handleHeard(album)}
                           onOpen={() => openAlbum(album)}
                           onChange={() => cycleRelated(index)}
+                          onDetails={() => setDetailAlbum(album)}
                         />
                       </div>
                     )
@@ -301,12 +310,24 @@ export function ExplorePage() {
               </section>
             )}
 
-            {!loadingDetails && details && artistAlbums.length === 0 && (
+            {!loadingDetails && details && artistCards.length === 0 && (
               <p className="muted">Belum ada album atau EP untuk musisi ini di Deezer.</p>
             )}
           </section>
         )}
       </main>
+
+      {detailAlbum && (
+        <AlbumDetail
+          album={detailAlbum}
+          saved={savedIds.has(detailAlbum.id)}
+          heard={heardSet.has(detailAlbum.id)}
+          onClose={() => setDetailAlbum(null)}
+          onSave={() => handleSave(detailAlbum)}
+          onHeard={() => handleHeard(detailAlbum)}
+          onOpen={() => openAlbum(detailAlbum)}
+        />
+      )}
     </div>
   )
 }

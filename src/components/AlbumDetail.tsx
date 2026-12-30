@@ -1,0 +1,212 @@
+﻿import { useEffect, useRef, useState } from 'react'
+import type { CatalogAlbum } from '../lib/catalog'
+import { getAlbumDetails } from '../lib/deezer'
+import { getSpotifyAlbumDetails } from '../lib/spotifyApi'
+import { hasStoredSession } from '../lib/spotifyAuth'
+import { IconArrowLeft, IconArrowUpRight, IconBookmark, IconCheck, IconNote } from './Icons'
+
+type DetailData = {
+  releaseDate: string | null
+  duration: number
+  tracks: { title: string; duration: number }[]
+}
+
+type Props = {
+  album: CatalogAlbum
+  saved: boolean
+  heard: boolean
+  onClose: () => void
+  onSave: () => void
+  onHeard: () => void
+  onOpen: () => void
+}
+
+function formatRelease(value: string | null | undefined, year?: string | null): string {
+  if (value) {
+    const date = new Date(`${value}T00:00:00`)
+    if (!Number.isNaN(date.getTime())) {
+      try {
+        return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(date)
+      } catch {
+        return value
+      }
+    }
+  }
+  return year ? `Tahun ${year}` : 'Tanggal rilis belum tersedia'
+}
+
+function formatDuration(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds <= 0) return 'Durasi belum tersedia'
+  const totalMinutes = Math.round(seconds / 60)
+  if (totalMinutes < 60) return `${totalMinutes} mnt`
+  const hours = Math.floor(totalMinutes / 60)
+  const minutes = totalMinutes % 60
+  return minutes > 0 ? `${hours} j ${minutes} mnt` : `${hours} j`
+}
+
+function formatTrackTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds <= 0) return '—'
+  const minutes = Math.floor(seconds / 60)
+  const rest = Math.floor(seconds % 60)
+  return `${minutes}:${String(rest).padStart(2, '0')}`
+}
+
+export function AlbumDetail({ album, saved, heard, onClose, onSave, onHeard, onOpen }: Props) {
+  const [details, setDetails] = useState<DetailData | null>(null)
+  const [loading, setLoading] = useState(true)
+  const dialogRef = useRef<HTMLElement>(null)
+  const restoreFocusRef = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      try {
+        if (album.deezerId) {
+          const data = await getAlbumDetails(album.deezerId)
+          if (cancelled) return
+          setDetails({ releaseDate: data.releaseDate, duration: data.duration, tracks: data.tracks })
+        } else if (album.spotifyId && hasStoredSession()) {
+          const data = await getSpotifyAlbumDetails(album.spotifyId)
+          if (cancelled) return
+          setDetails({ releaseDate: data.releaseDate, duration: data.duration, tracks: data.tracks })
+        } else if (!cancelled) {
+          setDetails(null)
+        }
+      } catch {
+        if (!cancelled) setDetails(null)
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [album.deezerId, album.spotifyId])
+
+  useEffect(() => {
+    restoreFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    dialogRef.current?.focus()
+
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', handleKey)
+    return () => {
+      document.removeEventListener('keydown', handleKey)
+      document.body.style.overflow = previousOverflow
+      restoreFocusRef.current?.focus()
+    }
+  }, [onClose])
+
+  const artistLine = album.artists.join(', ')
+  const kindLabel = album.kind === 'ep' ? 'EP' : 'Album'
+  const releaseDate = details?.releaseDate ?? album.releaseDate ?? null
+  const releaseLabel = formatRelease(releaseDate, album.year)
+  const durationLabel = loading ? 'Memuat durasi…' : formatDuration(details?.duration ?? 0)
+  const trackCount = details?.tracks.length ?? 0
+  const spotifyHref = album.spotifyUrl ?? `https://open.spotify.com/search/${encodeURIComponent(`${album.title} ${artistLine}`)}`
+
+  return (
+    <div className="album-detail-backdrop" role="presentation" onClick={onClose}>
+      <section
+        className="album-detail"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Detail ${album.title}`}
+        ref={dialogRef}
+        tabIndex={-1}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="album-detail-top">
+          <button className="icon-btn" type="button" onClick={onClose} aria-label="Kembali" title="Kembali">
+            <IconArrowLeft size={18} />
+          </button>
+          <p className="album-detail-label">{kindLabel}</p>
+          <span className="album-detail-spacer" aria-hidden="true" />
+        </div>
+
+        <div className="album-detail-cover-wrap">
+          {album.coverUrl ? (
+            <img className="album-detail-cover" src={album.coverUrl} alt={`Sampul ${album.title} oleh ${artistLine}`} width={640} height={640} />
+          ) : (
+            <div className="album-detail-cover album-detail-cover-empty" aria-hidden="true">
+              <IconNote size={36} />
+            </div>
+          )}
+        </div>
+
+        <div className="album-detail-head">
+          <h1 className="album-detail-title">{album.title}</h1>
+          <p className="album-detail-artist">{artistLine}</p>
+        </div>
+
+        <div className="album-detail-meta">
+          <span>{releaseLabel}</span>
+          <span className="album-detail-dot" aria-hidden="true">·</span>
+          <span>{durationLabel}</span>
+          {trackCount > 0 && (
+            <>
+              <span className="album-detail-dot" aria-hidden="true">·</span>
+              <span>{trackCount} lagu</span>
+            </>
+          )}
+        </div>
+
+        <div className="album-detail-actions">
+          <a
+            className="btn btn-primary album-detail-primary"
+            href={spotifyHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onOpen}
+          >
+            Buka Spotify
+            <IconArrowUpRight size={16} />
+          </a>
+          <button
+            className={`btn btn-secondary${saved ? ' album-detail-active' : ''}`}
+            type="button"
+            onClick={onSave}
+            aria-pressed={saved}
+          >
+            <IconBookmark size={16} filled={saved} />
+            {saved ? 'Tersimpan' : 'Simpan'}
+          </button>
+          <button
+            className={`btn btn-secondary${heard ? ' album-detail-active' : ''}`}
+            type="button"
+            onClick={onHeard}
+            aria-pressed={heard}
+          >
+            <IconCheck size={16} />
+            {heard ? 'Sudah didengar' : 'Sudah didengar'}
+          </button>
+        </div>
+
+        {loading ? (
+          <div className="album-detail-loading" aria-busy="true">
+            <div className="skeleton album-detail-skeleton-line" />
+            <div className="skeleton album-detail-skeleton-line" />
+          </div>
+        ) : details && details.tracks.length > 0 ? (
+          <section className="track-list-section" aria-labelledby="track-list-title">
+            <h2 className="section-title track-list-title" id="track-list-title">
+              Daftar lagu
+            </h2>
+            <ol className="track-list">
+              {details.tracks.map((track, index) => (
+                <li className="track-row" key={`${track.title}-${index}`}>
+                  <span className="track-index">{index + 1}</span>
+                  <span className="track-name">{track.title}</span>
+                  <span className="track-time">{formatTrackTime(track.duration)}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ) : null}
+      </section>
+    </div>
+  )
+}

@@ -21,6 +21,16 @@ type AlbumsResponse = {
   albums?: (SpotifySearchAlbum | null)[]
 }
 
+type AlbumDetailResponse = {
+  id: string
+  name: string
+  release_date?: string
+  artists?: { name: string }[]
+  images?: { url: string }[]
+  external_urls?: { spotify?: string }
+  tracks?: { items?: { name: string; duration_ms: number }[] }
+}
+
 async function spotifyGet<T>(path: string): Promise<T> {
   const token = await getAccessToken()
   if (!token) {
@@ -90,4 +100,32 @@ export async function getAlbums(ids: string[]): Promise<SpotifyAlbum[]> {
   }
 
   return ids.map((id) => byId.get(id)).filter((album): album is SpotifyAlbum => Boolean(album))
+}
+export type SpotifyAlbumDetails = {
+  id: string
+  title: string
+  artists: string[]
+  releaseDate: string | null
+  coverUrl: string | null
+  spotifyUrl: string
+  duration: number
+  tracks: { title: string; duration: number }[]
+}
+
+export async function getSpotifyAlbumDetails(albumId: string): Promise<SpotifyAlbumDetails> {
+  const data = await spotifyGet<AlbumDetailResponse>(`/albums/${encodeURIComponent(albumId)}`)
+  const tracks = (data.tracks?.items ?? []).map((item) => ({
+    title: item.name,
+    duration: Math.round((item.duration_ms || 0) / 1000),
+  }))
+  return {
+    id: data.id,
+    title: data.name,
+    artists: (data.artists ?? []).map((artist) => artist.name),
+    releaseDate: data.release_date ?? null,
+    coverUrl: data.images?.[0]?.url ?? null,
+    spotifyUrl: data.external_urls?.spotify ?? `https://open.spotify.com/album/${data.id}`,
+    duration: tracks.reduce((total, track) => total + track.duration, 0),
+    tracks,
+  }
 }

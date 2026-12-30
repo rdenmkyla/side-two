@@ -19,6 +19,7 @@ type CacheEntry = { expiresAt: number; payload: unknown }
 const cache = new Map<string, CacheEntry>()
 
 type RawArtist = { id?: number | string; name?: string; nb_fan?: number; fans?: number; picture_medium?: string; picture_xl?: string }
+type RawTrack = { title?: string; duration?: number }
 type AlbumKind = 'album' | 'ep'
 type RawAlbum = {
   id?: number
@@ -39,6 +40,7 @@ type AlbumCandidate = {
   kind: AlbumKind
   coverUrl: string | null
   year: string | null
+  releaseDate: string | null
 }
 type ArtistRef = { id: number; name: string }
 type GenreDefinition = { label: string; artists: string[] }
@@ -395,6 +397,7 @@ async function searchAlbumsByArtist(artistName: string): Promise<AlbumCandidate[
         kind,
         coverUrl: album.cover_medium ?? album.cover_big ?? null,
         year: album.release_date ? album.release_date.slice(0, 4) : null,
+        releaseDate: album.release_date ?? null,
       })
       if (albums.length >= MAX_ALBUMS_PER_ARTIST) break
     }
@@ -402,30 +405,39 @@ async function searchAlbumsByArtist(artistName: string): Promise<AlbumCandidate[
   })
 }
 
-async function getArtistAlbums(artist: ArtistRef): Promise<AlbumCandidate[]> {
-  return cached(`artist-albums:${artist.id}`, async () => {
+async function getArtistAlbums(
+  artist: ArtistRef,
+  options: { sort?: 'fans' | 'date'; limit?: number } = {},
+): Promise<AlbumCandidate[]> {
+  const sort = options.sort ?? 'fans'
+  const limit = options.limit ?? MAX_ALBUMS_PER_ARTIST
+  return cached(`artist-albums:${artist.id}:${sort}:${limit}`, async () => {
     const data = await deezerGet<{ data?: RawAlbum[] }>(`/artist/${artist.id}/albums?limit=100`)
-    return (data.data ?? [])
-      .flatMap((album) => {
-        const kind = albumKind(album.record_type)
-        if (!kind || typeof album.title !== 'string' || album.title.trim().length === 0) return []
-        if (!isStudioAlbumTitle(album.title)) return []
-        return [
-          {
-            id: String(album.id ?? ''),
-            title: album.title.trim(),
-            artist: artist.name,
-            genre: typeof album.genre_id === 'number' ? (GENRE_NAMES[album.genre_id] ?? null) : null,
-            kind,
-            coverUrl: album.cover_medium ?? album.cover_big ?? null,
-            year: album.release_date ? album.release_date.slice(0, 4) : null,
-            fans: Number(album.fans) || 0,
-          },
-        ]
-      })
-      .sort((left, right) => right.fans - left.fans)
-      .slice(0, MAX_ALBUMS_PER_ARTIST)
-      .map(({ fans: _fans, ...album }) => album)
+    const mapped = (data.data ?? []).flatMap((album) => {
+      const kind = albumKind(album.record_type)
+      if (!kind || typeof album.title !== 'string' || album.title.trim().length === 0) return []
+      if (!isStudioAlbumTitle(album.title)) return []
+      const releaseDate = album.release_date ?? null
+      return [
+        {
+          id: String(album.id ?? ''),
+          title: album.title.trim(),
+          artist: artist.name,
+          genre: typeof album.genre_id === 'number' ? (GENRE_NAMES[album.genre_id] ?? null) : null,
+          kind,
+          coverUrl: album.cover_medium ?? album.cover_big ?? null,
+          year: releaseDate ? releaseDate.slice(0, 4) : null,
+          releaseDate,
+          fans: Number(album.fans) || 0,
+        },
+      ]
+    })
+    if (sort === 'date') {
+      mapped.sort((left, right) => (right.releaseDate ?? '').localeCompare(left.releaseDate ?? ''))
+    } else {
+      mapped.sort((left, right) => right.fans - left.fans)
+    }
+    return mapped.slice(0, limit).map(({ fans: _fans, ...album }) => album)
   })
 }
 
@@ -462,7 +474,7 @@ async function artistDetails(url: URL): Promise<unknown> {
     const data = await deezerGet<RawArtist>(`/artist/${rawId}`)
     const artist = toArtist(data)
     if (!artist) throw new ProxyError(404, 'ARTIST_NOT_FOUND', 'Artis tidak ditemukan di Deezer.')
-    const albums = await getArtistAlbums(artist)
+    const albums = await getArtistAlbums(artist, { sort: 'date', limit: 20 })
     const related = await deezerGet<{ data?: RawArtist[] }>(`/artist/${artist.id}/related?limit=6`).catch(() => ({ data: [] }))
     const relatedBase = (related.data ?? [])
       .map((raw) => {
@@ -496,6 +508,41 @@ async function artistDetails(url: URL): Promise<unknown> {
   })
 }
 
+async function albumDetails(url: URL): Promise<unknown> {
+  const rawId = getParam(url, 'albumId', 20)
+  if (!rawId || !/^\d+$/.test(rawId)) throw new ProxyError(400, 'BAD_REQUEST', 'Parameter albumId wajib diisi.')
+  return cached(`album-detail:${rawId}`, async () => {
+    const data = await deezerGet<
+      RawAlbum & {
+        duration?: number
+        nb_tracks?: number
+        tracks?: { data?: RawTrack[] }
+      }
+    >(`/album/${rawId}`)
+    const releaseDate = data.release_date ?? null
+    const tracks = (data.tracks?.data ?? [])
+      .map((track) => ({ title: (track.title ?? '').trim(), duration: Number(track.duration) || 0 }))
+      .filter((track) => track.title.length > 0)
+    const title = (data.title ?? '').trim()
+    if (!title) throw new ProxyError(404, 'ALBUM_NOT_FOUND', 'Album tidak ditemukan di Deezer.')
+    return {
+      album: {
+        id: String(data.id ?? rawId),
+        title,
+        artist: (data.artist?.name ?? '').trim(),
+        genre: typeof data.genre_id === 'number' ? (GENRE_NAMES[data.genre_id] ?? null) : null,
+        kind: albumKind(data.record_type) ?? 'album',
+        coverUrl: data.cover_big ?? data.cover_medium ?? null,
+        year: releaseDate ? releaseDate.slice(0, 4) : null,
+        releaseDate,
+        duration: Number(data.duration) || 0,
+        nbTracks: Number(data.nb_tracks) || tracks.length,
+        tracks,
+      },
+    }
+  })
+}
+
 async function albumLookup(url: URL): Promise<unknown> {
   const title = getParam(url, 'title', 200)
   const artist = getParam(url, 'artist', 120)
@@ -524,6 +571,7 @@ async function albumLookup(url: URL): Promise<unknown> {
         kind: albumKind(match.record_type) ?? 'album',
         coverUrl: match.cover_medium ?? match.cover_big ?? null,
         year: match.release_date ? match.release_date.slice(0, 4) : null,
+        releaseDate: match.release_date ?? null,
       },
     }
   })
@@ -651,6 +699,8 @@ export default async function handler(request: Request): Promise<Response> {
         return json(await artistDetails(url))
       case 'album-lookup':
         return json(await albumLookup(url))
+      case 'album-details':
+        return json(await albumDetails(url))
       case 'artist-albums':
         return json(await artistAlbumsAction(url))
       case 'genre-albums':

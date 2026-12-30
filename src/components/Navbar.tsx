@@ -1,4 +1,4 @@
-﻿export type Page = 'home' | 'dengaran' | 'explore' | 'collection' | 'callback'
+﻿export type Page = 'home' | 'rekomendasi' | 'explore' | 'collection' | 'callback'
 
 import { IconHeadphones, IconHome, IconSearch, IconStack } from './Icons'
 
@@ -9,7 +9,7 @@ type Props = {
 
 const ITEMS: { id: Exclude<Page, 'callback'>; label: string; icon: (active: boolean) => React.ReactNode }[] = [
   { id: 'home', label: 'Beranda', icon: (active) => <IconHome size={20} className={active ? 'nav-active-icon' : ''} /> },
-  { id: 'dengaran', label: 'Dengaran', icon: (active) => <IconHeadphones size={20} className={active ? 'nav-active-icon' : ''} /> },
+  { id: 'rekomendasi', label: 'Rekomendasi', icon: (active) => <IconHeadphones size={20} className={active ? 'nav-active-icon' : ''} /> },
   { id: 'explore', label: 'Jelajah', icon: (active) => <IconSearch size={20} className={active ? 'nav-active-icon' : ''} /> },
   { id: 'collection', label: 'Koleksi', icon: (active) => <IconStack size={20} className={active ? 'nav-active-icon' : ''} /> },
 ]

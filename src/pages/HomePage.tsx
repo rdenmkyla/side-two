@@ -1,6 +1,7 @@
 ﻿import { useCallback, useEffect, useMemo, useState } from 'react'
+import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
-import { IconArrowUpRight, IconBookmark, IconCheck, IconRefresh } from '../components/Icons'
+import { IconArrowUpRight, IconBookmark, IconCheck } from '../components/Icons'
 import { CURATED_ALBUMS, curatedAlbumAt } from '../data/curated'
 import { lookupAlbum } from '../lib/deezer'
 import { deezerToCatalog, matchToSpotify, withSearchLink, type CatalogAlbum } from '../lib/catalog'
@@ -21,11 +22,10 @@ function describeError(err: unknown): string {
 }
 
 type HomeProps = {
-  onOpenExplore: () => void
   onOpenListening: () => void
 }
 
-export function HomePage({ onOpenExplore, onOpenListening }: HomeProps) {
+export function HomePage({ onOpenListening }: HomeProps) {
   const [loggedIn] = useState(() => hasStoredSession())
   const [library, setLibrary] = useState<LibraryState>(() => readLibrary())
   const [savedItems, setSavedItems] = useState<CatalogAlbum[]>(() => readSavedItems())
@@ -34,6 +34,7 @@ export function HomePage({ onOpenExplore, onOpenListening }: HomeProps) {
   const [dailyAlbum, setDailyAlbum] = useState<CatalogAlbum | null>(null)
   const [dailyLoading, setDailyLoading] = useState(true)
   const [dailyError, setDailyError] = useState<string | null>(null)
+  const [detailAlbum, setDetailAlbum] = useState<CatalogAlbum | null>(null)
 
   const dateLabel = useMemo(() => {
     try {
@@ -149,7 +150,12 @@ export function HomePage({ onOpenExplore, onOpenListening }: HomeProps) {
             </p>
           ) : dailyAlbum ? (
             <div className="daily">
-              <div className="daily-cover-wrap">
+              <button
+                className="daily-cover-wrap daily-cover-btn"
+                type="button"
+                onClick={() => setDetailAlbum(dailyAlbum)}
+                aria-label={`Lihat detail ${dailyAlbum.title} oleh ${dailyAlbum.artists.join(', ')}`}
+              >
                 {dailyAlbum.coverUrl ? (
                   <img
                     className="daily-cover"
@@ -161,7 +167,7 @@ export function HomePage({ onOpenExplore, onOpenListening }: HomeProps) {
                 ) : (
                   <div className="daily-cover daily-cover-empty" aria-hidden="true" />
                 )}
-              </div>
+              </button>
               <div className="daily-body">
                 <p className="eyebrow">Peringkat teratas</p>
                 <h2 className="daily-title">{dailyAlbum.title}</h2>
@@ -201,17 +207,11 @@ export function HomePage({ onOpenExplore, onOpenListening }: HomeProps) {
                     >
                       <IconCheck size={18} />
                     </button>
-                    <button
-                      className="icon-btn"
-                      type="button"
-                      onClick={nextDaily}
-                      aria-label="Ganti album pilihan kurasi"
-                      title="Ganti album"
-                    >
-                      <IconRefresh size={18} />
-                    </button>
                   </div>
                 </div>
+                <button className="btn btn-secondary daily-next" type="button" onClick={nextDaily}>
+                  Next
+                </button>
               </div>
             </div>
           ) : null}
@@ -222,39 +222,32 @@ export function HomePage({ onOpenExplore, onOpenListening }: HomeProps) {
             <div>
               <p className="eyebrow">Dari Spotify</p>
               <h2 className="section-title" id="listening-link-title">
-                Dari dengaranmu
+                Histori
               </h2>
             </div>
           </div>
           <button className="explore-link" type="button" onClick={onOpenListening}>
             <span>
-              <strong>Album dari artis yang kamu putar</strong>
+              <strong>Rekomendasi dari artis yang kamu dengarkan</strong>
               <br />
-              Buka halaman khusus untuk melihat album/EP dan sumbernya.
-            </span>
-            <IconArrowUpRight size={18} />
-          </button>
-        </section>
-
-        <section className="feed-section feed-explore" aria-labelledby="explore-title">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow">Jelajah</p>
-              <h2 className="section-title" id="explore-title">
-                Cari musisi
-              </h2>
-            </div>
-          </div>
-          <button className="explore-link" type="button" onClick={onOpenExplore}>
-            <span>
-              <strong>Jelajah</strong>
-              <br />
-              Cari musisi dan lihat album/EP serta musisi berdekatan.
+              Lihat daftar album dan EP berdasarkan histori dengaranmu.
             </span>
             <IconArrowUpRight size={18} />
           </button>
         </section>
       </main>
+
+      {detailAlbum && (
+        <AlbumDetail
+          album={detailAlbum}
+          saved={savedIds.has(detailAlbum.id)}
+          heard={heardSet.has(detailAlbum.id)}
+          onClose={() => setDetailAlbum(null)}
+          onSave={() => handleSave(detailAlbum)}
+          onHeard={() => handleHeard(detailAlbum)}
+          onOpen={() => openAlbum(detailAlbum)}
+        />
+      )}
     </div>
   )
 }

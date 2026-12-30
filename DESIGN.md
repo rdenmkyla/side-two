@@ -12,7 +12,7 @@
 | Layar | Gradasi |
 | --- | --- |
 | Beranda | Periwinkle: `radial-gradient(125% 95% at 10% 0%, #f0f3fe 0%, #d6e0fa 46%, #bccbf3 100%)` |
-| Dengaran | Pink: `radial-gradient(125% 100% at 10% 0%, #feeaf2 0%, #f7cbdc 48%, #eeadc8 100%)` |
+| Rekomendasi | Pink: `radial-gradient(125% 100% at 10% 0%, #feeaf2 0%, #f7cbdc 48%, #eeadc8 100%)` |
 | Jelajah | Lavender: `radial-gradient(125% 95% at 10% 0%, #f0eafd 0%, #ddd3f8 48%, #ccc0f1 100%)` |
 | Koleksi | Mint: `radial-gradient(125% 95% at 10% 0%, #eef6f0 0%, #d6e9dc 48%, #c2dfcb 100%)` |
 
@@ -23,8 +23,9 @@ Dipasang lewat `.app-shell::before` (fixed, full viewport) dengan `data-page` pa
 - **Kartu album**: cover persegi 1:1 radius 20px, kartu putih translusen radius 24px, shadow lembut.
 - **Best Album of All Time**: kartu besar putih dengan cover penuh, label "Rolling Stone 500", judul 800, dan aksi pill hitam.
 - **Aksi**: pill hitam "Buka Spotify"; pill putih "Simpan"; tombol bulat putih untuk Sudah Didengar dan Ganti.
-- **Navbar**: pill putih mengambang di bawah (mobile) berisi Beranda / Dengaran / Jelajah / Koleksi; item aktif pill hitam.
-- **Best Album actions**: satu baris konsisten — pill hitam "Buka Spotify" + tiga tombol bulat putih (Simpan, Sudah Didengar, Ganti).
+- **Navbar**: pill putih mengambang di bawah (mobile) berisi Beranda / Rekomendasi / Jelajah / Koleksi; item aktif pill hitam.
+- **Best Album actions**: pill hitam "Buka Spotify" + tombol bulat putih Simpan & Sudah Didengar, lalu tombol teks "Next" lebar penuh di bawahnya.
+- **Detail album**: overlay bottom sheet ala player — cover besar, judul, artis, baris tanggal rilis · durasi · jumlah lagu, tombol Buka Spotify / Simpan / Sudah Didengar, lalu daftar lagu dengan durasi. Tanpa kontrol pemutaran palsu.
 - **Dengaran page**: daftar kartu satu kolom; cover 104px kiri, detail kanan, baris aksi sejajar di bawah.
 
 ## 4. Font
@@ -48,7 +49,8 @@ Dipasang lewat `.app-shell::before` (fixed, full viewport) dengan `data-page` pa
 - Grid album 2 kolom di mobile, 3 kolom di ≥560px.
 - Kartu Best Album of All Time: vertikal di mobile, horizontal (cover 220px) di ≥560px.
 - Jelajah: kartu album utama + daftar musisi berdekatan dengan layout cover kiri, detail kanan.
-- Dengaran: daftar kartu satu kolom agar tinggi dan baris aksi konsisten; tidak memakai grid 2 kolom.
+- Rekomendasi: daftar kartu satu kolom panjang (bisa di-scroll) agar tinggi dan baris aksi konsisten; tombol muat ulang di atas dan bawah.
+- Jelajah: album & EP musisi ditampilkan berurutan berdasarkan tanggal rilis terbaru.
 
 ## 7. Komponen
 - **Pill hitam**: `#111115`, teks putih, radius 999px, tinggi 46px, shadow; hover `#24242c`.

@@ -10,6 +10,7 @@ type Props = {
   heard: boolean
   busy?: boolean
   onChange?: () => void
+  onDetails?: () => void
   onSave: () => void
   onHeard: () => void
   onOpen: () => void
@@ -24,6 +25,7 @@ export function AlbumCard({
   heard,
   busy = false,
   onChange,
+  onDetails,
   onSave,
   onHeard,
   onOpen,
@@ -34,6 +36,7 @@ export function AlbumCard({
 
   return (
     <article className={`album-card album-card-${variant}`}>
+      <button className="album-main" type="button" onClick={onDetails} aria-label={`Lihat detail ${album.title} oleh ${artistLine}`}>
       <div className="album-cover-wrap">
         {album.coverUrl ? (
           <img
@@ -59,6 +62,7 @@ export function AlbumCard({
         <p className="album-card-meta">{meta}</p>
         {reason && <p className="album-card-reason">{reason}</p>}
       </div>
+      </button>
 
       <div className="album-card-actions">
           <a
