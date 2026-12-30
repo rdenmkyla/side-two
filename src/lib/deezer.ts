@@ -41,6 +41,7 @@ export type DeezerRelatedArtist = {
   id: string
   name: string
   imageUrl: string | null
+  fans?: number
   albums: DeezerAlbum[]
 }
 
@@ -129,4 +130,9 @@ export async function lookupAlbum(title: string, artist: string): Promise<Deezer
 export async function getAlbumDetails(albumId: string): Promise<DeezerAlbumDetails> {
   const data = await request<{ album: DeezerAlbumDetails }>({ action: 'album-details', albumId })
   return data.album
+}
+
+export async function getArtistInfo(artistId: string): Promise<DeezerArtist> {
+  const data = await request<{ artist: DeezerArtist }>({ action: 'artist-info', artistId })
+  return data.artist
 }

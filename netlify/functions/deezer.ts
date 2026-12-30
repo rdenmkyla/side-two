@@ -483,9 +483,9 @@ async function artistDetails(url: URL): Promise<unknown> {
       .map((raw) => {
         const item = toArtist(raw)
         if (!item || item.id === artist.id) return null
-        return { ...item, imageUrl: raw.picture_medium ?? raw.picture_xl ?? null }
+        return { ...item, imageUrl: raw.picture_medium ?? raw.picture_xl ?? null, fans: artistPopularity(raw) }
       })
-      .filter((item): item is ArtistRef & { imageUrl: string | null } => item !== null)
+      .filter((item): item is ArtistRef & { imageUrl: string | null; fans: number } => item !== null)
       .slice(0, 6)
     const relatedArtists = await Promise.all(
       relatedBase.map(async (item) => {
@@ -494,6 +494,7 @@ async function artistDetails(url: URL): Promise<unknown> {
           id: String(item.id),
           name: item.name,
           imageUrl: item.imageUrl,
+          fans: item.fans,
           albums: relatedAlbums.slice(0, 4),
         }
       }),
@@ -507,6 +508,24 @@ async function artistDetails(url: URL): Promise<unknown> {
       },
       albums,
       relatedArtists,
+    }
+  })
+}
+
+async function artistInfo(url: URL): Promise<unknown> {
+  const rawId = getParam(url, 'artistId', 20)
+  if (!rawId || !/^\d+$/.test(rawId)) throw new ProxyError(400, 'BAD_REQUEST', 'Parameter artistId wajib diisi.')
+  return cached(`artist-info:${rawId}`, async () => {
+    const data = await deezerGet<RawArtist>(`/artist/${rawId}`)
+    const artist = toArtist(data)
+    if (!artist) throw new ProxyError(404, 'ARTIST_NOT_FOUND', 'Artis tidak ditemukan di Deezer.')
+    return {
+      artist: {
+        id: String(artist.id),
+        name: artist.name,
+        imageUrl: data.picture_medium ?? data.picture_xl ?? null,
+        fans: artistPopularity(data),
+      },
     }
   })
 }
@@ -700,6 +719,8 @@ export default async function handler(request: Request): Promise<Response> {
         return json(await searchArtists(url))
       case 'artist-details':
         return json(await artistDetails(url))
+      case 'artist-info':
+        return json(await artistInfo(url))
       case 'album-lookup':
         return json(await albumLookup(url))
       case 'album-details':

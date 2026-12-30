@@ -1,4 +1,5 @@
 ﻿import { useCallback, useEffect, useState } from 'react'
+import { BootSplash } from './components/BootSplash'
 import { Navbar } from './components/Navbar'
 import { ToastHost } from './components/ToastHost'
 import { showToast } from './lib/toast'
@@ -185,7 +186,12 @@ export default function App() {
   }, [])
 
   if (path === '/callback') {
-    return <CallbackPage onDone={goHome} />
+    return (
+      <>
+        <BootSplash />
+        <CallbackPage onDone={goHome} />
+      </>
+    )
   }
 
   const current = pageFromPath(path)
@@ -193,6 +199,7 @@ export default function App() {
 
   return (
     <div className="app-shell" data-page={active}>
+      <BootSplash />
       {updateReady && (
         <div className="update-banner" role="status">
           <span>Versi baru tersedia</span>

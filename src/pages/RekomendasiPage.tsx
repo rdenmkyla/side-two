@@ -2,19 +2,15 @@
 import { AlbumCard } from '../components/AlbumCard'
 import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
-import { IconArrowUpRight, IconBookmark, IconNote, IconRefresh } from '../components/Icons'
+import { IconArrowLeft, IconBookmark, IconNote, IconRefresh } from '../components/Icons'
 import { getArtistTopAlbums, getGenreTopAlbums, getSimilarArtists, type DeezerAlbum } from '../lib/deezer'
-import { deezerToCatalog, matchToSpotify, withSearchLink, type AlbumSource, type CatalogAlbum } from '../lib/catalog'
+import { deezerToCatalog, matchMany, withSearchLink, type CatalogAlbum } from '../lib/catalog'
 import { getTopArtists } from '../lib/spotifyApi'
 import { AuthError, hasStoredSession, startLogin } from '../lib/spotifyAuth'
+import { forgetSavedAlbum, readLibrary, readSavedItems, rememberSavedAlbum, toggleSaved } from '../lib/storage'
 import { haptic, showToast } from '../lib/toast'
-import {
-  forgetSavedAlbum,
-  readLibrary,
-  readSavedItems,
-  rememberSavedAlbum,
-  toggleSaved,
-} from '../lib/storage'
+
+type Shelf = { artist: string; reason: string; albums: CatalogAlbum[] }
 
 function describeError(err: unknown): string {
   if (err instanceof AuthError) return err.message
@@ -36,34 +32,30 @@ function shuffle<T>(items: T[]): T[] {
 
 const GENRES = ['Pop', 'Rock', 'Hip Hop', 'R&B', 'Alternative', 'Electro', 'Folk', 'Jazz', 'Metal', 'Soul & Funk', 'Reggae', 'Blues']
 
-function reasonForArtist(artist: string): string {
-  return `Karena kamu mendengarkan ${artist}.`
-}
-
 export function RekomendasiPage() {
   const [loggedIn] = useState(() => hasStoredSession())
   const [savedItems, setSavedItems] = useState<CatalogAlbum[]>(() => readSavedItems())
   const [loginError, setLoginError] = useState<string | null>(null)
   const [artists, setArtists] = useState<string[]>([])
   const [artistsLoading, setArtistsLoading] = useState(loggedIn)
-  const [cards, setCards] = useState<AlbumSource[]>([])
+  const [shelves, setShelves] = useState<Shelf[]>([])
   const [loading, setLoading] = useState(loggedIn)
   const [error, setError] = useState<string | null>(null)
-  const [queues, setQueues] = useState<Record<string, CatalogAlbum[]>>({})
   const [refreshKey, setRefreshKey] = useState(0)
+  const [selectedShelf, setSelectedShelf] = useState<Shelf | null>(null)
   const [detailAlbum, setDetailAlbum] = useState<CatalogAlbum | null>(null)
-  const [guestGenre, setGuestGenre] = useState('Pop')
-  const [guestAlbums, setGuestAlbums] = useState<CatalogAlbum[]>([])
-  const [guestLoading, setGuestLoading] = useState(!loggedIn)
-  const [guestError, setGuestError] = useState<string | null>(null)
   const [pullDistance, setPullDistance] = useState(0)
   const pullRef = useRef(0)
   const seqRef = useRef(0)
   const refreshedRef = useRef(false)
+  const [guestGenre, setGuestGenre] = useState('Pop')
+  const [guestAlbums, setGuestAlbums] = useState<CatalogAlbum[]>([])
+  const [guestLoading, setGuestLoading] = useState(!loggedIn)
+  const [guestError, setGuestError] = useState<string | null>(null)
 
   const savedIds = useMemo(() => new Set(savedItems.map((item) => item.id)), [savedItems])
 
-  const refreshLibrary = useCallback(() => {
+  const refreshSaved = useCallback(() => {
     setSavedItems(readSavedItems())
   }, [])
 
@@ -90,7 +82,7 @@ export function RekomendasiPage() {
 
   const loadRecommendations = useCallback(async (artistNames: string[]) => {
     if (artistNames.length === 0) {
-      setCards([])
+      setShelves([])
       setLoading(false)
       return
     }
@@ -99,7 +91,7 @@ export function RekomendasiPage() {
     setLoading(true)
     setError(null)
     try {
-      const seeds = shuffle(artistNames).slice(0, 5)
+      const seeds = shuffle(artistNames).slice(0, 3)
       const groups = await Promise.all(
         seeds.map(async (artist) => {
           try {
@@ -108,59 +100,49 @@ export function RekomendasiPage() {
               similar.map(async (item) => {
                 try {
                   const albums = await getArtistTopAlbums({ id: item.id, name: item.name })
-                  return shuffle(albums.slice(0, 3)).map((album) => ({ ...album, artist: album.artist || item.name }))
+                  return shuffle(albums.slice(0, 4)).map((album) => ({ ...album, artist: album.artist || item.name }))
                 } catch {
                   return []
                 }
               }),
             )
-            const flat = albumLists.flat()
             const unique: DeezerAlbum[] = []
             const seen = new Set<string>()
-            for (const album of shuffle(flat)) {
+            for (const album of shuffle(albumLists.flat())) {
               const key = `${album.id || album.title}|${album.artist}`
               if (seen.has(key)) continue
               seen.add(key)
               unique.push(album)
             }
-            const chosen = unique.slice(0, 4)
-            const matched = await Promise.all(chosen.slice(0, 2).map((album) => matchToSpotify(album)))
-            const catalogs: CatalogAlbum[] = chosen.slice(0, 2).map((album, index) => matched[index] ?? withSearchLink(deezerToCatalog(album)))
-            const backup: CatalogAlbum[] = chosen.slice(2).map((album) => withSearchLink(deezerToCatalog(album)))
-            return { artist, catalogs, backup }
+            const matched = await matchMany(unique.slice(0, 6), 6)
+            return { artist, albums: matched }
           } catch {
-            return { artist, catalogs: [] as CatalogAlbum[], backup: [] as CatalogAlbum[] }
+            return { artist, albums: [] as CatalogAlbum[] }
           }
         }),
       )
       if (seqRef.current !== seq) return
       const lib = readLibrary()
       const excluded = new Set([...lib.heard, ...lib.disliked])
-      const used = new Set<string>()
-      const nextCards: AlbumSource[] = []
-      const nextQueues: Record<string, CatalogAlbum[]> = {}
+      const nextShelves: Shelf[] = []
       for (const group of groups) {
-        const reason = reasonForArtist(group.artist)
-        const fresh = [...group.catalogs, ...group.backup].filter((album) => {
-          if (excluded.has(album.id) || used.has(album.id)) return false
-          if (album.spotifyId && (excluded.has(album.spotifyId) || used.has(album.spotifyId))) return false
+        const albums = group.albums.filter((album) => {
+          if (excluded.has(album.id)) return false
+          if (album.spotifyId && excluded.has(album.spotifyId)) return false
           return true
         })
-        if (fresh.length === 0) continue
-        const visible = fresh.slice(0, 2)
-        for (const album of visible) {
-          nextCards.push({ album, reason })
-          used.add(album.id)
-          if (album.spotifyId) used.add(album.spotifyId)
-        }
-        nextQueues[reason] = fresh.slice(2)
+        if (albums.length === 0) continue
+        nextShelves.push({
+          artist: group.artist,
+          reason: `Karena kamu mendengarkan ${group.artist}`,
+          albums,
+        })
       }
-      setQueues(nextQueues)
-      setCards(nextCards)
+      setShelves(nextShelves)
     } catch (err) {
       if (seqRef.current !== seq) return
       setError(isExpired(err) ? describeError(err) : 'Rekomendasi belum bisa dimuat.')
-      setCards([])
+      setShelves([])
     } finally {
       if (seqRef.current === seq) setLoading(false)
     }
@@ -183,8 +165,7 @@ export function RekomendasiPage() {
     setGuestError(null)
     try {
       const albums = await getGenreTopAlbums(genre)
-      const catalog = albums.slice(0, 8).map((album) => withSearchLink(deezerToCatalog(album)))
-      setGuestAlbums(catalog)
+      setGuestAlbums(albums.slice(0, 8).map((album) => withSearchLink(deezerToCatalog(album))))
     } catch (err) {
       setGuestError(err instanceof Error ? err.message : 'Gagal memuat genre.')
       setGuestAlbums([])
@@ -209,24 +190,14 @@ export function RekomendasiPage() {
     toggleSaved(album.id)
     if (wasSaved) forgetSavedAlbum(album.id)
     else rememberSavedAlbum(album)
-    refreshLibrary()
+    refreshSaved()
     haptic(8)
     showToast(wasSaved ? 'Dihapus dari koleksi' : 'Disimpan ke koleksi')
   }
 
-  function swapCard(index: number) {
-    const card = cards[index]
-    if (!card) return
-    const next = queues[card.reason]?.[0]
-    if (!next) return
-    setQueues((prev) => ({ ...prev, [card.reason]: (prev[card.reason] ?? []).slice(1) }))
-    setCards((current) => current.map((item, idx) => (idx === index ? { album: next, reason: card.reason } : item)))
-    haptic(6)
-  }
-
   const reload = useCallback(() => {
     refreshedRef.current = true
-    setQueues({})
+    setSelectedShelf(null)
     setRefreshKey((key) => key + 1)
   }, [])
 
@@ -304,148 +275,161 @@ export function RekomendasiPage() {
             </span>
           )}
         </div>
-        <section className="dengaran-head">
-          <div>
-            <p className="eyebrow">Dari Spotify</p>
-            <h1 className="page-title page-title-left">Rekomendasi</h1>
-            <p className="lead">Album dan EP dari artis yang kamu dengarkan.</p>
-            {loggedIn && <p className="pull-hint">Tarik ke bawah untuk memperbarui.</p>}
-          </div>
-        </section>
 
-        {!loggedIn ? (
-          <>
-            <div className="login-prompt">
-              <p className="login-prompt-text">Masuk untuk rekomendasi dari artis yang kamu dengarkan.</p>
-              <button className="btn btn-primary btn-small" type="button" onClick={() => void handleLogin()}>
-                Masuk dengan Spotify
-              </button>
-              {loginError && (
-                <p className="notice" role="alert">
-                  {loginError}
-                </p>
-              )}
+        {selectedShelf ? (
+          <section className="shelf-detail">
+            <button className="back-btn shelf-back" type="button" onClick={() => setSelectedShelf(null)}>
+              <IconArrowLeft size={16} />
+              Kembali
+            </button>
+            <h1 className="page-title page-title-left shelf-detail-title">{selectedShelf.reason}</h1>
+            <div className="featured-grid">
+              {selectedShelf.albums.map((album) => (
+                <AlbumCard
+                  key={album.id}
+                  album={album}
+                  saved={savedIds.has(album.id)}
+                  onSave={() => handleSave(album)}
+                  onDetails={() => setDetailAlbum(album)}
+                />
+              ))}
             </div>
-            <section className="guest-genre">
-              <h2 className="section-title">Atau pilih genre</h2>
-              <div className="genre-chips">
-                {GENRES.map((genre) => (
-                  <button
-                    key={genre}
-                    className={`genre-chip${guestGenre === genre ? ' genre-chip-active' : ''}`}
-                    type="button"
-                    onClick={() => void loadGuestGenre(genre)}
-                  >
-                    {genre}
-                  </button>
-                ))}
-              </div>
-              {guestLoading ? (
-                <p className="muted">Memuat…</p>
-              ) : guestError ? (
-                <p className="notice" role="alert">{guestError}</p>
-              ) : guestAlbums.length > 0 ? (
-                <div className="card-grid guest-grid">
-                  {guestAlbums.map((album) => (
-                    <AlbumCard
-                      key={album.id}
-                      album={album}
-                      saved={savedIds.has(album.id)}
-                      onSave={() => handleSave(album)}
-                      onDetails={() => setDetailAlbum(album)}
-                    />
-                  ))}
-                </div>
-              ) : null}
-            </section>
-          </>
-        ) : loading ? (
-          <div className="listen-list" aria-busy="true">
-            {[0, 1, 2, 3].map((item) => (
-              <div className="listen-card listen-card-skeleton" key={item}>
-                <div className="skeleton listen-skeleton-cover" />
-                <div className="listen-skeleton-lines">
-                  <div className="skeleton card-skeleton-line" />
-                  <div className="skeleton card-skeleton-line card-skeleton-line-short" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : error ? (
-          <p className="notice" role="alert">
-            {error}
-          </p>
-        ) : cards.length === 0 ? (
-          <div className="empty">
-            <p className="empty-title">Belum ada rekomendasi</p>
-            <p className="empty-text">Tarik ke bawah untuk mencoba lagi.</p>
-          </div>
+          </section>
         ) : (
           <>
-            <div className="listen-list">
-              {cards.map((source, index) => {
-                const album = source.album
-                const artistLine = album.artists.join(', ')
-                const meta = [album.year, album.kind === 'ep' ? 'EP' : 'Album', album.genre].filter(Boolean).join(' · ')
-                const href = album.spotifyUrl ?? `https://open.spotify.com/search/${encodeURIComponent(`${album.title} ${artistLine}`)}`
-                const canSwap = (queues[source.reason]?.length ?? 0) > 0
-                return (
-                  <article className="listen-card" key={`${source.reason}-${album.id}-${index}`}>
-                    <button className="listen-main" type="button" onClick={() => setDetailAlbum(album)} aria-label={`Lihat detail ${album.title} oleh ${artistLine}`}>
-                      <div className="listen-cover-wrap">
-                        {album.coverUrl ? (
-                          <img className="album-cover" src={album.coverUrl} alt={`Sampul ${album.title} oleh ${artistLine}`} width={320} height={320} loading="lazy" />
-                        ) : (
-                          <div className="album-cover album-cover-empty" aria-hidden="true">
-                            <IconNote size={24} />
-                          </div>
-                        )}
-                      </div>
-                      <div className="listen-body">
-                        <p className="album-label">{source.reason}</p>
-                        <h2 className="album-card-title listen-title">{album.title}</h2>
-                        <p className="album-card-artist">{artistLine}</p>
-                        <p className="album-card-meta">{meta}</p>
-                      </div>
-                    </button>
-                    <div className="listen-actions">
-                      <a
-                        className="btn btn-primary btn-small listen-primary"
-                        href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
+            <section className="dengaran-head">
+              <div>
+                <p className="eyebrow">Dari Spotify</p>
+                <h1 className="page-title page-title-left">Rekomendasi</h1>
+                <p className="lead">Album dan EP dari artis yang kamu dengarkan.</p>
+                {loggedIn && <p className="pull-hint">Tarik ke bawah untuk memperbarui.</p>}
+              </div>
+            </section>
+
+            {!loggedIn ? (
+              <>
+                <div className="login-prompt">
+                  <p className="login-prompt-text">Masuk untuk rekomendasi dari artis yang kamu dengarkan.</p>
+                  <button className="btn btn-primary btn-small" type="button" onClick={() => void handleLogin()}>
+                    Masuk dengan Spotify
+                  </button>
+                  {loginError && (
+                    <p className="notice" role="alert">
+                      {loginError}
+                    </p>
+                  )}
+                </div>
+                <section className="guest-genre">
+                  <h2 className="section-title">Atau pilih genre</h2>
+                  <div className="genre-chips">
+                    {GENRES.map((genre) => (
+                      <button
+                        key={genre}
+                        className={`genre-chip${guestGenre === genre ? ' genre-chip-active' : ''}`}
+                        type="button"
+                        onClick={() => void loadGuestGenre(genre)}
                       >
-                        Buka Spotify
-                        <IconArrowUpRight size={15} />
-                      </a>
-                      <div className="tool-row">
-                        <button
-                          className={`tool-btn${savedIds.has(album.id) ? ' tool-btn-active' : ''}`}
-                          type="button"
-                          onClick={() => handleSave(album)}
-                          aria-pressed={savedIds.has(album.id)}
-                          aria-label={savedIds.has(album.id) ? `Hapus ${album.title} dari koleksi` : `Simpan ${album.title}`}
-                        >
-                          <IconBookmark size={15} filled={savedIds.has(album.id)} />
-                          <span>{savedIds.has(album.id) ? 'Tersimpan' : 'Simpan'}</span>
-                        </button>
-                        <button
-                          className="tool-btn"
-                          type="button"
-                          onClick={() => swapCard(index)}
-                          disabled={!canSwap}
-                          aria-label={`Ganti ${album.title}`}
-                          title="Ganti"
-                        >
-                          <IconRefresh size={15} />
-                          <span>Ganti</span>
-                        </button>
-                      </div>
+                        {genre}
+                      </button>
+                    ))}
+                  </div>
+                  {guestLoading ? (
+                    <p className="muted">Memuat…</p>
+                  ) : guestError ? (
+                    <p className="notice" role="alert">{guestError}</p>
+                  ) : guestAlbums.length > 0 ? (
+                    <div className="card-grid guest-grid">
+                      {guestAlbums.map((album) => (
+                        <AlbumCard
+                          key={album.id}
+                          album={album}
+                          saved={savedIds.has(album.id)}
+                          onSave={() => handleSave(album)}
+                          onDetails={() => setDetailAlbum(album)}
+                        />
+                      ))}
                     </div>
-                  </article>
-                )
-              })}
-            </div>
+                  ) : null}
+                </section>
+              </>
+            ) : loading ? (
+              <div className="listen-list" aria-busy="true">
+                {[0, 1, 2].map((item) => (
+                  <div className="listen-card listen-card-skeleton" key={item}>
+                    <div className="skeleton listen-skeleton-cover" />
+                    <div className="listen-skeleton-lines">
+                      <div className="skeleton card-skeleton-line" />
+                      <div className="skeleton card-skeleton-line card-skeleton-line-short" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : error ? (
+              <p className="notice" role="alert">
+                {error}
+              </p>
+            ) : shelves.length === 0 ? (
+              <div className="empty">
+                <p className="empty-title">Belum ada rekomendasi</p>
+                <p className="empty-text">Tarik ke bawah untuk mencoba lagi.</p>
+              </div>
+            ) : (
+              <div className="shelf-list">
+                {shelves.map((shelf) => (
+                  <section className="shelf" key={shelf.artist}>
+                    <div className="shelf-head">
+                      <h2 className="shelf-title">{shelf.reason}</h2>
+                      <button className="text-btn" type="button" onClick={() => setSelectedShelf(shelf)}>
+                        Lebih banyak
+                      </button>
+                    </div>
+                    <div className="shelf-track">
+                      {shelf.albums.map((album) => {
+                        const artistLine = album.artists.join(', ')
+                        const meta = [album.year, album.kind === 'ep' ? 'EP' : 'Album'].filter(Boolean).join(' · ')
+                        const href = album.spotifyUrl ?? `https://open.spotify.com/search/${encodeURIComponent(`${album.title} ${artistLine}`)}`
+                        return (
+                          <article className="shelf-card" key={album.id}>
+                            <button
+                              className="shelf-cover-btn"
+                              type="button"
+                              onClick={() => setDetailAlbum(album)}
+                              aria-label={`Lihat detail ${album.title} oleh ${artistLine}`}
+                            >
+                              {album.coverUrl ? (
+                                <img className="album-cover" src={album.coverUrl} alt={`Sampul ${album.title} oleh ${artistLine}`} width={200} height={200} loading="lazy" />
+                              ) : (
+                                <span className="album-cover album-cover-empty" aria-hidden="true">
+                                  <IconNote size={22} />
+                                </span>
+                              )}
+                            </button>
+                            <h3 className="shelf-card-title">{album.title}</h3>
+                            <p className="shelf-card-artist">{artistLine}</p>
+                            <p className="shelf-card-meta">{meta}</p>
+                            <div className="shelf-card-actions">
+                              <a className="btn btn-primary btn-small shelf-spotify" href={href} target="_blank" rel="noopener noreferrer">
+                                Spotify
+                              </a>
+                              <button
+                                className={`icon-btn shelf-save${savedIds.has(album.id) ? ' icon-btn-active' : ''}`}
+                                type="button"
+                                onClick={() => handleSave(album)}
+                                aria-pressed={savedIds.has(album.id)}
+                                aria-label={savedIds.has(album.id) ? `Hapus ${album.title} dari koleksi` : `Simpan ${album.title}`}
+                                title={savedIds.has(album.id) ? 'Tersimpan' : 'Simpan'}
+                              >
+                                <IconBookmark size={15} filled={savedIds.has(album.id)} />
+                              </button>
+                            </div>
+                          </article>
+                        )
+                      })}
+                    </div>
+                  </section>
+                ))}
+              </div>
+            )}
           </>
         )}
       </main>

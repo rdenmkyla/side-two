@@ -1,7 +1,7 @@
 ﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
-import { IconArrowUpRight, IconBookmark } from '../components/Icons'
+import { IconArrowUpRight, IconBookmark, IconRefresh } from '../components/Icons'
 import { CURATED_ALBUMS } from '../data/curated'
 import { lookupAlbum } from '../lib/deezer'
 import { deezerToCatalog, matchToSpotify, withSearchLink, type CatalogAlbum } from '../lib/catalog'
@@ -47,13 +47,6 @@ export function HomePage({ canInstall = false, onInstall }: HomeProps) {
   const [dailyLoading, setDailyLoading] = useState(true)
   const [dailyError, setDailyError] = useState<string | null>(null)
   const [detailAlbum, setDetailAlbum] = useState<CatalogAlbum | null>(null)
-  const [showSwipeHint, setShowSwipeHint] = useState(() => {
-    try {
-      return !localStorage.getItem('side-two:swipe-hint')
-    } catch {
-      return false
-    }
-  })
   const [dragX, setDragX] = useState(0)
   const [dragging, setDragging] = useState(false)
   const startXRef = useRef(0)
@@ -147,15 +140,6 @@ export function HomePage({ canInstall = false, onInstall }: HomeProps) {
     showToast(wasSaved ? 'Dihapus dari koleksi' : 'Disimpan ke koleksi')
   }
 
-  function dismissSwipeHint() {
-    setShowSwipeHint(false)
-    try {
-      localStorage.setItem('side-two:swipe-hint', '1')
-    } catch {
-      // abaikan
-    }
-  }
-
   function nextDaily() {
     setDailyIndex((index) => (index + 1) % CURATED_ALBUMS.length)
   }
@@ -201,7 +185,6 @@ export function HomePage({ canInstall = false, onInstall }: HomeProps) {
       dragXRef.current = -420
       setDragX(-420)
     }
-    dismissSwipeHint()
     window.setTimeout(() => {
       dragXRef.current = 0
       setDragX(0)
@@ -312,9 +295,6 @@ export function HomePage({ canInstall = false, onInstall }: HomeProps) {
                   Lewati
                 </span>
               </button>
-              {showSwipeHint && (
-                <p className="swipe-hint">Geser sampul: kanan simpan, kiri lewati.</p>
-              )}
               <div className="daily-body">
                 <h2 className="daily-title">{dailyAlbum.title}</h2>
                 <p className="daily-artist">{dailyAlbum.artists.join(', ')}</p>
@@ -342,11 +322,12 @@ export function HomePage({ canInstall = false, onInstall }: HomeProps) {
                       <IconBookmark size={16} filled={savedIds.has(dailyAlbum.id)} />
                       <span>{savedIds.has(dailyAlbum.id) ? 'Tersimpan' : 'Simpan'}</span>
                     </button>
+                    <button className="tool-btn" type="button" onClick={nextDaily}>
+                      <IconRefresh size={16} />
+                      <span>Album lain</span>
+                    </button>
                   </div>
                 </div>
-                <button className="btn btn-secondary daily-next" type="button" onClick={nextDaily}>
-                  Album lain
-                </button>
               </div>
             </div>
           ) : null}
