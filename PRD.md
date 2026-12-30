@@ -17,7 +17,7 @@ Navbar utama: **Beranda**, **Jelajah**, **Koleksi**. Di mobile memakai bottom na
 
 ### 3.1 Beranda
 Urutan bagian:
-1. **Album of the Day** — satu album/EP kurasi, sama untuk semua pengguna, berganti setiap hari. Daftar kurasi disimpan di repo dan dicocokkan ke Spotify.
+1. **Best Album of All Time** (Album of the Day) — satu album dari daftar Rolling Stone 500 Greatest Albums of All Time (edisi 2023, peringkat 1–50), sama untuk semua pengguna, berganti setiap hari. Daftar kurasi disimpan di repo (`src/data/curated.ts`) dan dicocokkan ke Spotify.
 2. **Dari dengaranmu** (hanya jika login Spotify) — beberapa album/EP dari artis yang mirip dengan artis yang pengguna putar. Label sumber: "Karena kamu memutar {artis}." atau format netral setara. Jika belum login, tampilkan ajakan login kecil, bukan bagian penuh.
 3. **Jelajah** — pencarian musisi; setelah memilih musisi tampil album/EP musisi tersebut dan album/EP dari musisi lain yang berdekatan.
 
@@ -49,7 +49,7 @@ Setiap kartu album/EP memiliki:
 - Tanpa login: tautan Spotify untuk hasil Jelajah memakai halaman pencarian Spotify bila ID album belum diketahui; jika login, gunakan tautan album langsung.
 
 ## 6. Logika Rekomendasi
-1. **Album of the Day**: pilih indeks berdasarkan tanggal lokal; rotasi harian; semua pengguna mendapat album yang sama.
+1. **Best Album of All Time** (Album of the Day): pilih indeks berdasarkan tanggal lokal; rotasi harian; semua pengguna mendapat album yang sama.
 2. **Dari dengaranmu**: ambil top artists (dan top tracks bila diperlukan) Spotify; cari artis terkait dan album/EP di Deezer; cocokkan ke Spotify; buang album/EP yang sudah didengar, tidak disukai, atau duplikat; tampilkan beberapa kartu dengan label sumber.
 3. **Jelajah**: `search/artist` Deezer -> pilih musisi -> `artist/{id}/albums` (album + EP) dan `artist/{id}/related` -> album/EP musisi berdekatan -> cocokkan ke Spotify.
 4. Filter hanya album dan EP; buang single, live, kompilasi, soundtrack.
@@ -79,8 +79,8 @@ Setiap kartu album/EP memiliki:
 - PWA: install, buka offline menampilkan halaman offline.
 
 ## 11. Tahap Berikutnya
-- [ ] Feed Beranda (Album of the Day, Dari dengaranmu, Jelajah).
-- [ ] Halaman Jelajah + pencarian musisi + musisi berdekatan.
-- [ ] Dukungan EP di proxy Deezer.
-- [ ] Navbar Beranda / Jelajah / Koleksi.
-- [ ] Copywriting profesional dan penyesuaian desain di `DESIGN.md`.
+- [x] Feed Beranda (Best Album of All Time, Dari dengaranmu, Jelajah).
+- [x] Halaman Jelajah + pencarian musisi + musisi berdekatan.
+- [x] Dukungan EP di proxy Deezer.
+- [x] Navbar Beranda / Jelajah / Koleksi.
+- [x] Copywriting profesional dan desain pastel Sonora di `DESIGN.md`.

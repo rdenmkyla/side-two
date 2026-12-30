@@ -77,13 +77,13 @@ button, a { -webkit-tap-highlight-color: transparent; }
   background: radial-gradient(125% 95% at 10% 0%, #f0f3fe 0%, #d6e0fa 46%, #bccbf3 100%);
 }
 .app-shell[data-page='home']::before {
-  background: radial-gradient(125% 100% at 10% 0%, #feeaf2 0%, #f7cbdc 48%, #eeadc8 100%);
+  background: radial-gradient(125% 95% at 10% 0%, #f0f3fe 0%, #d6e0fa 46%, #bccbf3 100%);
 }
 .app-shell[data-page='explore']::before {
-  background: radial-gradient(125% 95% at 10% 0%, #f0eafd 0%, #ddd3f8 48%, #ccc0f1 100%);
+  background: radial-gradient(125% 100% at 10% 0%, #feeaf2 0%, #f7cbdc 48%, #eeadc8 100%);
 }
 .app-shell[data-page='collection']::before {
-  background: radial-gradient(125% 95% at 10% 0%, #eef6f0 0%, #d6e9dc 48%, #c2dfcb 100%);
+  background: radial-gradient(125% 95% at 10% 0%, #f0eafd 0%, #ddd3f8 48%, #ccc0f1 100%);
 }
 
 .shell {
