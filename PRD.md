@@ -13,7 +13,7 @@ Side Two adalah lapisan penemuan **album dan EP**. Pengguna datang karena ingin 
 - Bahasa antarmuka profesional, ringkas, dan konsisten.
 
 ## 3. Struktur Halaman
-Navbar utama: **Beranda**, **Jelajah**, **Koleksi**. Di mobile memakai bottom navigation; di layar lebar menjadi navigasi atas.
+Navbar utama: **Beranda**, **Dengaran**, **Jelajah**, **Koleksi**. Di mobile memakai bottom navigation; di layar lebar menjadi navigasi atas.
 
 ### 3.1 Beranda
 Urutan bagian:
@@ -21,13 +21,20 @@ Urutan bagian:
 2. **Dari dengaranmu** (hanya jika login Spotify) — beberapa album/EP dari artis yang mirip dengan artis yang pengguna putar. Label sumber: "Karena kamu memutar {artis}." atau format netral setara. Jika belum login, tampilkan ajakan login kecil, bukan bagian penuh.
 3. **Jelajah** — pencarian musisi; setelah memilih musisi tampil album/EP musisi tersebut dan album/EP dari musisi lain yang berdekatan.
 
-### 3.2 Jelajah
+### 3.2 Dari dengaranmu (`/dengaran`)
+- Halaman khusus berisi album/EP dari artis yang berdekatan dengan musisi yang diputar pengguna di Spotify.
+- Tiap kartu menampilkan label sumber "Karena kamu memutar {artis}."
+- Kartu disusun satu kolom dengan cover di kiri, detail di kanan, dan baris aksi sejajar di bawah (Buka Spotify, Simpan, Sudah Didengar, Ganti).
+- Tombol "Ganti sumber" memutar seed artis teratas.
+- Jika belum login, tampilkan ajakan masuk.
+
+### 3.3 Jelajah
 - Input pencarian musisi.
 - Hasil pencarian berupa daftar musisi.
 - Halaman/detail musisi: album dan EP, plus musisi berdekatan beserta album/EP-nya.
 - Tombol kembali ke hasil pencarian.
 
-### 3.3 Koleksi
+### 3.4 Koleksi
 - Menampilkan album/EP yang disimpan.
 - Aksi buka di Spotify dan hapus.
 - Kondisi belum login diarahkan untuk masuk.
