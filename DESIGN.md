@@ -1,6 +1,6 @@
 # Side Two — DESIGN.md
 
-> Pedoman visual. Arah: pastel modern ala audio player (referensi Sonora), diadaptasi untuk penemuan album/EP.
+> Pedoman visual. Arah: profesional-minimalis dengan latar krem hangat, navy, dan aksen emas dari logo.
 
 ## 1. Arah
 - **Pastel + kartu rounded**: latar gradient pastel per layar, kartu putih lembut, tombol pill hitam, tombol bulat putih, navbar mengambang.
@@ -8,22 +8,15 @@
 - Satu layar = beberapa bagian jelas; pengguna memilih, bukan ditodong.
 - Tanpa gradient neon, glassmorphism berlebihan, animasi pajangan, atau emoji di UI.
 
-## 2. Latar per layar
-| Layar | Gradasi |
-| --- | --- |
-| Beranda | Periwinkle: `radial-gradient(125% 95% at 10% 0%, #f0f3fe 0%, #d6e0fa 46%, #bccbf3 100%)` |
-| Rekomendasi | Pink: `radial-gradient(125% 100% at 10% 0%, #feeaf2 0%, #f7cbdc 48%, #eeadc8 100%)` |
-| Jelajah | Lavender: `radial-gradient(125% 95% at 10% 0%, #f0eafd 0%, #ddd3f8 48%, #ccc0f1 100%)` |
-| Koleksi | Mint: `radial-gradient(125% 95% at 10% 0%, #eef6f0 0%, #d6e9dc 48%, #c2dfcb 100%)` |
-
-Dipasang lewat `.app-shell::before` (fixed, full viewport) dengan `data-page` pada wrapper aplikasi.
+## 2. Latar
+Semua layar memakai satu latar krem hangat `#f7f5f0` (sama dengan latar logo) tanpa gradient pastel. Aksen warna diambil dari logo: navy `#14233b`, biru `#27446b`, emas `#e3b866`.
 
 ## 3. Signature
-- **Logo**: piringan vinyl hitam dengan label pink berisi angka "2" + wordmark "Side Two" 800; ikon PWA memakai mark yang sama di latar krem.
-- **Kartu album**: cover persegi 1:1 radius 20px, kartu putih translusen radius 24px, shadow lembut.
+- **Logo**: piringan vinyl navy dengan wajah emas yang mengedip dan tersenyum (file `public/logo.svg`) + wordmark "Side Two" 800; ikon PWA memakai logo yang sama di latar krem.
+- **Kartu album**: cover persegi 1:1 radius 12–14px, kartu putih radius 18px dengan border tipis, shadow halus.
 - **Best Album of All Time**: kartu besar putih dengan cover penuh, label "Rolling Stone 500", judul 800, dan aksi pill hitam.
-- **Aksi**: pill hitam "Buka Spotify"; pill putih "Simpan"; tombol bulat putih untuk Sudah Didengar dan Ganti.
-- **Navbar**: pill putih mengambang di bawah (mobile) berisi Beranda / Rekomendasi / Jelajah / Koleksi; item aktif pill hitam.
+- **Aksi**: tombol navy "Buka Spotify"; lalu tiga tombol berlabel dengan ikon (Simpan, Didengar, Ganti) agar fitur langsung terbaca.
+- **Navbar**: bar putih di bawah (mobile) berisi Beranda / Rekomendasi / Jelajah / Koleksi; item aktif memakai latar navy lembut dan teks navy.
 - **Best Album actions**: pill hitam "Buka Spotify" + tombol bulat putih Simpan & Sudah Didengar, lalu tombol teks "Next" lebar penuh di bawahnya. Cover bisa digeser ala Swipefy: kanan = Simpan, kiri = Lewati/Sudah Didengar; tap cover membuka detail album.
 - **Detail album**: overlay bottom sheet ala player — cover besar, judul, artis, baris tanggal rilis · durasi · jumlah lagu, tombol Buka Spotify / Simpan / Sudah Didengar, lalu daftar lagu dengan durasi. Tanpa kontrol pemutaran palsu.
 - **Dengaran page**: daftar kartu satu kolom; cover 104px kiri, detail kanan, baris aksi sejajar di bawah.
@@ -53,7 +46,7 @@ Dipasang lewat `.app-shell::before` (fixed, full viewport) dengan `data-page` pa
 - Jelajah: album & EP musisi ditampilkan berurutan berdasarkan tanggal rilis terbaru.
 
 ## 7. Komponen
-- **Pill hitam**: `#111115`, teks putih, radius 999px, tinggi 46px, shadow; hover `#24242c`.
+- **Tombol utama**: navy `#14233b`, teks putih, radius 12px, tinggi 46px, shadow halus; hover `#1c3352`.
 - **Pill putih / tombol bulat**: `rgba(255,255,255,0.9)`, shadow lembut, ikon garis 2px.
 - **Navbar**: fixed bottom, width `min(92vw, 420px)`, pill putih, item aktif hitam; di ≥560px label tampil.
 - **Search field**: pill putih tinggi 52px, ikon kaca pembesar, fokus ring hitam.

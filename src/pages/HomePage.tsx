@@ -278,24 +278,24 @@ export function HomePage({ onOpenListening, canInstall = false, onInstall }: Hom
                   </a>
                   <div className="daily-tools">
                     <button
-                      className={`icon-btn${savedIds.has(dailyAlbum.id) ? ' icon-btn-active' : ''}`}
+                      className={`tool-btn${savedIds.has(dailyAlbum.id) ? ' tool-btn-active' : ''}`}
                       type="button"
                       onClick={() => handleSave(dailyAlbum)}
                       aria-pressed={savedIds.has(dailyAlbum.id)}
                       aria-label={savedIds.has(dailyAlbum.id) ? `Hapus ${dailyAlbum.title} dari koleksi` : `Simpan ${dailyAlbum.title}`}
-                      title={savedIds.has(dailyAlbum.id) ? 'Tersimpan' : 'Simpan'}
                     >
-                      <IconBookmark size={18} filled={savedIds.has(dailyAlbum.id)} />
+                      <IconBookmark size={16} filled={savedIds.has(dailyAlbum.id)} />
+                      <span>{savedIds.has(dailyAlbum.id) ? 'Tersimpan' : 'Simpan'}</span>
                     </button>
                     <button
-                      className={`icon-btn${heardSet.has(dailyAlbum.id) ? ' icon-btn-active' : ''}`}
+                      className={`tool-btn${heardSet.has(dailyAlbum.id) ? ' tool-btn-active' : ''}`}
                       type="button"
                       onClick={() => handleHeard(dailyAlbum)}
                       aria-pressed={heardSet.has(dailyAlbum.id)}
                       aria-label={heardSet.has(dailyAlbum.id) ? `${dailyAlbum.title} sudah didengar` : `Tandai ${dailyAlbum.title} sudah didengar`}
-                      title="Sudah didengar"
                     >
-                      <IconCheck size={18} />
+                      <IconCheck size={16} />
+                      <span>{heardSet.has(dailyAlbum.id) ? 'Didengar' : 'Tandai didengar'}</span>
                     </button>
                   </div>
                 </div>

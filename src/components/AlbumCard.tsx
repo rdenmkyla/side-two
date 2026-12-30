@@ -65,48 +65,53 @@ export function AlbumCard({
       </button>
 
       <div className="album-card-actions">
-          <a
-            className="btn btn-primary btn-small"
-            href={spotifyHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={onOpen}
-          >
-            Buka Spotify
-            <IconArrowUpRight size={15} />
-          </a>
+        <a
+          className="btn btn-primary btn-small album-open"
+          href={spotifyHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={onOpen}
+        >
+          Buka Spotify
+          <IconArrowUpRight size={15} />
+        </a>
+        <div className="tool-row">
           <button
-            className={`icon-btn${saved ? ' icon-btn-active' : ''}`}
+            className={`tool-btn${saved ? ' tool-btn-active' : ''}`}
             type="button"
             onClick={onSave}
             aria-pressed={saved}
             aria-label={saved ? `Hapus ${album.title} dari koleksi` : `Simpan ${album.title}`}
             title={saved ? 'Tersimpan' : 'Simpan'}
           >
-            <IconBookmark size={17} filled={saved} />
+            <IconBookmark size={15} filled={saved} />
+            <span>{saved ? 'Tersimpan' : 'Simpan'}</span>
           </button>
           <button
-            className={`icon-btn${heard ? ' icon-btn-active' : ''}`}
+            className={`tool-btn${heard ? ' tool-btn-active' : ''}`}
             type="button"
             onClick={onHeard}
             aria-pressed={heard}
             aria-label={heard ? `${album.title} sudah didengar` : `Tandai ${album.title} sudah didengar`}
-            title={heard ? 'Sudah didengar' : 'Sudah didengar'}
+            title="Sudah didengar"
           >
-            <IconCheck size={17} />
+            <IconCheck size={15} />
+            <span>Didengar</span>
           </button>
           {onChange && (
             <button
-              className="icon-btn"
+              className="tool-btn"
               type="button"
               onClick={onChange}
               disabled={busy}
               aria-label={`Ganti ${album.title}`}
               title="Ganti"
             >
-              {busy ? <span className="spinner" aria-hidden="true" /> : <IconRefresh size={17} />}
+              {busy ? <span className="spinner" aria-hidden="true" /> : <IconRefresh size={15} />}
+              <span>Ganti</span>
             </button>
           )}
+        </div>
       </div>
     </article>
   )

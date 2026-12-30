@@ -13,8 +13,8 @@
     "minimal-ui"
   ],
   "orientation": "portrait-primary",
-  "background_color": "#f6f3ec",
-  "theme_color": "#f6f3ec",
+  "background_color": "#f7f5f0",
+  "theme_color": "#f7f5f0",
   "categories": [
     "music",
     "entertainment"
@@ -74,14 +74,5 @@
       ]
     }
   ],
-  "prefer_related_applications": false,
-  "screenshots": [
-    {
-      "src": "/screenshots/home-mobile.png",
-      "sizes": "540x1200",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Beranda Side Two"
-    }
-  ]
+  "prefer_related_applications": false
 }

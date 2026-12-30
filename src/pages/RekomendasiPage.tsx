@@ -373,36 +373,39 @@ export function RekomendasiPage() {
                         Buka Spotify
                         <IconArrowUpRight size={15} />
                       </a>
-                      <button
-                        className={`icon-btn${savedIds.has(album.id) ? ' icon-btn-active' : ''}`}
-                        type="button"
-                        onClick={() => handleSave(album)}
-                        aria-pressed={savedIds.has(album.id)}
-                        aria-label={savedIds.has(album.id) ? `Hapus ${album.title} dari koleksi` : `Simpan ${album.title}`}
-                        title={savedIds.has(album.id) ? 'Tersimpan' : 'Simpan'}
-                      >
-                        <IconBookmark size={17} filled={savedIds.has(album.id)} />
-                      </button>
-                      <button
-                        className={`icon-btn${heardSet.has(album.id) ? ' icon-btn-active' : ''}`}
-                        type="button"
-                        onClick={() => handleHeard(album)}
-                        aria-pressed={heardSet.has(album.id)}
-                        aria-label={heardSet.has(album.id) ? `${album.title} sudah didengar` : `Tandai ${album.title} sudah didengar`}
-                        title="Sudah didengar"
-                      >
-                        <IconCheck size={17} />
-                      </button>
-                      <button
-                        className="icon-btn"
-                        type="button"
-                        onClick={() => swapCard(index)}
-                        disabled={!canSwap}
-                        aria-label={`Ganti ${album.title}`}
-                        title="Ganti"
-                      >
-                        <IconRefresh size={17} />
-                      </button>
+                      <div className="tool-row">
+                        <button
+                          className={`tool-btn${savedIds.has(album.id) ? ' tool-btn-active' : ''}`}
+                          type="button"
+                          onClick={() => handleSave(album)}
+                          aria-pressed={savedIds.has(album.id)}
+                          aria-label={savedIds.has(album.id) ? `Hapus ${album.title} dari koleksi` : `Simpan ${album.title}`}
+                        >
+                          <IconBookmark size={15} filled={savedIds.has(album.id)} />
+                          <span>{savedIds.has(album.id) ? 'Tersimpan' : 'Simpan'}</span>
+                        </button>
+                        <button
+                          className={`tool-btn${heardSet.has(album.id) ? ' tool-btn-active' : ''}`}
+                          type="button"
+                          onClick={() => handleHeard(album)}
+                          aria-pressed={heardSet.has(album.id)}
+                          aria-label={heardSet.has(album.id) ? `${album.title} sudah didengar` : `Tandai ${album.title} sudah didengar`}
+                        >
+                          <IconCheck size={15} />
+                          <span>Didengar</span>
+                        </button>
+                        <button
+                          className="tool-btn"
+                          type="button"
+                          onClick={() => swapCard(index)}
+                          disabled={!canSwap}
+                          aria-label={`Ganti ${album.title}`}
+                          title="Ganti"
+                        >
+                          <IconRefresh size={15} />
+                          <span>Ganti</span>
+                        </button>
+                      </div>
                     </div>
                   </article>
                 )

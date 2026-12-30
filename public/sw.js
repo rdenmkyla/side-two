@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'side-two-v12'
+const CACHE_NAME = 'side-two-v13'
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -9,9 +9,7 @@ const APP_SHELL = [
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png',
   '/fonts/plus-jakarta-sans-latin.woff2',
-  '/fonts/newsreader-latin.woff2',
   '/fonts/plus-jakarta-sans-latin-ext.woff2',
-  '/fonts/newsreader-latin-ext.woff2',
   '/icons/icon-maskable-512.png',
 ]
 

@@ -23,10 +23,10 @@ const PAGE_TITLES: Record<Page, string> = {
 }
 
 const THEME_COLORS: Record<Page, string> = {
-  home: '#dfe6fb',
-  rekomendasi: '#f8d7e3',
-  explore: '#e6ddfa',
-  collection: '#dcece1',
+  home: '#f7f5f0',
+  rekomendasi: '#f7f5f0',
+  explore: '#f7f5f0',
+  collection: '#f7f5f0',
 }
 
 function pageFromPath(path: string): Page | 'callback' {
