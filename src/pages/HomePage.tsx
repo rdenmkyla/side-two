@@ -77,7 +77,7 @@ export function HomePage({ onOpenExplore }: HomeProps) {
       const catalog = matched ?? withSearchLink(deezerToCatalog(found))
       setDailyAlbum(catalog)
     } catch {
-      setDailyError('Album of the Day belum bisa dimuat. Coba lagi.')
+      setDailyError('Best Album of All Time belum bisa dimuat. Coba lagi.')
       setDailyAlbum(null)
     } finally {
       setDailyLoading(false)
@@ -278,9 +278,9 @@ export function HomePage({ onOpenExplore }: HomeProps) {
         <section className="feed-section" aria-labelledby="daily-title">
           <div className="section-head">
             <div>
-              <p className="eyebrow">Kurasi</p>
+              <p className="eyebrow">Rolling Stone 500</p>
               <h2 className="section-title" id="daily-title">
-                Album of the Day
+                Best Album of All Time
               </h2>
             </div>
             <p className="section-date">{dateLabel}</p>
@@ -310,7 +310,7 @@ export function HomePage({ onOpenExplore }: HomeProps) {
                 )}
               </div>
               <div className="daily-body">
-                <p className="eyebrow">Pilihan kurasi</p>
+                <p className="eyebrow">Peringkat teratas</p>
                 <h3 className="daily-title">{dailyAlbum.title}</h3>
                 <p className="daily-artist">{dailyAlbum.artists.join(', ')}</p>
                 <p className="daily-meta">

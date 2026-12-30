@@ -49,7 +49,7 @@ export default function App() {
   const active: Page = current === 'callback' ? 'home' : current
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-page={active}>
       {active === 'home' && <HomePage onOpenExplore={() => navigate('explore')} />}
       {active === 'explore' && <ExplorePage />}
       {active === 'collection' && <CollectionPage onBack={() => navigate('home')} />}
