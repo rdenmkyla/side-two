@@ -20,7 +20,7 @@ export function AlbumView({ recommendation, busy, exhausted, error, onOpenSpotif
 
   return (
     <section className="album" aria-label="Rekomendasi album">
-      <div className="vinyl">
+      <div className="vinyl" key={album.id}>
         <svg className="vinyl-disc" viewBox="0 0 300 300" aria-hidden="true">
           <circle cx="150" cy="150" r="146" fill="#131316" />
           {GROOVES.map((r) => (

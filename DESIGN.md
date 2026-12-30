@@ -3,9 +3,10 @@
 > Pedoman visual. Arah: pastel modern ala audio player (referensi Dribbble "Sonora" oleh Sadekur Rahman), diadaptasi ke Side Two.
 
 ## 1. Arah
-- **Pastel + vinyl**: setiap layar punya latar gradasi pastel lembut (biru periwinkle → pink → lavender), tipografi hitam sangat tebal dengan tracking rapat, dan vinyl sebagai motif utama.
-- Mobile-first, satu album = satu layar, satu keputusan utama.
-- Bersih dan modern: sedikit tombol, satu aksi utama jelas (pill hitam), sisanya ikon bulat putih yang tenang.
+- **Pastel + vinyl, editorial dan fokus**: tiap layar punya latar pastel lembut (biru periwinkle → pink → lavender), sementara cover album menjadi fokus utama. Vinyl memberi identitas, bukan dekorasi yang bersaing dengan isi.
+- Mobile-first, satu album = satu layar, satu keputusan utama; ruang kosong dipakai untuk memberi napas pada cover dan teks.
+- Variasi visual datang dari cover album serta aksen warna kecil. Hindari menambah ornamen atau badge yang tidak membantu pengguna.
+- Hierarki aksi jelas: "Buka di Spotify" utama; "Ganti album" sekunder; simpan, koleksi, dan ubah selera mudah ditemukan namun tidak mendominasi.
 - Referensi: <https://dribbble.com/shots/28017869-Audio-Player-Mobile-App-Design>.
 
 ## 2. Latar per layar
@@ -48,6 +49,7 @@ Gradasi dipasang lewat `.shell::before` (fixed, full viewport) supaya di desktop
 - Kolom: max-width 440px, center; padding shell 14px 22px 16px (22px 26px di ≥480px).
 - Topbar: min-height 48px, brand di kiri, tombol bulat/tautan di kanan.
 - Urutan layar album: topbar → vinyl (lebar `min(74vw, 296px)`, center) → judul → artis → meta → kartu alasan → dock aksi → "Ubah selera" → footer atribusi.
+- Pada layar pendek, skala vinyl turun secara responsif agar judul dan aksi utama tidak terdorong jauh ke bawah. Semua target sentuh minimal 44px.
 - Footer: garis atas tipis `rgba(17,17,21,0.1)`, teks 11.5px muted, wajib "Data dari Spotify dan Deezer." (di Koleksi ditambah tautan "Keluar dari Spotify").
 
 ## 7. Komponen
@@ -63,7 +65,7 @@ Gradasi dipasang lewat `.shell::before` (fixed, full viewport) supaya di desktop
 - **Input**: tinggi 50px, radius 16px, background `#f4f2f8`, fokus border hitam + ring `rgba(17,17,21,0.08)`.
 - **Skeleton loading**: piringan `rgba(255,255,255,0.5)` + 2 baris, animasi pulse 1.5s.
 - **Fokus keyboard**: outline 2px `#111115` offset 3px.
-- **Transisi**: hanya transform/color/opacity/background 100–260ms; hormati `prefers-reduced-motion`.
+- **Transisi**: perpindahan rekomendasi memakai fade + gerak vertikal kecil (180–240ms); sheet naik 260ms; kontrol memakai transform/color/opacity/background 100–200ms. Tidak ada animasi autoplay atau vinyl berputar terus-menerus. Hormati `prefers-reduced-motion`.
 
 ## 8. Konten
 - Nama: "Side Two". Tagline: "Your taste, one layer deeper."

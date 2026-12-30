@@ -45,6 +45,11 @@ Mencari album baru yang cocok dengan selera sering membuat ragu di depan terlalu
 - [x] Tombol "Sudah Didengar", "Suka", "Tidak Suka", "Muat ulang artis", "Dengarkan lagi", dan swipe dihapus dari UI.
 - [x] Bahasa alasan dipersingkat: "Karena Anda mendengarkan {artis}." / "Karena Anda memilih genre {Genre}.".
 
+### Tahap 2.6 — Penyempurnaan UX visual (30 Des 2026)
+- [x] Pertahankan tema pastel + vinyl dengan hierarki editorial yang menempatkan cover album dan aksi utama sebagai fokus.
+- [x] Tambahkan transisi masuk singkat untuk pergantian album, respons hover koleksi, dan tata letak lebih ringkas pada layar pendek.
+- [x] Hormati `prefers-reduced-motion`; tidak ada animasi autoplay.
+
 ### Tahap 3 (nanti)
 - [ ] Album Hari Ini, Riwayat Genre, Bagikan Album.
 
