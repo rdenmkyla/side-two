@@ -4,6 +4,10 @@
 - Baca `PRD.md` dan `DESIGN.md` sebelum sesi apa pun.
 - Brief asli: `side-two-brief.md` (jika berbeda, PRD menang).
 
+## Repo & Deploy
+- GitHub: <https://github.com/rdenmkyla/side-two> (branch `main`). Push ke `main` otomatis deploy ke Vercel.
+- Vercel: <https://side-two-xi.vercel.app> (project `side-two`, terhubung ke repo GitHub; env `VITE_SPOTIFY_CLIENT_ID` ada di Production).
+- Deploy manual bila perlu: `npx vercel --prod` (butuh login `vercel login`).
 ## Perintah (Windows)
 > Di mesin ini `npm` PowerShell diblokir execution policy. Selalu pakai `npm.cmd`.
 
