@@ -70,6 +70,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
   flex-direction: column;
 }
 
+.update-banner { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 480px; margin: 0 auto; padding: 8px 12px 8px 16px; border-radius: 0 0 12px 12px; background: var(--accent); color: #fff; font-size: 12.5px; font-weight: 600; }
+.update-banner button { border: none; border-radius: 8px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 700; padding: 7px 12px; cursor: pointer; }
+.update-banner button:active { transform: scale(0.96); }
+.app-footer { display: flex; justify-content: center; margin-top: 24px; }
 .offline-banner { position: sticky; top: 0; z-index: 45; max-width: 480px; margin: 0 auto; padding: 8px 16px; border-radius: 0 0 14px 14px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; text-align: center; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin-bottom: 8px; }
 .topbar-actions { display: flex; align-items: center; gap: 8px; }

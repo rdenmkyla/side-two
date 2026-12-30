@@ -48,6 +48,7 @@ export default function App() {
   const [path, setPath] = useState(() => window.location.pathname)
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null)
+  const [updateReady, setUpdateReady] = useState(false)
 
   useEffect(() => {
     const handlePopState = () => setPath(window.location.pathname)
@@ -79,6 +80,66 @@ export default function App() {
       window.removeEventListener('beforeinstallprompt', handleInstallPrompt)
       window.removeEventListener('appinstalled', handleInstalled)
     }
+  }, [])
+
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return
+    const hadController = Boolean(navigator.serviceWorker.controller)
+    let cancelled = false
+    let registration: ServiceWorkerRegistration | null = null
+
+    const showUpdate = () => setUpdateReady(true)
+    const handleControllerChange = () => {
+      if (hadController) showUpdate()
+    }
+
+    navigator.serviceWorker.addEventListener('controllerchange', handleControllerChange)
+
+    navigator.serviceWorker.ready
+      .then((reg) => {
+        if (cancelled) return
+        registration = reg
+        if (reg.waiting) showUpdate()
+        reg.addEventListener('updatefound', () => {
+          const worker = reg.installing
+          if (!worker) return
+          worker.addEventListener('statechange', () => {
+            if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+              showUpdate()
+            }
+          })
+        })
+        return reg.update().catch(() => undefined)
+      })
+      .catch(() => undefined)
+
+    const checkForUpdate = () => {
+      if (document.visibilityState === 'visible') registration?.update().catch(() => undefined)
+    }
+    const interval = window.setInterval(checkForUpdate, 30 * 60 * 1000)
+    document.addEventListener('visibilitychange', checkForUpdate)
+    window.addEventListener('focus', checkForUpdate)
+    window.addEventListener('online', checkForUpdate)
+    return () => {
+      cancelled = true
+      window.clearInterval(interval)
+      navigator.serviceWorker.removeEventListener('controllerchange', handleControllerChange)
+      document.removeEventListener('visibilitychange', checkForUpdate)
+      window.removeEventListener('focus', checkForUpdate)
+      window.removeEventListener('online', checkForUpdate)
+    }
+  }, [])
+
+  const handleUpdate = useCallback(async () => {
+    try {
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration()
+        reg?.waiting?.postMessage({ type: 'SKIP_WAITING' })
+      }
+    } catch {
+      // abaikan
+    }
+    window.location.reload()
   }, [])
 
   const activeForTheme: Page = pageFromPath(path) === 'callback' ? 'home' : (pageFromPath(path) as Page)
@@ -117,6 +178,14 @@ export default function App() {
 
   return (
     <div className="app-shell" data-page={active}>
+      {updateReady && (
+        <div className="update-banner" role="status">
+          <span>Versi baru tersedia</span>
+          <button type="button" onClick={() => void handleUpdate()}>
+            Muat ulang
+          </button>
+        </div>
+      )}
       {!online && (
         <div className="offline-banner" role="status">
           Kamu sedang offline.

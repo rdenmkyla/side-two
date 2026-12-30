@@ -151,6 +151,12 @@ export function CollectionPage({ onBack }: Props) {
           )}
         </section>
       </main>
+
+      <footer className="app-footer">
+        <button className="text-btn" type="button" onClick={() => window.location.reload()}>
+          Muat ulang aplikasi
+        </button>
+      </footer>
     </div>
   )
 }
