@@ -1,4 +1,4 @@
-const CACHE_NAME = 'side-two-v4'
+const CACHE_NAME = 'side-two-v5'
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -9,6 +9,7 @@ const APP_SHELL = [
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png',
   '/fonts/plus-jakarta-sans-latin.woff2',
+  '/fonts/newsreader-latin.woff2',
 ]
 
 self.addEventListener('install', (event) => {

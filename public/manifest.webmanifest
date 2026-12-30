@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Side Two",
   "short_name": "Side Two",
-  "description": "Your taste, one layer deeper. Satu album baru, sesuai selera Anda.",
+  "description": "Temukan album dan EP, lalu dengarkan di Spotify.",
   "lang": "id",
   "dir": "ltr",
   "start_url": "/",
@@ -13,8 +13,8 @@
     "minimal-ui"
   ],
   "orientation": "portrait-primary",
-  "background_color": "#f5f2ec",
-  "theme_color": "#f5f2ec",
+  "background_color": "#f6f3ec",
+  "theme_color": "#f6f3ec",
   "categories": [
     "music",
     "entertainment"
@@ -37,15 +37,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "/screenshots/home-mobile.png",
-      "sizes": "540x960",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Rekomendasi album Side Two"
     }
   ]
 }

@@ -1,3 +1,5 @@
+import type { CatalogAlbum } from './catalog'
+
 export type LibraryState = {
   heard: string[]
   saved: string[]
@@ -89,4 +91,38 @@ export function toggleDisliked(id: string): LibraryState {
     disliked: addId(library.disliked, id),
     liked: removeId(library.liked, id),
   })
+}
+const SAVED_ITEMS_KEY = 'side-two:saved-items'
+
+export function readSavedItems(): CatalogAlbum[] {
+  try {
+    const raw = localStorage.getItem(SAVED_ITEMS_KEY)
+    if (!raw) return []
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter((item): item is CatalogAlbum => {
+      if (!item || typeof item !== 'object') return false
+      const album = item as Partial<CatalogAlbum>
+      return typeof album.id === 'string' && typeof album.title === 'string'
+    })
+  } catch {
+    return []
+  }
+}
+
+function writeSavedItems(items: CatalogAlbum[]): void {
+  try {
+    localStorage.setItem(SAVED_ITEMS_KEY, JSON.stringify(items))
+  } catch {
+    // Penyimpanan lokal tidak tersedia; abaikan.
+  }
+}
+
+export function rememberSavedAlbum(album: CatalogAlbum): void {
+  const items = readSavedItems()
+  writeSavedItems([album, ...items.filter((item) => item.id !== album.id)])
+}
+
+export function forgetSavedAlbum(id: string): void {
+  writeSavedItems(readSavedItems().filter((item) => item.id !== id))
 }

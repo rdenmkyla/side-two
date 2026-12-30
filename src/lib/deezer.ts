@@ -4,9 +4,33 @@ export type SimilarArtist = {
 }
 
 export type DeezerAlbum = {
+  id: string
   title: string
   artist: string
   genre: string | null
+  kind: 'album' | 'ep'
+  coverUrl: string | null
+  year: string | null
+}
+
+export type DeezerArtist = {
+  id: string
+  name: string
+  imageUrl: string | null
+  fans?: number
+}
+
+export type DeezerRelatedArtist = {
+  id: string
+  name: string
+  imageUrl: string | null
+  albums: DeezerAlbum[]
+}
+
+export type DeezerArtistDetails = {
+  artist: DeezerArtist
+  albums: DeezerAlbum[]
+  relatedArtists: DeezerRelatedArtist[]
 }
 
 export class DeezerError extends Error {
@@ -70,4 +94,17 @@ export async function getArtistTopAlbumsByName(artist: string): Promise<DeezerAl
 export async function getGenreTopAlbums(genre: string): Promise<DeezerAlbum[]> {
   const data = await request<{ albums: DeezerAlbum[] }>({ action: 'genre-albums', genre })
   return data.albums
+}
+export async function searchArtists(query: string): Promise<DeezerArtist[]> {
+  const data = await request<{ artists: DeezerArtist[] }>({ action: 'search-artists', q: query })
+  return data.artists
+}
+
+export async function getArtistDetails(artistId: string): Promise<DeezerArtistDetails> {
+  return request<DeezerArtistDetails>({ action: 'artist-details', artistId })
+}
+
+export async function lookupAlbum(title: string, artist: string): Promise<DeezerAlbum> {
+  const data = await request<{ album: DeezerAlbum }>({ action: 'album-lookup', title, artist })
+  return data.album
 }

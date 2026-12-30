@@ -1,32 +1,42 @@
-import { useCallback, useEffect, useState } from 'react'
+﻿import { useCallback, useEffect, useState } from 'react'
+import { Navbar } from './components/Navbar'
 import { CallbackPage } from './pages/CallbackPage'
 import { CollectionPage } from './pages/CollectionPage'
+import { ExplorePage } from './pages/ExplorePage'
 import { HomePage } from './pages/HomePage'
+
+type Page = 'home' | 'explore' | 'collection'
+
+function pageFromPath(path: string): Page | 'callback' {
+  if (path === '/callback') return 'callback'
+  if (path === '/jelajah' || path === '/explore') return 'explore'
+  if (path === '/koleksi') return 'collection'
+  return 'home'
+}
+
+function pathForPage(page: Page): string {
+  if (page === 'explore') return '/jelajah'
+  if (page === 'collection') return '/koleksi'
+  return '/'
+}
 
 export default function App() {
   const [path, setPath] = useState(() => window.location.pathname)
 
   useEffect(() => {
-    const handlePopState = () => {
-      setPath(window.location.pathname)
-    }
+    const handlePopState = () => setPath(window.location.pathname)
     window.addEventListener('popstate', handlePopState)
-    return () => {
-      window.removeEventListener('popstate', handlePopState)
-    }
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  const navigate = useCallback((page: Page) => {
+    const next = pathForPage(page)
+    window.history.pushState({}, '', next)
+    setPath(next)
+    window.scrollTo({ top: 0 })
   }, [])
 
   const goHome = useCallback(() => {
-    window.history.replaceState({}, '', '/')
-    setPath('/')
-  }, [])
-
-  const openCollection = useCallback(() => {
-    window.history.pushState({}, '', '/koleksi')
-    setPath('/koleksi')
-  }, [])
-
-  const backHome = useCallback(() => {
     window.history.replaceState({}, '', '/')
     setPath('/')
   }, [])
@@ -35,9 +45,15 @@ export default function App() {
     return <CallbackPage onDone={goHome} />
   }
 
-  if (path === '/koleksi') {
-    return <CollectionPage onBack={backHome} />
-  }
+  const current = pageFromPath(path)
+  const active: Page = current === 'callback' ? 'home' : current
 
-  return <HomePage onOpenCollection={openCollection} />
+  return (
+    <div className="app-shell">
+      {active === 'home' && <HomePage onOpenExplore={() => navigate('explore')} />}
+      {active === 'explore' && <ExplorePage />}
+      {active === 'collection' && <CollectionPage onBack={() => navigate('home')} />}
+      <Navbar page={active} onNavigate={navigate} />
+    </div>
+  )
 }

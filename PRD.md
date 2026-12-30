@@ -1,117 +1,86 @@
-# Side Two — PRD
+﻿# Side Two — PRD
 
 > Your taste, one layer deeper.
 
 ## 1. Ringkasan
-Side Two adalah web generator rekomendasi album: membaca selera musik pengguna dari Spotify, lalu merekomendasikan **satu album** per layar beserta alasannya. Ringan, mobile-first, tanpa distraksi.
+Side Two adalah lapisan penemuan **album dan EP**. Pengguna datang karena ingin mendengarkan album/EP, lalu Side Two membantu menemukan pilihan dan mengarahkan ke Spotify untuk memutar. Side Two tidak memutar musik dan tidak menilai selera pengguna.
 
-## 2. Pengguna
-- Pemilik proyek (Spotify Premium) — pengguna utama, dari HP Android (Samsung).
-- Maksimal 5 pengguna tambahan lewat User Management di Spotify Developer Dashboard.
-- Desktop didukung sebatas responsif.
+## 2. Prinsip
+- App menyodorkan pilihan; pengguna yang memilih.
+- Jangan sok tahu: sebut sumber rekomendasi secara faktual, bukan klaim "cocok untuk kamu".
+- App tidak memutar lagu. Semua pemutaran terjadi di Spotify.
+- Tanpa login tetap berguna: Album of the Day dan Jelajah tersedia.
+- Bahasa antarmuka profesional, ringkas, dan konsisten.
 
-## 3. Masalah
-Mencari album baru yang cocok dengan selera sering membuat ragu di depan terlalu banyak pilihan. Side Two mempersempitnya menjadi satu album yang relevan, dengan alasan yang jelas.
+## 3. Struktur Halaman
+Navbar utama: **Beranda**, **Jelajah**, **Koleksi**. Di mobile memakai bottom navigation; di layar lebar menjadi navigasi atas.
 
-## 4. Fitur Wajib + Kriteria Selesai
+### 3.1 Beranda
+Urutan bagian:
+1. **Album of the Day** — satu album/EP kurasi, sama untuk semua pengguna, berganti setiap hari. Daftar kurasi disimpan di repo dan dicocokkan ke Spotify.
+2. **Dari dengaranmu** (hanya jika login Spotify) — beberapa album/EP dari artis yang mirip dengan artis yang pengguna putar. Label sumber: "Karena kamu memutar {artis}." atau format netral setara. Jika belum login, tampilkan ajakan login kecil, bukan bagian penuh.
+3. **Jelajah** — pencarian musisi; setelah memilih musisi tampil album/EP musisi tersebut dan album/EP dari musisi lain yang berdekatan.
 
-### Tahap 1 — Wajib
-- [x] **Masuk dengan Spotify (PKCE)**
-  - Kriteria: klik "Masuk dengan Spotify" -> setujui scope `user-top-read` -> kembali ke app dengan token tersimpan; jika token kedaluwarsa, otomatis di-refresh.
-- [x] **Pilihan seed (dari apa rekomendasi dicari)**
-  - Kriteria: pengguna bisa memakai artis teratas dari Spotify, atau memilih sendiri artis/album/genre yang sedang atau pernah didengar.
-- [x] **Mode Sesuai Selera**
-  - Kriteria: dari seed, ambil artis mirip (Deezer related artists) dan album populernya, cocokkan ke Spotify, tampilkan satu album.
-- [x] **Mode Eksplorasi Genre**
-  - Kriteria: pengguna memilih genre; tampilkan album populer dulu dari artis kurasi genre tersebut di Deezer, bukan langsung yang niche.
-- [x] **Kartu album satu fokus**
-  - Kriteria: menampilkan sampul, judul, artis, tahun, genre, dan **alasan rekomendasi** (contoh: "Karena Anda mendengarkan The Adams.").
-- [x] **Aksi**: Buka di Spotify (link langsung ke album), Ganti Rekomendasi, Sudah Pernah Didengar, Simpan Album.
+### 3.2 Jelajah
+- Input pencarian musisi.
+- Hasil pencarian berupa daftar musisi.
+- Halaman/detail musisi: album dan EP, plus musisi berdekatan beserta album/EP-nya.
+- Tombol kembali ke hasil pencarian.
 
-### Tahap 1.5 — PWA (mobile)
-- [x] **Installable di HP**: manifest, ikon 192/512/maskable + apple-touch-icon, `display: standalone`, theme-color.
-- [x] **Service worker**: app shell + font tersimpan untuk buka offline, fallback `/offline.html`; request `/api/*` tidak di-cache.
-- [x] Tombol "Koleksi" persisten + shortcut `L`, preview "Dengarkan lagi" di bawah kartu album (permintaan pemilik proyek).
+### 3.3 Koleksi
+- Menampilkan album/EP yang disimpan.
+- Aksi buka di Spotify dan hapus.
+- Kondisi belum login diarahkan untuk masuk.
 
-### Tahap 2
-- [x] **Sudah Pernah Didengar** — album tidak muncul lagi (otomatis ditandai saat pengguna menekan "Buka di Spotify").
-- [x] **Simpan Album** + halaman **Koleksi Tersimpan** (tombol bookmark bulat di topbar).
-- [ ] **Suka / Tidak Suka** — dihapus dari UI pada penyederhanaan 30 Des 2026.
+## 4. Aksi Tiap Album/EP
+Setiap kartu album/EP memiliki:
+- **Buka Spotify** — membuka tautan album di Spotify; menandai Sudah Didengar.
+- **Simpan** — menyimpan/menghapus dari Koleksi.
+- **Sudah Didengar** — menandai album agar tidak muncul lagi di rekomendasi.
+- **Ganti** — mengganti album pada kartu tersebut dengan kandidat lain dari sumber yang sama:
+  - Album of the Day: kandidat kurasi berikutnya.
+  - Dari dengaranmu: kandidat lain dari artis/sumber yang sama.
+  - Jelajah: kandidat lain dari musisi atau musisi berdekatan yang sama.
 
-### Tahap 2.5 — Penyederhanaan UI (30 Des 2026, permintaan pemilik)
-- [x] **Fokus ke fitur utama**: setelah masuk, Side Two langsung menampilkan satu album dari artis teratas (tanpa layar setup penuh tombol).
-- [x] Aksi utama hanya **Buka di Spotify** (pill hitam) dan **Ganti album** (dock) + tombol bulat **Simpan** & **Koleksi** di topbar.
-- [x] Seed & mode (Sesuai Selera / Eksplorasi Genre) dipindah ke bottom sheet **"Ubah selera"**; kondisi riwayat sedikit memakai pemilih genre.
-- [x] Tombol "Sudah Didengar", "Suka", "Tidak Suka", "Muat ulang artis", "Dengarkan lagi", dan swipe dihapus dari UI.
-- [x] Bahasa alasan dipersingkat: "Karena Anda mendengarkan {artis}." / "Karena Anda memilih genre {Genre}.".
-
-### Tahap 2.6 — Penyempurnaan UX visual (30 Des 2026)
-- [x] Pertahankan tema pastel dengan frame cover album kotak, wordmark vinyl kecil, dan hierarki editorial yang menempatkan cover serta aksi utama sebagai fokus.
-- [x] Tambahkan transisi masuk singkat untuk pergantian album, respons hover koleksi, dan tata letak lebih ringkas pada layar pendek.
-- [x] Hormati `prefers-reduced-motion`; tidak ada animasi autoplay.
-
-### Tahap 2.7 — Perbaikan UX & PWA (30 Des 2026)
-- [x] Spacing: konten utama center vertikal, jarak lead→tombol login, layout ringkas untuk layar pendek (iPhone SE), safe-area padding.
-- [x] Font Plus Jakarta Sans di-self-host; ikon PWA baru (vinyl "SIDE TWO"), manifest lengkap (`id`, `display_override`, `screenshots`, theme color), halaman offline.
-- [x] Flow: rekomendasi aktif + ID album yang sudah tampil tersimpan saat reload (agar Ganti tidak mengulang), tombol undo setelah Ganti, kondisi habis punya aksi "Ubah selera", Koleksi tanpa sesi punya tombol masuk, skeleton koleksi, error boundary.
-- [x] Aksesibilitas: focus trap + restore focus di bottom sheet, `aria-live` untuk pergantian album, kontras teks sekunder dinaikkan.
-
-### Tahap 3 (nanti)
-- [ ] Album Hari Ini, Riwayat Genre, Bagikan Album.
-
-## 5. Alur Pengguna
-1. Buka web -> 2. Masuk dengan Spotify -> 3. App membaca artis teratas dan **langsung menampilkan satu album** + alasan -> 4. Buka di Spotify / Ganti album (simpan lewat tombol bookmark, Koleksi lewat ikon stack) -> 5. "Ubah selera" hanya bila ingin ganti artis/genre atau riwayat masih sedikit.
+## 5. Sumber Data
+- **Spotify**: login PKCE (`user-top-read`), membaca top artists/tracks, dan tautan album. Tidak memakai endpoint `recommendations`, `related-artists`, `audio-features`, atau field `genres`.
+- **Deezer** lewat proxy serverless (`api/deezer.ts` / `netlify/functions/deezer.ts`): pencarian musisi, album/EP musisi, musisi berdekatan, dan metadata album/EP. Last.fm tidak digunakan.
+- **Kurasi**: daftar Album of the Day statis di repo, diisi dari histori/kurasi pemilik lalu dicocokkan ke Spotify saat build/runtime.
+- Tanpa login: tautan Spotify untuk hasil Jelajah memakai halaman pencarian Spotify bila ID album belum diketahui; jika login, gunakan tautan album langsung.
 
 ## 6. Logika Rekomendasi
-1. `GET /me/top/artists` (scope `user-top-read`) -> artis teratas pengguna.
-2. Genre album dari metadata genre Deezer.
-3. **Sesuai Selera:** Deezer `search/artist` -> `artist/{id}/related` -> `artist/{id}/albums` (urut fans). Jika artis terkait atau albumnya kosong di Deezer, pakai album populer artis seed sendiri (fallback).
-4. **Eksplorasi Genre:** genre pilihan pengguna -> daftar artis kurasi per genre -> album terpopuler tiap artis di Deezer (urut fans).
-5. Cocokkan album di Spotify: `GET /search?type=album` (fuzzy match judul + artis, verifikasi hasil).
-6. Buang single, album live/kompilasi/soundtrack, album yang sudah didengar, dan yang tidak disukai (hanya album studio).
-7. Pilih satu secara acak; simpan alasan asal-usul rekomendasi.
+1. **Album of the Day**: pilih indeks berdasarkan tanggal lokal; rotasi harian; semua pengguna mendapat album yang sama.
+2. **Dari dengaranmu**: ambil top artists (dan top tracks bila diperlukan) Spotify; cari artis terkait dan album/EP di Deezer; cocokkan ke Spotify; buang album/EP yang sudah didengar, tidak disukai, atau duplikat; tampilkan beberapa kartu dengan label sumber.
+3. **Jelajah**: `search/artist` Deezer -> pilih musisi -> `artist/{id}/albums` (album + EP) dan `artist/{id}/related` -> album/EP musisi berdekatan -> cocokkan ke Spotify.
+4. Filter hanya album dan EP; buang single, live, kompilasi, soundtrack.
 
-## 7. Batasan Teknis
-- **Jangan pakai** endpoint Spotify `recommendations`, `related-artists`, `audio-features`.
-- Jangan andalkan field `genres` Spotify; genre dari Deezer.
-- Spotify Personal tier: pemilik wajib Premium, maksimal 5 pengguna tambahan di User Management, ada kuota/rate limit.
-- Login Authorization Code with PKCE; **tanpa Client Secret** di kode.
-- Redirect URI: HTTPS domain deploy (Vercel) atau loopback `http://127.0.0.1:<port>/callback` (bukan `localhost`).
-- Deezer API publik dipakai lewat proxy serverless (`api/deezer.ts` di Vercel / `netlify/functions/deezer.ts`) tanpa API key; tidak ada rahasia sumber rekomendasi yang dikirim ke browser.
-- Cek dokumentasi resmi Spotify terbaru sebelum menulis kode (tier/endpoint bisa berubah).
+## 7. Penyimpanan
+- `localStorage` kunci `side-two:v1`: `{ heard, saved, disliked, liked }` berisi ID album Spotify.
+- Rekomendasi aktif dan riwayat tampilan boleh disimpan di `side-two:active` agar reload tidak mengulang album.
+- Token Spotify disimpan di `localStorage` dan di-refresh otomatis.
 
-## 8. Data & Penyimpanan
-- Tanpa database. `localStorage` dengan kunci berversi: `side-two:v1` berisi `{ heard, saved, disliked, liked }` (array ID album Spotify).
-- Token Spotify (access/refresh) disimpan di `localStorage` dan di-refresh otomatis.
-- Tag/alasan rekomendasi ikut disimpan bersama kandidat agar tidak perlu memanggil ulang API.
+## 8. Desain
+- Mobile-first Android, light mode, minimalis, tipografi klasik/profesional, grid rapi.
+- Tanpa gradient neon, glassmorphism, animasi pajangan, atau auto-play.
+- Detail visual ada di `DESIGN.md`.
 
-## 9. Halaman
-- `/` — Beranda/masuk + pilih seed & mode.
-- `/callback` — Handler redirect OAuth Spotify.
-- `/koleksi` — Koleksi Tersimpan.
-
-## 10. Desain & Bahasa
-- Mobile-first, pastel modern ala audio player (referensi Dribbble "Sonora"); frame cover kotak sebagai hero, logo vinyl kecil, tipografi hitam tebal, pill hitam, tombol bulat putih, kartu putih floating. Lihat `DESIGN.md`.
-- Satu halaman = satu keputusan utama, tanpa katalog panjang.
-- Teks antarmuka formal dan singkat; nama produk, tagline, dan judul album berbahasa Inggris/asalnya.
-- Cantumkan atribusi data Spotify dan Deezer.
-
-## 11. Stack Teknis
-- Vite + React + TypeScript.
-- Vercel (static + Vercel Function `api/deezer.ts` untuk proxy Deezer) sebagai target deploy utama; `netlify.toml` + `netlify/functions/deezer.ts` tetap tersedia.
-- PWA: `public/manifest.webmanifest`, `public/sw.js`, ikon di `public/icons/`.
+## 9. Teknis
+- Vite + React + TypeScript; deploy Vercel.
+- PWA: manifest, service worker, ikon, halaman offline.
+- Proxy Deezer perlu ditambah aksi pencarian musisi dan dukungan EP.
 - Perintah: `npm.cmd run dev`, `npm.cmd run build`, `npm.cmd run lint`.
 
-## 12. Strategi Tes
-- Build + lint harus lolos.
-- Tes manual alur inti: login -> top artists -> rekomendasi -> buka di Spotify -> tandai sudah didengar -> ganti rekomendasi (album yang sama tidak muncul lagi).
-- Tes kondisi: riwayat sedikit -> pilih genre manual; sesi habis -> diminta masuk lagi; album tidak ketemu di Spotify -> cari kandidat lain.
-- Tes PWA: install ke home screen, buka offline menampilkan app shell.
+## 10. Strategi Tes
+- Build + lint lolos.
+- Tanpa login: Album of the Day dan Jelajah berjalan; bagian Dari dengaranmu menampilkan ajakan login.
+- Login: Dari dengaranmu menampilkan beberapa album/EP dengan label sumber.
+- Aksi Buka Spotify, Simpan, Sudah Didengar, Ganti bekerja; album yang sudah didengar tidak muncul lagi.
+- Ganti pada tiap kartu mengganti album dari sumber yang sama.
+- PWA: install, buka offline menampilkan halaman offline.
 
-## 13. Asumsi & Pertanyaan Terbuka
-- Seed menyertakan "lagi dengerin apa/album yang pernah didengar" agar tidak mulai dari kosong (dari diskusi).
-- Eksplorasi genre menampilkan album populer dulu, baru bisa lebih niche.
-- Menu "Suka" masuk Tahap 2, tetapi struktur data `liked` sudah disiapkan.
-- Daftar genre untuk kondisi kosong: pakai genre Deezer yang dikurasi beserta artis populer per genre.
-- Sumber rekomendasi: Deezer API publik (tanpa API key) menggantikan Last.fm karena pendaftaran akun Last.fm tidak dapat diakses; disetujui pemilik proyek (29 Des 2026).
-- Tema visual final menunggu referensi desain dari pemilik proyek.
+## 11. Tahap Berikutnya
+- [ ] Feed Beranda (Album of the Day, Dari dengaranmu, Jelajah).
+- [ ] Halaman Jelajah + pencarian musisi + musisi berdekatan.
+- [ ] Dukungan EP di proxy Deezer.
+- [ ] Navbar Beranda / Jelajah / Koleksi.
+- [ ] Copywriting profesional dan penyesuaian desain di `DESIGN.md`.

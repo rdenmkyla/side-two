@@ -1,4 +1,4 @@
-type IconProps = {
+﻿type IconProps = {
   size?: number
   className?: string
 }
@@ -38,11 +38,38 @@ export function IconBookmark({ size = 18, filled = false, className }: IconProps
   )
 }
 
+export function IconCheck({ size = 18, className }: IconProps) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...base}>
+      <path d="m5 12.5 4.5 4.5L19 7" />
+    </svg>
+  )
+}
+
 export function IconStack({ size = 18, className }: IconProps) {
   return (
     <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...base}>
       <rect x="8" y="3" width="13" height="13" rx="3.5" />
       <path d="M16 16.5V18a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3h1.5" />
+    </svg>
+  )
+}
+
+export function IconHome({ size = 18, className }: IconProps) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...base}>
+      <path d="M3.5 10.5 12 3l8.5 7.5" />
+      <path d="M5.5 9.5V21h13V9.5" />
+      <path d="M9.5 21v-6h5v6" />
+    </svg>
+  )
+}
+
+export function IconSearch({ size = 18, className }: IconProps) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...base}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.6-3.6" />
     </svg>
   )
 }
