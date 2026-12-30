@@ -23,6 +23,7 @@ type Props = {
   onToggleDisliked: () => void
   onChange: () => void
   onBack: () => void
+  onSelectSeed?: (artist: string) => void
 }
 
 type PointerState = {
@@ -47,6 +48,7 @@ export function AlbumView({
   onToggleDisliked,
   onChange,
   onBack,
+  onSelectSeed,
 }: Props) {
   const { album, reason, mode } = recommendation
   const artistLine = album.artists.join(', ')
@@ -109,6 +111,7 @@ export function AlbumView({
 
   const saveOpacity = Math.max(0, Math.min(1, dragX / 90))
   const skipOpacity = Math.max(0, Math.min(1, -dragX / 90))
+  const seedArtist = album.artists[0] ?? ''
 
   return (
     <section className="panel">
@@ -142,10 +145,10 @@ export function AlbumView({
           <div className="album-cover album-cover-empty" aria-hidden="true" />
         )}
 
-        {meta.length > 0 && <p className="album-meta">{meta.join(' · ')}</p>}
         <h1 className="album-title">{album.title}</h1>
         <p className="album-artist">{artistLine}</p>
         <p className="album-reason">{reason}</p>
+        {meta.length > 0 && <p className="album-meta">{meta.join(' · ')}</p>}
       </article>
 
       {!exhausted && (
@@ -220,6 +223,26 @@ export function AlbumView({
           Ubah Pilihan
         </button>
       </div>
+
+      {!busy && (
+        <div className="recent-preview">
+          <p className="recent-preview-label">Dengarkan lagi</p>
+          <div className="recent-preview-grid">
+            {mode === 'similar' && onSelectSeed && seedArtist ? (
+              <button
+                type="button"
+                className="chip recent-chip"
+                onClick={() => onSelectSeed(seedArtist)}
+                title="Dengarkan artis ini lagi"
+              >
+                {seedArtist}
+              </button>
+            ) : (
+              <p className="recent-empty">Pilih genre manual untuk eksplorasi.</p>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   )
 }

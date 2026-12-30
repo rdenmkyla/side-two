@@ -89,6 +89,23 @@ export function HomePage({ onOpenCollection }: Props) {
     }
   }, [loggedIn, reloadKey])
 
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      const target = event.target
+      if (target instanceof HTMLElement) {
+        const tag = target.tagName
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) return
+      }
+      if (event.key === 'l' || event.key === 'L') {
+        event.preventDefault()
+        onOpenCollection()
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [onOpenCollection])
+
   async function handleLogin() {
     setLoginError(null)
     try {
@@ -153,8 +170,8 @@ export function HomePage({ onOpenCollection }: Props) {
     setActionError(null)
   }
 
-  async function handleStart() {
-    const seed = mode === 'similar' ? customArtist.trim() || selectedArtist : selectedGenre
+  async function runRecommendation(nextMode: RecommendationMode, rawSeed: string) {
+    const seed = nextMode === 'similar' ? rawSeed.trim() : rawSeed.trim().toLowerCase()
     setActionError(null)
     if (!seed) {
       setActionError('Pilih artis terlebih dahulu.')
@@ -165,7 +182,7 @@ export function HomePage({ onOpenCollection }: Props) {
     runIdRef.current = runId
     setBusy(true)
     setExhausted(false)
-    const pool = new RecommendationPool(mode, mode === 'similar' ? seed : seed.toLowerCase())
+    const pool = new RecommendationPool(nextMode, seed)
 
     try {
       const first = await pool.next()
@@ -183,6 +200,20 @@ export function HomePage({ onOpenCollection }: Props) {
       }
       setActionError(describeError(err))
     }
+  }
+
+  function handleStart() {
+    const seed = mode === 'similar' ? customArtist.trim() || selectedArtist : selectedGenre
+    void runRecommendation(mode, seed)
+  }
+
+  function handleSelectSeed(artist: string) {
+    const name = artist.trim()
+    if (!name) return
+    setMode('similar')
+    setSelectedArtist(name)
+    setCustomArtist('')
+    void runRecommendation('similar', name)
   }
 
   async function handleNext() {
@@ -245,11 +276,12 @@ export function HomePage({ onOpenCollection }: Props) {
       <header className="site-header">
         <div className="brand-row">
           <span className="brand">Side Two</span>
-          {loggedIn && (
-            <button className="nav-link" type="button" onClick={onOpenCollection}>
-              Koleksi
-            </button>
-          )}
+          <button className="nav-link" type="button" onClick={onOpenCollection}>
+            Koleksi
+            <kbd className="nav-key" aria-hidden="true">
+              L
+            </kbd>
+          </button>
         </div>
         <span className="brand-tag">Your taste, one layer deeper.</span>
       </header>
@@ -293,6 +325,7 @@ export function HomePage({ onOpenCollection }: Props) {
             onToggleDisliked={handleToggleDisliked}
             onChange={() => void handleNext()}
             onBack={handleBack}
+            onSelectSeed={handleSelectSeed}
           />
         ) : (
           <SetupPanel
@@ -309,7 +342,7 @@ export function HomePage({ onOpenCollection }: Props) {
             onSelectGenre={handleSelectGenre}
             busy={busy}
             error={actionError}
-            onStart={() => void handleStart()}
+            onStart={handleStart}
             onReloadArtists={handleReloadArtists}
             onLogout={handleLogout}
           />
