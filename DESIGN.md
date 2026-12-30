@@ -3,7 +3,7 @@
 > Pedoman visual. Arah: pastel modern ala audio player (referensi Dribbble "Sonora" oleh Sadekur Rahman), diadaptasi ke Side Two.
 
 ## 1. Arah
-- **Pastel + vinyl, editorial dan fokus**: tiap layar punya latar pastel lembut (biru periwinkle → pink → lavender), sementara cover album menjadi fokus utama. Vinyl memberi identitas, bukan dekorasi yang bersaing dengan isi.
+- **Pastel + editorial**: tiap layar punya latar pastel lembut (biru periwinkle → pink → lavender), sementara cover album menjadi fokus utama dalam frame kotak. Vinyl hanya menjadi aksen identitas pada logo.
 - Mobile-first, satu album = satu layar, satu keputusan utama; ruang kosong dipakai untuk memberi napas pada cover dan teks.
 - Variasi visual datang dari cover album serta aksen warna kecil. Hindari menambah ornamen atau badge yang tidak membantu pengguna.
 - Hierarki aksi jelas: "Buka di Spotify" utama; "Ganti album" sekunder; simpan, koleksi, dan ubah selera mudah ditemukan namun tidak mendominasi.
@@ -19,8 +19,8 @@
 Gradasi dipasang lewat `.shell::before` (fixed, full viewport) supaya di desktop tetap penuh layar di belakang kolom 440px.
 
 ## 3. Signature
-- **Vinyl disc** sebagai hero album: piringan hitam bergalur dengan sampul album di tengah (lingkaran), spindle hole kecil, pill kecil `33⅓ RPM` di atas label, dan busur ungu `#8b5cf6` di tepi piringan.
-- **Logo**: squircle gradasi pink→ungu (`#f25c9f → #7c5cf6`) berisi vinyl putih kecil + wordmark "Side Two" 800.
+- **Frame album** sebagai hero: cover persegi 1:1, radius 18–22px, object-fit cover, shadow lembut; tanpa vinyl di area rekomendasi.
+- **Logo**: ikon piringan hitam kecil dengan teks "SIDE TWO" melengkung di ring luar + wordmark "Side Two" 800.
 - **Alasan rekomendasi** tampil di kartu putih floating (rounded 22px, shadow lembut), teks tengah tebal — seperti kartu lirik di referensi.
 - **Aksi**: dock pill putih berisi tombol "Ganti" (ikon refresh) + pill hitam "Buka di Spotify ↗"; "Ubah selera" jadi tautan teks kecil di bawah.
 - **Simpan & Koleksi**: dua tombol bulat putih 44px di topbar (bookmark = simpan album ini, ikon stack = halaman Koleksi).
@@ -48,11 +48,12 @@ Gradasi dipasang lewat `.shell::before` (fixed, full viewport) supaya di desktop
 ## 6. Layout & Spacing
 - Kolom: max-width 440px, center; padding shell 14px 22px 16px (22px 26px di ≥480px).
 - Topbar: min-height 48px, brand di kiri, tombol bulat/tautan di kanan.
-- Urutan layar album: topbar → vinyl (lebar `min(74vw, 296px)`, center) → judul → artis → meta → kartu alasan → dock aksi → "Ubah selera" → footer atribusi.
+- Urutan layar album: topbar → frame cover kotak (lebar `min(78vw, 320px)`, center) → judul → artis → meta → kartu alasan → dock aksi → "Ubah selera" → footer atribusi.
 - Pada layar pendek, skala vinyl turun secara responsif agar judul dan aksi utama tidak terdorong jauh ke bawah. Semua target sentuh minimal 44px.
 - Footer: garis atas tipis `rgba(17,17,21,0.1)`, teks 11.5px muted, wajib "Data dari Spotify dan Deezer." (di Koleksi ditambah tautan "Keluar dari Spotify").
 
 ## 7. Komponen
+- **Album frame (`.album-frame`)**: persegi 1:1, lebar responsif maksimal 320px, radius 18–22px, crop `object-fit: cover`, bayangan lembut.
 - **Pill hitam (`.btn-dark`, `.dock-primary`)**: background `#111115`, teks putih, radius 999px, tinggi 56px (dock 48px), font 700; shadow `0 18px 32px -18px rgba(17,17,21,0.7)`; hover `#24242c`; active `scale(0.98)`.
 - **Pill putih (`.btn-soft`, `.dock`)**: background `rgba(255,255,255,0.9–0.94)`, teks `#111115`, radius 999px, shadow kartu.
 - **Tombol bulat (`.round-btn`)**: 44px, lingkaran putih `rgba(255,255,255,0.92)`, ikon 17px garis 2px; state aktif (`aria-pressed="true"`) jadi hitam dengan ikon putih terisi.

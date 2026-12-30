@@ -11,8 +11,6 @@ type Props = {
   onOpenTaste: () => void
 }
 
-const GROOVES = [138, 130, 122, 114, 106, 98, 90, 82, 74]
-
 export function AlbumView({ recommendation, busy, exhausted, error, onOpenSpotify, onChange, onOpenTaste }: Props) {
   const { album, reason } = recommendation
   const artistLine = album.artists.join(', ')
@@ -20,58 +18,21 @@ export function AlbumView({ recommendation, busy, exhausted, error, onOpenSpotif
 
   return (
     <section className="album" aria-label="Rekomendasi album">
-      <div className="vinyl" key={album.id}>
-        <svg className="vinyl-disc" viewBox="0 0 300 300" aria-hidden="true">
-          <circle cx="150" cy="150" r="146" fill="#131316" />
-          {GROOVES.map((r) => (
-            <circle key={r} cx="150" cy="150" r={r} fill="none" stroke="#2b2b32" strokeWidth="1" />
-          ))}
-          <path
-            d="M 72 96 A 122 122 0 0 1 212 58"
-            fill="none"
-            stroke="rgba(255,255,255,0.10)"
-            strokeWidth="14"
-            strokeLinecap="round"
-          />
-          <path
-            d="M 226 210 A 122 122 0 0 1 92 244"
-            fill="none"
-            stroke="rgba(255,255,255,0.05)"
-            strokeWidth="10"
-            strokeLinecap="round"
-          />
-        </svg>
-        <svg className="vinyl-arc" viewBox="0 0 300 300" aria-hidden="true">
-          <circle
-            cx="150"
-            cy="150"
-            r="147"
-            fill="none"
-            stroke="#8b5cf6"
-            strokeWidth="5"
-            strokeLinecap="round"
-            strokeDasharray="238 686"
-            transform="rotate(-80 150 150)"
-          />
-        </svg>
+      <div className="album-frame" key={album.id}>
         {album.coverUrl ? (
           <img
-            className="vinyl-cover"
+            className="album-cover"
             src={album.coverUrl}
             alt={`Sampul ${album.title} oleh ${artistLine}`}
-            width={120}
-            height={120}
+            width={640}
+            height={640}
             draggable={false}
           />
         ) : (
-          <div className="vinyl-cover vinyl-cover-empty" aria-hidden="true">
-            <IconNote size={26} />
+          <div className="album-cover album-cover-empty" aria-hidden="true">
+            <IconNote size={30} />
           </div>
         )}
-        <span className="vinyl-hole" aria-hidden="true" />
-        <span className="vinyl-rpm" aria-hidden="true">
-          33⅓ RPM
-        </span>
       </div>
 
       <div className="album-head">

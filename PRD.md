@@ -46,7 +46,7 @@ Mencari album baru yang cocok dengan selera sering membuat ragu di depan terlalu
 - [x] Bahasa alasan dipersingkat: "Karena Anda mendengarkan {artis}." / "Karena Anda memilih genre {Genre}.".
 
 ### Tahap 2.6 — Penyempurnaan UX visual (30 Des 2026)
-- [x] Pertahankan tema pastel + vinyl dengan hierarki editorial yang menempatkan cover album dan aksi utama sebagai fokus.
+- [x] Pertahankan tema pastel dengan frame cover album kotak, wordmark vinyl kecil, dan hierarki editorial yang menempatkan cover serta aksi utama sebagai fokus.
 - [x] Tambahkan transisi masuk singkat untuk pergantian album, respons hover koleksi, dan tata letak lebih ringkas pada layar pendek.
 - [x] Hormati `prefers-reduced-motion`; tidak ada animasi autoplay.
 
@@ -85,7 +85,7 @@ Mencari album baru yang cocok dengan selera sering membuat ragu di depan terlalu
 - `/koleksi` — Koleksi Tersimpan.
 
 ## 10. Desain & Bahasa
-- Mobile-first, pastel modern ala audio player (referensi Dribbble "Sonora"); vinyl jadi hero, tipografi hitam tebal, pill hitam, tombol bulat putih, kartu putih floating. Lihat `DESIGN.md`.
+- Mobile-first, pastel modern ala audio player (referensi Dribbble "Sonora"); frame cover kotak sebagai hero, logo vinyl kecil, tipografi hitam tebal, pill hitam, tombol bulat putih, kartu putih floating. Lihat `DESIGN.md`.
 - Satu halaman = satu keputusan utama, tanpa katalog panjang.
 - Teks antarmuka formal dan singkat; nama produk, tagline, dan judul album berbahasa Inggris/asalnya.
 - Cantumkan atribusi data Spotify dan Deezer.
