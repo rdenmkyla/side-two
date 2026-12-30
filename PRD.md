@@ -49,7 +49,7 @@ Urutan bagian:
 Setiap kartu album/EP memiliki:
 - **Buka Spotify** — membuka tautan album di Spotify; menandai Sudah Didengar.
 - **Simpan** — menyimpan/menghapus dari Koleksi.
-- **Sudah Didengar** — menandai album agar tidak muncul lagi di rekomendasi.
+- **Sudah Didengar** — dihapus dari UI; cukup gunakan Simpan.
 - **Ganti** — mengganti album pada kartu tersebut dengan kandidat lain dari sumber yang sama:
   - Album of the Day: kandidat kurasi berikutnya.
   - Dari dengaranmu: kandidat lain dari artis/sumber yang sama.

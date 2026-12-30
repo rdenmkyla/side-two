@@ -222,7 +222,10 @@ const GENRE_NAMES: Record<number, string> = {
 function json(payload: unknown, status = 200): Response {
   return new Response(JSON.stringify(payload), {
     status,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': status === 200 ? 'public, s-maxage=3600, stale-while-revalidate=86400' : 'no-store',
+    },
   })
 }
 

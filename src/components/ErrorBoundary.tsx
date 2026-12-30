@@ -34,7 +34,7 @@ export class ErrorBoundary extends Component<Props, State> {
               Side Two gagal memuat halaman ini. Coba muat ulang aplikasi.
             </p>
             <div className="stack-actions">
-              <button className="btn btn-dark" type="button" onClick={this.reload}>
+              <button className="btn btn-primary" type="button" onClick={this.reload}>
                 Muat ulang
               </button>
             </div>

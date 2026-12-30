@@ -1,21 +1,13 @@
 ﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
-import { IconArrowUpRight, IconBookmark, IconCheck } from '../components/Icons'
+import { IconArrowUpRight, IconBookmark } from '../components/Icons'
 import { CURATED_ALBUMS } from '../data/curated'
 import { lookupAlbum } from '../lib/deezer'
 import { deezerToCatalog, matchToSpotify, withSearchLink, type CatalogAlbum } from '../lib/catalog'
 import { AuthError, hasStoredSession, startLogin } from '../lib/spotifyAuth'
 import { haptic, showToast } from '../lib/toast'
-import {
-  forgetSavedAlbum,
-  readLibrary,
-  readSavedItems,
-  rememberSavedAlbum,
-  toggleHeard,
-  toggleSaved,
-  type LibraryState,
-} from '../lib/storage'
+import { forgetSavedAlbum, readSavedItems, rememberSavedAlbum, toggleSaved } from '../lib/storage'
 
 function describeError(err: unknown): string {
   if (err instanceof AuthError) return err.message
@@ -34,15 +26,20 @@ function pickInitialCuratedIndex(): number {
   }
 }
 
+function isIosSafari(): boolean {
+  if (typeof navigator === 'undefined') return false
+  const ua = navigator.userAgent
+  const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true
+  return /iPad|iPhone|iPod/.test(ua) && /Safari/.test(ua) && !standalone
+}
+
 type HomeProps = {
-  onOpenListening: () => void
   canInstall?: boolean
   onInstall?: () => void
 }
 
-export function HomePage({ onOpenListening, canInstall = false, onInstall }: HomeProps) {
+export function HomePage({ canInstall = false, onInstall }: HomeProps) {
   const [loggedIn] = useState(() => hasStoredSession())
-  const [library, setLibrary] = useState<LibraryState>(() => readLibrary())
   const [savedItems, setSavedItems] = useState<CatalogAlbum[]>(() => readSavedItems())
   const [loginError, setLoginError] = useState<string | null>(null)
   const [dailyIndex, setDailyIndex] = useState(pickInitialCuratedIndex)
@@ -50,12 +47,20 @@ export function HomePage({ onOpenListening, canInstall = false, onInstall }: Hom
   const [dailyLoading, setDailyLoading] = useState(true)
   const [dailyError, setDailyError] = useState<string | null>(null)
   const [detailAlbum, setDetailAlbum] = useState<CatalogAlbum | null>(null)
+  const [showSwipeHint, setShowSwipeHint] = useState(() => {
+    try {
+      return !localStorage.getItem('side-two:swipe-hint')
+    } catch {
+      return false
+    }
+  })
   const [dragX, setDragX] = useState(0)
   const [dragging, setDragging] = useState(false)
   const startXRef = useRef(0)
   const dragXRef = useRef(0)
   const draggingRef = useRef(false)
   const movedRef = useRef(false)
+  const dailyCacheRef = useRef<Map<number, CatalogAlbum>>(new Map())
 
   const dateLabel = useMemo(() => {
     try {
@@ -65,19 +70,45 @@ export function HomePage({ onOpenListening, canInstall = false, onInstall }: Hom
     }
   }, [])
 
-  const refreshLibrary = useCallback(() => {
-    setLibrary(readLibrary())
+  const refreshSaved = useCallback(() => {
     setSavedItems(readSavedItems())
   }, [])
 
   const loadDaily = useCallback(async (index: number) => {
+    const cached = dailyCacheRef.current.get(index)
+    if (cached) {
+      setDailyError(null)
+      setDailyAlbum(cached)
+      setDailyLoading(false)
+      return
+    }
     setDailyLoading(true)
     setDailyError(null)
     const curated = CURATED_ALBUMS[index]
     try {
       const found = await lookupAlbum(curated.title, curated.artist)
       const matched = await matchToSpotify(found)
-      setDailyAlbum(matched ?? withSearchLink(deezerToCatalog(found)))
+      const album = matched ?? withSearchLink(deezerToCatalog(found))
+      dailyCacheRef.current.set(index, album)
+      setDailyAlbum(album)
+      const nextIndex = (index + 1) % CURATED_ALBUMS.length
+      if (!dailyCacheRef.current.has(nextIndex)) {
+        void (async () => {
+          try {
+            const nextCurated = CURATED_ALBUMS[nextIndex]
+            const nextFound = await lookupAlbum(nextCurated.title, nextCurated.artist)
+            const nextMatched = await matchToSpotify(nextFound)
+            const nextAlbum = nextMatched ?? withSearchLink(deezerToCatalog(nextFound))
+            dailyCacheRef.current.set(nextIndex, nextAlbum)
+            if (nextAlbum.coverUrl) {
+              const img = new Image()
+              img.src = nextAlbum.coverUrl
+            }
+          } catch {
+            // prefetch opsional
+          }
+        })()
+      }
     } catch {
       setDailyError('Best Album of All Time belum bisa dimuat. Coba lagi.')
       setDailyAlbum(null)
@@ -105,30 +136,23 @@ export function HomePage({ onOpenListening, canInstall = false, onInstall }: Hom
   }, [dailyIndex])
 
   const savedIds = useMemo(() => new Set(savedItems.map((item) => item.id)), [savedItems])
-  const heardSet = useMemo(() => new Set(library.heard), [library.heard])
 
   function handleSave(album: CatalogAlbum) {
     const wasSaved = savedIds.has(album.id)
     toggleSaved(album.id)
     if (wasSaved) forgetSavedAlbum(album.id)
     else rememberSavedAlbum(album)
-    refreshLibrary()
+    refreshSaved()
     haptic(8)
     showToast(wasSaved ? 'Dihapus dari koleksi' : 'Disimpan ke koleksi')
   }
 
-  function handleHeard(album: CatalogAlbum) {
-    const wasHeard = heardSet.has(album.id)
-    toggleHeard(album.id)
-    refreshLibrary()
-    haptic(8)
-    showToast(wasHeard ? 'Ditandai belum didengar' : 'Ditandai sudah didengar')
-  }
-
-  function openAlbum(album: CatalogAlbum) {
-    if (!heardSet.has(album.id)) {
-      toggleHeard(album.id)
-      refreshLibrary()
+  function dismissSwipeHint() {
+    setShowSwipeHint(false)
+    try {
+      localStorage.setItem('side-two:swipe-hint', '1')
+    } catch {
+      // abaikan
     }
   }
 
@@ -174,10 +198,10 @@ export function HomePage({ onOpenListening, canInstall = false, onInstall }: Hom
       dragXRef.current = 420
       setDragX(420)
     } else {
-      if (!heardSet.has(dailyAlbum.id)) handleHeard(dailyAlbum)
       dragXRef.current = -420
       setDragX(-420)
     }
+    dismissSwipeHint()
     window.setTimeout(() => {
       dragXRef.current = 0
       setDragX(0)
@@ -193,6 +217,11 @@ export function HomePage({ onOpenListening, canInstall = false, onInstall }: Hom
       setLoginError(describeError(err))
     }
   }
+
+  const dailyHref = dailyAlbum
+    ? dailyAlbum.spotifyUrl ??
+      `https://open.spotify.com/search/${encodeURIComponent(`${dailyAlbum.title} ${dailyAlbum.artists.join(', ')}`)}`
+    : '#'
 
   return (
     <div className="shell">
@@ -213,6 +242,7 @@ export function HomePage({ onOpenListening, canInstall = false, onInstall }: Hom
       </header>
 
       <main className="main feed">
+        {isIosSafari() && <p className="ios-hint">Pasang: Bagikan → Tambah ke Layar Utama.</p>}
         {loginError && (
           <p className="notice" role="alert">
             {loginError}
@@ -233,6 +263,9 @@ export function HomePage({ onOpenListening, canInstall = false, onInstall }: Hom
             <div className="daily-skeleton" aria-busy="true">
               <div className="skeleton daily-skeleton-cover" />
               <div className="skeleton daily-skeleton-line" />
+              <div className="skeleton daily-skeleton-line daily-skeleton-line-short" />
+              <div className="skeleton daily-skeleton-button" />
+              <div className="skeleton daily-skeleton-button" />
             </div>
           ) : dailyError ? (
             <div className="notice-row" role="alert">
@@ -279,6 +312,9 @@ export function HomePage({ onOpenListening, canInstall = false, onInstall }: Hom
                   Lewati
                 </span>
               </button>
+              {showSwipeHint && (
+                <p className="swipe-hint">Geser sampul: kanan simpan, kiri lewati.</p>
+              )}
               <div className="daily-body">
                 <h2 className="daily-title">{dailyAlbum.title}</h2>
                 <p className="daily-artist">{dailyAlbum.artists.join(', ')}</p>
@@ -288,10 +324,9 @@ export function HomePage({ onOpenListening, canInstall = false, onInstall }: Hom
                 <div className="daily-actions">
                   <a
                     className="btn btn-primary daily-primary"
-                    href={dailyAlbum.spotifyUrl ?? '#'}
+                    href={dailyHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => openAlbum(dailyAlbum)}
                   >
                     Buka Spotify
                     <IconArrowUpRight size={16} />
@@ -307,55 +342,24 @@ export function HomePage({ onOpenListening, canInstall = false, onInstall }: Hom
                       <IconBookmark size={16} filled={savedIds.has(dailyAlbum.id)} />
                       <span>{savedIds.has(dailyAlbum.id) ? 'Tersimpan' : 'Simpan'}</span>
                     </button>
-                    <button
-                      className={`tool-btn${heardSet.has(dailyAlbum.id) ? ' tool-btn-active' : ''}`}
-                      type="button"
-                      onClick={() => handleHeard(dailyAlbum)}
-                      aria-pressed={heardSet.has(dailyAlbum.id)}
-                      aria-label={heardSet.has(dailyAlbum.id) ? `${dailyAlbum.title} sudah didengar` : `Tandai ${dailyAlbum.title} sudah didengar`}
-                    >
-                      <IconCheck size={16} />
-                      <span>{heardSet.has(dailyAlbum.id) ? 'Didengar' : 'Tandai didengar'}</span>
-                    </button>
                   </div>
                 </div>
                 <button className="btn btn-secondary daily-next" type="button" onClick={nextDaily}>
-                  Next
+                  Album lain
                 </button>
               </div>
             </div>
           ) : null}
         </section>
 
-        <section className="feed-section" aria-labelledby="listening-link-title">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow">Dari Spotify</p>
-              <h2 className="section-title" id="listening-link-title">
-                Histori
-              </h2>
-            </div>
-          </div>
-          <button className="explore-link" type="button" onClick={onOpenListening}>
-            <span>
-              <strong>Rekomendasi</strong>
-              <br />
-              Dari artis yang kamu dengarkan.
-            </span>
-            <IconArrowUpRight size={18} />
-          </button>
-        </section>
       </main>
 
       {detailAlbum && (
         <AlbumDetail
           album={detailAlbum}
           saved={savedIds.has(detailAlbum.id)}
-          heard={heardSet.has(detailAlbum.id)}
           onClose={() => setDetailAlbum(null)}
           onSave={() => handleSave(detailAlbum)}
-          onHeard={() => handleHeard(detailAlbum)}
-          onOpen={() => openAlbum(detailAlbum)}
         />
       )}
     </div>

@@ -1,6 +1,11 @@
-﻿export function showToast(message: string): void {
+export type ToastOptions = {
+  actionLabel?: string
+  onAction?: () => void
+}
+
+export function showToast(message: string, options?: ToastOptions): void {
   try {
-    window.dispatchEvent(new CustomEvent('side-two:toast', { detail: { message } }))
+    window.dispatchEvent(new CustomEvent('side-two:toast', { detail: { message, ...options } }))
   } catch {
     // abaikan
   }

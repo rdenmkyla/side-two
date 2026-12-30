@@ -3,7 +3,7 @@ import type { CatalogAlbum } from '../lib/catalog'
 import { getAlbumDetails } from '../lib/deezer'
 import { getSpotifyAlbumDetails } from '../lib/spotifyApi'
 import { hasStoredSession } from '../lib/spotifyAuth'
-import { IconArrowLeft, IconArrowUpRight, IconBookmark, IconCheck, IconNote } from './Icons'
+import { IconArrowLeft, IconArrowUpRight, IconBookmark, IconNote, IconShare } from './Icons'
 
 type DetailData = {
   releaseDate: string | null
@@ -14,11 +14,8 @@ type DetailData = {
 type Props = {
   album: CatalogAlbum
   saved: boolean
-  heard: boolean
   onClose: () => void
   onSave: () => void
-  onHeard: () => void
-  onOpen: () => void
 }
 
 function formatRelease(value: string | null | undefined, year?: string | null): string {
@@ -51,7 +48,7 @@ function formatTrackTime(seconds: number): string {
   return `${minutes}:${String(rest).padStart(2, '0')}`
 }
 
-export function AlbumDetail({ album, saved, heard, onClose, onSave, onHeard, onOpen }: Props) {
+export function AlbumDetail({ album, saved, onClose, onSave }: Props) {
   const [details, setDetails] = useState<DetailData | null>(null)
   const [loading, setLoading] = useState(true)
   const dialogRef = useRef<HTMLElement>(null)
@@ -124,6 +121,15 @@ export function AlbumDetail({ album, saved, heard, onClose, onSave, onHeard, onO
   const durationLabel = loading ? 'Memuat durasi…' : formatDuration(details?.duration ?? 0)
   const trackCount = details?.tracks.length ?? 0
   const spotifyHref = album.spotifyUrl ?? `https://open.spotify.com/search/${encodeURIComponent(`${album.title} ${artistLine}`)}`
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+  const shareAlbum = async () => {
+    if (!canShare) return
+    try {
+      await navigator.share({ title: `${album.title} — ${artistLine}`, text: `${album.title} oleh ${artistLine}`, url: spotifyHref })
+    } catch {
+      // dibatalkan
+    }
+  }
 
   return (
     <div className="album-detail-backdrop" role="presentation" onClick={onClose}>
@@ -141,7 +147,13 @@ export function AlbumDetail({ album, saved, heard, onClose, onSave, onHeard, onO
             <IconArrowLeft size={18} />
           </button>
           <p className="album-detail-label">{kindLabel}</p>
-          <span className="album-detail-spacer" aria-hidden="true" />
+          {canShare ? (
+            <button className="icon-btn" type="button" onClick={() => void shareAlbum()} aria-label="Bagikan album" title="Bagikan">
+              <IconShare size={17} />
+            </button>
+          ) : (
+            <span className="album-detail-spacer" aria-hidden="true" />
+          )}
         </div>
 
         <div className="album-detail-cover-wrap">
@@ -177,7 +189,6 @@ export function AlbumDetail({ album, saved, heard, onClose, onSave, onHeard, onO
             href={spotifyHref}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={onOpen}
           >
             Buka Spotify
             <IconArrowUpRight size={16} />
@@ -190,15 +201,6 @@ export function AlbumDetail({ album, saved, heard, onClose, onSave, onHeard, onO
           >
             <IconBookmark size={16} filled={saved} />
             {saved ? 'Tersimpan' : 'Simpan'}
-          </button>
-          <button
-            className={`btn btn-secondary${heard ? ' album-detail-active' : ''}`}
-            type="button"
-            onClick={onHeard}
-            aria-pressed={heard}
-          >
-            <IconCheck size={16} />
-            {heard ? 'Sudah didengar' : 'Sudah didengar'}
           </button>
         </div>
 

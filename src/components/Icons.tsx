@@ -93,6 +93,18 @@ export function IconRefresh({ size = 18, className }: IconProps) {
   )
 }
 
+export function IconShare({ size = 18, className }: IconProps) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...base}>
+      <circle cx="18" cy="5" r="2.5" />
+      <circle cx="6" cy="12" r="2.5" />
+      <circle cx="18" cy="19" r="2.5" />
+      <path d="m8.3 10.8 7.4-4.4" />
+      <path d="m8.3 13.2 7.4 4.4" />
+    </svg>
+  )
+}
+
 export function IconNote({ size = 24, className }: IconProps) {
   return (
     <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...base}>

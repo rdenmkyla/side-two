@@ -130,16 +130,31 @@ export default function App() {
     }
   }, [])
 
-  const handleUpdate = useCallback(async () => {
-    try {
-      if ('serviceWorker' in navigator) {
-        const reg = await navigator.serviceWorker.getRegistration()
-        reg?.waiting?.postMessage({ type: 'SKIP_WAITING' })
-      }
-    } catch {
-      // abaikan
+  const handleUpdate = useCallback(() => {
+    const reload = () => window.location.reload()
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+      reload()
+      return
     }
-    window.location.reload()
+    navigator.serviceWorker
+      .getRegistration()
+      .then((reg) => {
+        const waiting = reg?.waiting
+        if (!waiting) {
+          reload()
+          return
+        }
+        let done = false
+        const finish = () => {
+          if (done) return
+          done = true
+          reload()
+        }
+        navigator.serviceWorker.addEventListener('controllerchange', finish, { once: true })
+        waiting.postMessage({ type: 'SKIP_WAITING' })
+        window.setTimeout(finish, 1200)
+      })
+      .catch(reload)
   }, [])
 
   const activeForTheme: Page = pageFromPath(path) === 'callback' ? 'home' : (pageFromPath(path) as Page)
@@ -192,11 +207,7 @@ export default function App() {
         </div>
       )}
       {active === 'home' && (
-        <HomePage
-          onOpenListening={() => navigate('rekomendasi')}
-          canInstall={installEvent !== null}
-          onInstall={() => void handleInstall()}
-        />
+        <HomePage canInstall={installEvent !== null} onInstall={() => void handleInstall()} />
       )}
       {active === 'rekomendasi' && <RekomendasiPage />}
       {active === 'explore' && <ExplorePage />}

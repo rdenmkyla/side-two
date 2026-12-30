@@ -1,5 +1,5 @@
 ﻿import type { CatalogAlbum } from '../lib/catalog'
-import { IconArrowUpRight, IconBookmark, IconCheck, IconNote, IconRefresh } from './Icons'
+import { IconArrowUpRight, IconBookmark, IconNote, IconRefresh } from './Icons'
 
 type Props = {
   album: CatalogAlbum
@@ -7,13 +7,11 @@ type Props = {
   label?: string
   variant?: 'feed' | 'featured'
   saved: boolean
-  heard: boolean
   busy?: boolean
   onChange?: () => void
   onDetails?: () => void
   onSave: () => void
-  onHeard: () => void
-  onOpen: () => void
+  onOpen?: () => void
 }
 
 export function AlbumCard({
@@ -22,12 +20,10 @@ export function AlbumCard({
   label,
   variant = 'feed',
   saved,
-  heard,
   busy = false,
   onChange,
   onDetails,
   onSave,
-  onHeard,
   onOpen,
 }: Props) {
   const artistLine = album.artists.join(', ')
@@ -86,17 +82,6 @@ export function AlbumCard({
           >
             <IconBookmark size={15} filled={saved} />
             <span>{saved ? 'Tersimpan' : 'Simpan'}</span>
-          </button>
-          <button
-            className={`tool-btn${heard ? ' tool-btn-active' : ''}`}
-            type="button"
-            onClick={onHeard}
-            aria-pressed={heard}
-            aria-label={heard ? `${album.title} sudah didengar` : `Tandai ${album.title} sudah didengar`}
-            title="Sudah didengar"
-          >
-            <IconCheck size={15} />
-            <span>Didengar</span>
           </button>
           {onChange && (
             <button

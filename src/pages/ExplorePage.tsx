@@ -5,7 +5,7 @@ import { Brand } from '../components/Brand'
 import { IconArrowLeft, IconClose, IconSearch } from '../components/Icons'
 import { matchMany, type CatalogAlbum } from '../lib/catalog'
 import { getArtistDetails, searchArtists, type DeezerArtist, type DeezerArtistDetails } from '../lib/deezer'
-import { readLibrary, readSavedItems, rememberSavedAlbum, forgetSavedAlbum, toggleHeard, toggleSaved, type LibraryState } from '../lib/storage'
+import { readSavedItems, rememberSavedAlbum, forgetSavedAlbum, toggleSaved } from '../lib/storage'
 import { haptic, showToast } from '../lib/toast'
 
 function formatFans(fans: number): string {
@@ -31,10 +31,8 @@ export function ExplorePage() {
   const [details, setDetails] = useState<DeezerArtistDetails | null>(null)
   const [loadingDetails, setLoadingDetails] = useState(false)
   const [detailsError, setDetailsError] = useState<string | null>(null)
-  const [library, setLibrary] = useState<LibraryState>(() => readLibrary())
   const [savedItems, setSavedItems] = useState<CatalogAlbum[]>(() => readSavedItems())
   const [artistCards, setArtistCards] = useState<CatalogAlbum[]>([])
-  const [relatedPool, setRelatedPool] = useState<CatalogAlbum[]>([])
   const [relatedAlbums, setRelatedAlbums] = useState<{ artist: DeezerArtist; albums: CatalogAlbum[]; offset: number }[]>([])
   const [detailAlbum, setDetailAlbum] = useState<CatalogAlbum | null>(null)
   const [relatedBusy, setRelatedBusy] = useState(false)
@@ -42,10 +40,8 @@ export function ExplorePage() {
   const detailSeq = useRef(0)
 
   const savedIds = useMemo(() => new Set(savedItems.map((item) => item.id)), [savedItems])
-  const heardSet = useMemo(() => new Set(library.heard), [library.heard])
 
   function refresh() {
-    setLibrary(readLibrary())
     setSavedItems(readSavedItems())
   }
 
@@ -83,7 +79,6 @@ export function ExplorePage() {
     setDetails(null)
     setDetailsError(null)
     setArtistCards([])
-    setRelatedPool([])
     setRelatedAlbums([])
     const seq = detailSeq.current + 1
     detailSeq.current = seq
@@ -109,7 +104,6 @@ export function ExplorePage() {
       if (detailSeq.current !== seq) return
       const filtered = related.filter((item) => item.albums.length > 0)
       setRelatedAlbums(filtered)
-      setRelatedPool(filtered.flatMap((item) => item.albums))
       setRelatedBusy(false)
     } catch (err) {
       if (detailSeq.current !== seq) return
@@ -128,7 +122,6 @@ export function ExplorePage() {
     setDetails(null)
     setDetailsError(null)
     setArtistCards([])
-    setRelatedPool([])
     setRelatedAlbums([])
     setLoadingDetails(false)
   }
@@ -141,28 +134,6 @@ export function ExplorePage() {
     refresh()
     haptic(8)
     showToast(wasSaved ? 'Dihapus dari koleksi' : 'Disimpan ke koleksi')
-  }
-
-  function handleHeard(album: CatalogAlbum) {
-    const wasHeard = heardSet.has(album.id)
-    toggleHeard(album.id)
-    refresh()
-    haptic(8)
-    showToast(wasHeard ? 'Ditandai belum didengar' : 'Ditandai sudah didengar')
-  }
-
-  function openAlbum(album: CatalogAlbum) {
-    if (!heardSet.has(album.id)) {
-      toggleHeard(album.id)
-      refresh()
-    }
-  }
-
-  function swapArtistAlbum(index: number) {
-    const next = relatedPool[0]
-    if (!next) return
-    setRelatedPool((pool) => pool.slice(1))
-    setArtistCards((current) => current.map((album, idx) => (idx === index ? next : album)))
   }
 
   function cycleRelated(index: number) {
@@ -306,11 +277,7 @@ export function ExplorePage() {
                       key={`${album.id}-${index}`}
                       album={album}
                       saved={savedIds.has(album.id)}
-                      heard={heardSet.has(album.id)}
                       onSave={() => handleSave(album)}
-                      onHeard={() => handleHeard(album)}
-                      onOpen={() => openAlbum(album)}
-                      onChange={() => swapArtistAlbum(index)}
                       onDetails={() => setDetailAlbum(album)}
                     />
                   ))}
@@ -340,11 +307,8 @@ export function ExplorePage() {
                           album={album}
                           reason={`Berdekatan dengan ${selected.name}.`}
                           saved={savedIds.has(album.id)}
-                          heard={heardSet.has(album.id)}
-                          onSave={() => handleSave(album)}
-                          onHeard={() => handleHeard(album)}
-                          onOpen={() => openAlbum(album)}
-                          onChange={() => cycleRelated(index)}
+                              onSave={() => handleSave(album)}
+                                  onChange={() => cycleRelated(index)}
                           onDetails={() => setDetailAlbum(album)}
                         />
                       </div>
@@ -365,11 +329,8 @@ export function ExplorePage() {
         <AlbumDetail
           album={detailAlbum}
           saved={savedIds.has(detailAlbum.id)}
-          heard={heardSet.has(detailAlbum.id)}
           onClose={() => setDetailAlbum(null)}
           onSave={() => handleSave(detailAlbum)}
-          onHeard={() => handleHeard(detailAlbum)}
-          onOpen={() => openAlbum(detailAlbum)}
         />
       )}
     </div>

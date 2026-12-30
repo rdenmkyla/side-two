@@ -1,8 +1,9 @@
 ﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { AlbumCard } from '../components/AlbumCard'
 import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
-import { IconArrowUpRight, IconBookmark, IconCheck, IconNote, IconRefresh } from '../components/Icons'
-import { getArtistTopAlbums, getSimilarArtists, type DeezerAlbum } from '../lib/deezer'
+import { IconArrowUpRight, IconBookmark, IconNote, IconRefresh } from '../components/Icons'
+import { getArtistTopAlbums, getGenreTopAlbums, getSimilarArtists, type DeezerAlbum } from '../lib/deezer'
 import { deezerToCatalog, matchToSpotify, withSearchLink, type AlbumSource, type CatalogAlbum } from '../lib/catalog'
 import { getTopArtists } from '../lib/spotifyApi'
 import { AuthError, hasStoredSession, startLogin } from '../lib/spotifyAuth'
@@ -12,9 +13,7 @@ import {
   readLibrary,
   readSavedItems,
   rememberSavedAlbum,
-  toggleHeard,
   toggleSaved,
-  type LibraryState,
 } from '../lib/storage'
 
 function describeError(err: unknown): string {
@@ -35,13 +34,14 @@ function shuffle<T>(items: T[]): T[] {
   return copy
 }
 
+const GENRES = ['Pop', 'Rock', 'Hip Hop', 'R&B', 'Alternative', 'Electro', 'Folk', 'Jazz', 'Metal', 'Soul & Funk', 'Reggae', 'Blues']
+
 function reasonForArtist(artist: string): string {
   return `Karena kamu mendengarkan ${artist}.`
 }
 
 export function RekomendasiPage() {
   const [loggedIn] = useState(() => hasStoredSession())
-  const [library, setLibrary] = useState<LibraryState>(() => readLibrary())
   const [savedItems, setSavedItems] = useState<CatalogAlbum[]>(() => readSavedItems())
   const [loginError, setLoginError] = useState<string | null>(null)
   const [artists, setArtists] = useState<string[]>([])
@@ -52,16 +52,18 @@ export function RekomendasiPage() {
   const [queues, setQueues] = useState<Record<string, CatalogAlbum[]>>({})
   const [refreshKey, setRefreshKey] = useState(0)
   const [detailAlbum, setDetailAlbum] = useState<CatalogAlbum | null>(null)
+  const [guestGenre, setGuestGenre] = useState('Pop')
+  const [guestAlbums, setGuestAlbums] = useState<CatalogAlbum[]>([])
+  const [guestLoading, setGuestLoading] = useState(!loggedIn)
+  const [guestError, setGuestError] = useState<string | null>(null)
   const [pullDistance, setPullDistance] = useState(0)
   const pullRef = useRef(0)
   const seqRef = useRef(0)
   const refreshedRef = useRef(false)
 
   const savedIds = useMemo(() => new Set(savedItems.map((item) => item.id)), [savedItems])
-  const heardSet = useMemo(() => new Set(library.heard), [library.heard])
 
   const refreshLibrary = useCallback(() => {
-    setLibrary(readLibrary())
     setSavedItems(readSavedItems())
   }, [])
 
@@ -175,6 +177,33 @@ export function RekomendasiPage() {
     }
   }, [loggedIn, artistsLoading, artists, refreshKey, loadRecommendations])
 
+  const loadGuestGenre = useCallback(async (genre: string) => {
+    setGuestGenre(genre)
+    setGuestLoading(true)
+    setGuestError(null)
+    try {
+      const albums = await getGenreTopAlbums(genre)
+      const catalog = albums.slice(0, 8).map((album) => withSearchLink(deezerToCatalog(album)))
+      setGuestAlbums(catalog)
+    } catch (err) {
+      setGuestError(err instanceof Error ? err.message : 'Gagal memuat genre.')
+      setGuestAlbums([])
+    } finally {
+      setGuestLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (loggedIn) return
+    let active = true
+    void Promise.resolve().then(() => {
+      if (active) return loadGuestGenre('Pop')
+    })
+    return () => {
+      active = false
+    }
+  }, [loggedIn, loadGuestGenre])
+
   function handleSave(album: CatalogAlbum) {
     const wasSaved = savedIds.has(album.id)
     toggleSaved(album.id)
@@ -183,21 +212,6 @@ export function RekomendasiPage() {
     refreshLibrary()
     haptic(8)
     showToast(wasSaved ? 'Dihapus dari koleksi' : 'Disimpan ke koleksi')
-  }
-
-  function handleHeard(album: CatalogAlbum) {
-    const wasHeard = heardSet.has(album.id)
-    toggleHeard(album.id)
-    refreshLibrary()
-    haptic(8)
-    showToast(wasHeard ? 'Ditandai belum didengar' : 'Ditandai sudah didengar')
-  }
-
-  function openAlbum(album: CatalogAlbum) {
-    if (!heardSet.has(album.id)) {
-      toggleHeard(album.id)
-      refreshLibrary()
-    }
   }
 
   function swapCard(index: number) {
@@ -300,19 +314,51 @@ export function RekomendasiPage() {
         </section>
 
         {!loggedIn ? (
-          <div className="login-prompt">
-            <p className="login-prompt-text">
-              Masuk untuk melihat rekomendasi dari artis yang kamu dengarkan.
-            </p>
-            <button className="btn btn-primary btn-small" type="button" onClick={() => void handleLogin()}>
-              Masuk dengan Spotify
-            </button>
-            {loginError && (
-              <p className="notice" role="alert">
-                {loginError}
-              </p>
-            )}
-          </div>
+          <>
+            <div className="login-prompt">
+              <p className="login-prompt-text">Masuk untuk rekomendasi dari artis yang kamu dengarkan.</p>
+              <button className="btn btn-primary btn-small" type="button" onClick={() => void handleLogin()}>
+                Masuk dengan Spotify
+              </button>
+              {loginError && (
+                <p className="notice" role="alert">
+                  {loginError}
+                </p>
+              )}
+            </div>
+            <section className="guest-genre">
+              <h2 className="section-title">Atau pilih genre</h2>
+              <div className="genre-chips">
+                {GENRES.map((genre) => (
+                  <button
+                    key={genre}
+                    className={`genre-chip${guestGenre === genre ? ' genre-chip-active' : ''}`}
+                    type="button"
+                    onClick={() => void loadGuestGenre(genre)}
+                  >
+                    {genre}
+                  </button>
+                ))}
+              </div>
+              {guestLoading ? (
+                <p className="muted">Memuat…</p>
+              ) : guestError ? (
+                <p className="notice" role="alert">{guestError}</p>
+              ) : guestAlbums.length > 0 ? (
+                <div className="card-grid guest-grid">
+                  {guestAlbums.map((album) => (
+                    <AlbumCard
+                      key={album.id}
+                      album={album}
+                      saved={savedIds.has(album.id)}
+                      onSave={() => handleSave(album)}
+                      onDetails={() => setDetailAlbum(album)}
+                    />
+                  ))}
+                </div>
+              ) : null}
+            </section>
+          </>
         ) : loading ? (
           <div className="listen-list" aria-busy="true">
             {[0, 1, 2, 3].map((item) => (
@@ -368,7 +414,6 @@ export function RekomendasiPage() {
                         href={href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={() => openAlbum(album)}
                       >
                         Buka Spotify
                         <IconArrowUpRight size={15} />
@@ -383,16 +428,6 @@ export function RekomendasiPage() {
                         >
                           <IconBookmark size={15} filled={savedIds.has(album.id)} />
                           <span>{savedIds.has(album.id) ? 'Tersimpan' : 'Simpan'}</span>
-                        </button>
-                        <button
-                          className={`tool-btn${heardSet.has(album.id) ? ' tool-btn-active' : ''}`}
-                          type="button"
-                          onClick={() => handleHeard(album)}
-                          aria-pressed={heardSet.has(album.id)}
-                          aria-label={heardSet.has(album.id) ? `${album.title} sudah didengar` : `Tandai ${album.title} sudah didengar`}
-                        >
-                          <IconCheck size={15} />
-                          <span>Didengar</span>
                         </button>
                         <button
                           className="tool-btn"
@@ -419,11 +454,8 @@ export function RekomendasiPage() {
         <AlbumDetail
           album={detailAlbum}
           saved={savedIds.has(detailAlbum.id)}
-          heard={heardSet.has(detailAlbum.id)}
           onClose={() => setDetailAlbum(null)}
           onSave={() => handleSave(detailAlbum)}
-          onHeard={() => handleHeard(detailAlbum)}
-          onOpen={() => openAlbum(detailAlbum)}
         />
       )}
     </div>

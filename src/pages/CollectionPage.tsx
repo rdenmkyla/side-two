@@ -1,11 +1,12 @@
 ﻿import { useEffect, useState } from 'react'
+import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
 import { IconArrowUpRight, IconClose } from '../components/Icons'
 import type { CatalogAlbum } from '../lib/catalog'
 import { AuthError, hasStoredSession, logout } from '../lib/spotifyAuth'
 import { haptic, showToast } from '../lib/toast'
 import { getAlbums } from '../lib/spotifyApi'
-import { readLibrary, readSavedItems, forgetSavedAlbum, toggleSaved } from '../lib/storage'
+import { readLibrary, readSavedItems, rememberSavedAlbum, forgetSavedAlbum, toggleSaved } from '../lib/storage'
 
 function describeError(err: unknown): string {
   if (err instanceof AuthError) return err.message
@@ -23,6 +24,7 @@ export function CollectionPage({ onBack }: Props) {
   const [loading, setLoading] = useState(() => hasStoredSession() && readLibrary().saved.some((id) => id.startsWith('sp:')))
   const [error, setError] = useState<string | null>(null)
   const [resolved, setResolved] = useState<Record<string, CatalogAlbum>>({})
+  const [detailAlbum, setDetailAlbum] = useState<CatalogAlbum | null>(null)
 
   useEffect(() => {
     if (ids.length === 0) return
@@ -62,13 +64,32 @@ export function CollectionPage({ onBack }: Props) {
     }
   }, [ids, loggedIn])
 
-  function handleRemove(id: string) {
-    toggleSaved(id)
-    forgetSavedAlbum(id)
+  function handleRemove(album: CatalogAlbum) {
+    toggleSaved(album.id)
+    forgetSavedAlbum(album.id)
     setSavedItems(readSavedItems())
     setIds(readLibrary().saved)
     haptic(8)
-    showToast('Dihapus dari koleksi')
+    showToast('Dihapus dari koleksi', {
+      actionLabel: 'Urungkan',
+      onAction: () => {
+        toggleSaved(album.id)
+        rememberSavedAlbum(album)
+        setSavedItems(readSavedItems())
+        setIds(readLibrary().saved)
+      },
+    })
+  }
+
+  function handleDetailSave(album: CatalogAlbum) {
+    const wasSaved = ids.includes(album.id)
+    toggleSaved(album.id)
+    if (wasSaved) forgetSavedAlbum(album.id)
+    else rememberSavedAlbum(album)
+    setSavedItems(readSavedItems())
+    setIds(readLibrary().saved)
+    haptic(8)
+    showToast(wasSaved ? 'Dihapus dari koleksi' : 'Disimpan ke koleksi')
   }
 
   function handleLogout() {
@@ -92,7 +113,7 @@ export function CollectionPage({ onBack }: Props) {
 
       <main className="main collection">
         <section className="collection">
-          <p className="eyebrow">Koleksi</p>
+          <p className="eyebrow">Tersimpan</p>
           <h1 className="page-title page-title-left">Koleksi</h1>
           {count > 0 && <p className="page-sub page-sub-left">{count} album tersimpan</p>}
 
@@ -108,10 +129,14 @@ export function CollectionPage({ onBack }: Props) {
             <ul className="saved-list">
               {items.map((album) => {
                 const artistLine = album.artists.join(', ')
-                const href = album.spotifyUrl ?? `https://open.spotify.com/search/${encodeURIComponent(`${album.title} ${artistLine}`)}`
                 return (
                   <li className="saved-item" key={album.id}>
-                    <a className="saved-main" href={href} target="_blank" rel="noopener noreferrer">
+                    <button
+                      className="saved-main"
+                      type="button"
+                      onClick={() => setDetailAlbum(album)}
+                      aria-label={`Lihat detail ${album.title} oleh ${artistLine}`}
+                    >
                       {album.coverUrl ? (
                         <img className="saved-cover" src={album.coverUrl} alt="" width={56} height={56} loading="lazy" />
                       ) : (
@@ -124,11 +149,11 @@ export function CollectionPage({ onBack }: Props) {
                         </span>
                       </span>
                       <IconArrowUpRight size={16} />
-                    </a>
+                    </button>
                     <button
                       className="saved-remove"
                       type="button"
-                      onClick={() => handleRemove(album.id)}
+                      onClick={() => handleRemove(album)}
                       aria-label={`Hapus ${album.title} dari koleksi`}
                       title="Hapus dari koleksi"
                     >
@@ -157,6 +182,15 @@ export function CollectionPage({ onBack }: Props) {
           Muat ulang aplikasi
         </button>
       </footer>
+
+      {detailAlbum && (
+        <AlbumDetail
+          album={detailAlbum}
+          saved={ids.includes(detailAlbum.id)}
+          onClose={() => setDetailAlbum(null)}
+          onSave={() => handleDetailSave(detailAlbum)}
+        />
+      )}
     </div>
   )
 }

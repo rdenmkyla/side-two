@@ -53,7 +53,7 @@ export function CallbackPage({ onDone }: Props) {
               <p className="notice" role="alert">
                 {error}
               </p>
-              <a className="btn btn-dark" href="/">
+              <a className="btn btn-primary" href="/">
                 Kembali ke beranda
               </a>
             </>
