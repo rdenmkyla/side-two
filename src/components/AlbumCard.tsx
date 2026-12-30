@@ -58,8 +58,9 @@ export function AlbumCard({
         <p className="album-card-artist">{artistLine}</p>
         <p className="album-card-meta">{meta}</p>
         {reason && <p className="album-card-reason">{reason}</p>}
+      </div>
 
-        <div className="album-card-actions">
+      <div className="album-card-actions">
           <a
             className="btn btn-primary btn-small"
             href={spotifyHref}
@@ -102,7 +103,6 @@ export function AlbumCard({
               {busy ? <span className="spinner" aria-hidden="true" /> : <IconRefresh size={17} />}
             </button>
           )}
-        </div>
       </div>
     </article>
   )
