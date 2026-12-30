@@ -13,7 +13,7 @@ import {
 import { AuthError, hasStoredSession, isSpotifyConfigured, startLogin } from '../lib/spotifyAuth'
 import { getTopArtists, type SpotifyArtist } from '../lib/spotifyApi'
 import { readLibrary, toggleHeard, toggleSaved, type LibraryState } from '../lib/storage'
-import { clearActive, readActive, saveActive } from '../lib/active'
+import { clearActive, readActive, saveActive, updateActiveSeen } from '../lib/active'
 
 function describeError(err: unknown): string {
   if (err instanceof AuthError || err instanceof DeezerError || err instanceof RecommendationError) {
@@ -78,11 +78,15 @@ export function HomePage({ onOpenCollection }: Props) {
       try {
         const saved = readActive()
         if (saved) {
-          const pool = new RecommendationPool(saved.mode, saved.seed, [saved.recommendation.album.id])
+          const restoredSeen = saved.seenIds?.length
+            ? [...new Set([...saved.seenIds, saved.recommendation.album.id])]
+            : [saved.recommendation.album.id]
+          const pool = new RecommendationPool(saved.mode, saved.seed, restoredSeen)
           poolRef.current = pool
+          seenRef.current = restoredSeen
+          updateActiveSeen(restoredSeen)
           setTaste({ mode: saved.mode, seed: saved.seed })
           setRecommendation(saved.recommendation)
-          seenRef.current = [saved.recommendation.album.id]
           setLoading(false)
           const top = await getTopArtists(10).catch(() => null)
           if (!cancelled && top) setArtists(top)
@@ -104,7 +108,7 @@ export function HomePage({ onOpenCollection }: Props) {
         if (cancelled || runIdRef.current !== runId) return
         poolRef.current = pool
         seenRef.current = [first.album.id]
-        saveActive({ recommendation: first, mode: 'similar', seed })
+        saveActive({ recommendation: first, mode: 'similar', seed, seenIds: [first.album.id] })
         setRecommendation(first)
         setLoading(false)
         void pool.prefetch()
@@ -174,7 +178,7 @@ export function HomePage({ onOpenCollection }: Props) {
       if (runIdRef.current !== runId) return
       poolRef.current = pool
       seenRef.current = [first.album.id]
-      saveActive({ recommendation: first, mode: nextMode, seed })
+      saveActive({ recommendation: first, mode: nextMode, seed, seenIds: [first.album.id] })
       setRecommendation(first)
       setLoading(false)
       void pool.prefetch()
@@ -218,8 +222,8 @@ export function HomePage({ onOpenCollection }: Props) {
       const next = await pool.next()
       if (runIdRef.current !== runId) return
       setPrevious((current) => recommendation ?? current)
-      seenRef.current = [...seenRef.current, next.album.id]
-      saveActive({ recommendation: next, mode: taste.mode, seed: taste.seed })
+      seenRef.current = [...new Set([...seenRef.current, next.album.id])]
+      saveActive({ recommendation: next, mode: taste.mode, seed: taste.seed, seenIds: seenRef.current })
       setRecommendation(next)
       setBusy(false)
       void pool.prefetch()
@@ -241,7 +245,7 @@ export function HomePage({ onOpenCollection }: Props) {
     setError(null)
     setRecommendation(previous)
     setPrevious(null)
-    saveActive({ recommendation: previous, mode: taste.mode, seed: taste.seed })
+    saveActive({ recommendation: previous, mode: taste.mode, seed: taste.seed, seenIds: seenRef.current })
   }
 
   function handleOpenSpotify() {

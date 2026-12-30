@@ -47,7 +47,7 @@ self.addEventListener('fetch', (event) => {
           }
           return response
         })
-        .catch(async () => (await caches.match('/index.html')) || caches.match('/offline.html')),
+        .catch(async () => (await caches.match('/offline.html')) || caches.match('/index.html')),
     )
     return
   }
@@ -63,7 +63,6 @@ self.addEventListener('fetch', (event) => {
           }
           return response
         })
-        .catch(() => caches.match('/offline.html'))
     }),
   )
 })

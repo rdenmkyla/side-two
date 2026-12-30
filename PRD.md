@@ -53,7 +53,7 @@ Mencari album baru yang cocok dengan selera sering membuat ragu di depan terlalu
 ### Tahap 2.7 — Perbaikan UX & PWA (30 Des 2026)
 - [x] Spacing: konten utama center vertikal, jarak lead→tombol login, layout ringkas untuk layar pendek (iPhone SE), safe-area padding.
 - [x] Font Plus Jakarta Sans di-self-host; ikon PWA baru (vinyl "SIDE TWO"), manifest lengkap (`id`, `display_override`, `screenshots`, theme color), halaman offline.
-- [x] Flow: rekomendasi aktif tersimpan saat reload, tombol undo setelah Ganti, kondisi habis punya aksi "Ubah selera", Koleksi tanpa sesi punya tombol masuk, skeleton koleksi, error boundary.
+- [x] Flow: rekomendasi aktif + ID album yang sudah tampil tersimpan saat reload (agar Ganti tidak mengulang), tombol undo setelah Ganti, kondisi habis punya aksi "Ubah selera", Koleksi tanpa sesi punya tombol masuk, skeleton koleksi, error boundary.
 - [x] Aksesibilitas: focus trap + restore focus di bottom sheet, `aria-live` untuk pergantian album, kontras teks sekunder dinaikkan.
 
 ### Tahap 3 (nanti)

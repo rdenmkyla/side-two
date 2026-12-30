@@ -6,6 +6,7 @@ export type ActiveRecommendation = {
   recommendation: Recommendation
   mode: RecommendationMode
   seed: string
+  seenIds: string[]
 }
 
 function isActive(value: unknown): value is ActiveRecommendation {
@@ -18,7 +19,8 @@ function isActive(value: unknown): value is ActiveRecommendation {
     typeof item.recommendation === 'object' &&
     Boolean(item.recommendation?.album) &&
     typeof item.recommendation.album.title === 'string' &&
-    typeof item.recommendation.reason === 'string'
+    typeof item.recommendation.reason === 'string' &&
+    (item.seenIds === undefined || (Array.isArray(item.seenIds) && item.seenIds.every((id) => typeof id === 'string')))
   )
 }
 
@@ -39,6 +41,12 @@ export function saveActive(active: ActiveRecommendation): void {
   } catch {
     // Penyimpanan lokal tidak tersedia; abaikan.
   }
+}
+
+export function updateActiveSeen(seenIds: string[]): void {
+  const active = readActive()
+  if (!active) return
+  saveActive({ ...active, seenIds: [...new Set(seenIds)] })
 }
 
 export function clearActive(): void {
