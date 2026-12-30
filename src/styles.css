@@ -332,11 +332,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 @media (min-width: 560px) {
   .dengaran-head { flex-direction: row; align-items: flex-end; justify-content: space-between; }
-  .shell { padding: calc(20px + env(safe-area-inset-top)) 24px calc(104px + env(safe-area-inset-bottom)); }
+  .shell { max-width: 480px; padding: calc(20px + env(safe-area-inset-top)) 24px calc(104px + env(safe-area-inset-bottom)); }
   .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 14px; }
-  .daily { flex-direction: row; align-items: center; gap: 20px; padding: 16px; }
-  .daily-cover-wrap { width: 220px; flex: none; }
-  .daily-title { font-size: 30px; }
+  .daily { flex-direction: row; align-items: center; gap: 18px; padding: 16px; }
+  .daily-cover-wrap { width: 180px; flex: none; }
+  .daily-title { font-size: 25px; }
   .featured-grid .album-card { grid-template-columns: 150px 1fr; }
   .nav-item { font-size: 13px; }
   .nav-item span { display: inline; }
