@@ -53,7 +53,66 @@ export function HomePage({ canInstall = false, onInstall }: HomeProps) {
   const dragXRef = useRef(0)
   const draggingRef = useRef(false)
   const movedRef = useRef(false)
+  const shellRef = useRef<HTMLDivElement>(null)
+  const [stretch, setStretch] = useState(0)
+  const [stretching, setStretching] = useState(false)
+  const stretchValueRef = useRef(0)
+  const stretchTimerRef = useRef<number | null>(null)
   const dailyCacheRef = useRef<Map<number, CatalogAlbum>>(new Map())
+
+  useEffect(() => {
+    const el = shellRef.current
+    if (!el) return
+    if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let startY = 0
+    let startX = 0
+    let active = false
+    const setValue = (value: number) => {
+      stretchValueRef.current = value
+      setStretch(value)
+      setStretching(value !== 0)
+    }
+    const isCover = (target: EventTarget | null) => target instanceof Element && Boolean(target.closest('.daily-cover-wrap'))
+    function onTouchStart(event: TouchEvent) {
+      if (event.touches.length !== 1 || isCover(event.target)) return
+      startY = event.touches[0].clientY
+      startX = event.touches[0].clientX
+      active = true
+    }
+    function onTouchMove(event: TouchEvent) {
+      if (!active || event.touches.length !== 1) return
+      const dy = event.touches[0].clientY - startY
+      const dx = event.touches[0].clientX - startX
+      if (Math.abs(dy) < Math.abs(dx)) return
+      if (event.cancelable) event.preventDefault()
+      setValue(dy > 0 ? Math.min(0.06, dy / 1300) : Math.max(-0.025, dy / 3000))
+    }
+    function onTouchEnd() {
+      if (!active) return
+      active = false
+      setValue(0)
+    }
+    function onWheel(event: WheelEvent) {
+      if (event.cancelable) event.preventDefault()
+      const value = event.deltaY > 0 ? Math.max(-0.03, -event.deltaY / 5000) : Math.min(0.06, -event.deltaY / 3000)
+      setValue(value)
+      if (stretchTimerRef.current) window.clearTimeout(stretchTimerRef.current)
+      stretchTimerRef.current = window.setTimeout(() => setValue(0), 140)
+    }
+    el.addEventListener('touchstart', onTouchStart, { passive: true })
+    el.addEventListener('touchmove', onTouchMove, { passive: false })
+    el.addEventListener('touchend', onTouchEnd)
+    el.addEventListener('touchcancel', onTouchEnd)
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart)
+      el.removeEventListener('touchmove', onTouchMove)
+      el.removeEventListener('touchend', onTouchEnd)
+      el.removeEventListener('touchcancel', onTouchEnd)
+      el.removeEventListener('wheel', onWheel)
+      if (stretchTimerRef.current) window.clearTimeout(stretchTimerRef.current)
+    }
+  }, [])
 
   const dateLabel = useMemo(() => {
     try {
@@ -207,7 +266,7 @@ export function HomePage({ canInstall = false, onInstall }: HomeProps) {
     : '#'
 
   return (
-    <div className="shell">
+    <div className="shell shell-home" ref={shellRef}>
       <header className="topbar">
         <Brand />
         <div className="topbar-actions">
@@ -224,7 +283,10 @@ export function HomePage({ canInstall = false, onInstall }: HomeProps) {
         </div>
       </header>
 
-      <main className="main feed">
+      <main
+        className={`main feed${stretching ? ' home-stretching' : ''}`}
+        style={stretch !== 0 ? { transform: `scaleY(${1 + stretch})` } : undefined}
+      >
         {isIosSafari() && <p className="ios-hint">Pasang: Bagikan → Tambah ke Layar Utama.</p>}
         {loginError && (
           <p className="notice" role="alert">

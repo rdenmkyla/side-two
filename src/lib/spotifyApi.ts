@@ -66,8 +66,20 @@ async function spotifyGet<T>(path: string): Promise<T> {
   return (await response.json()) as T
 }
 
-export async function getTopArtists(limit = 10): Promise<SpotifyArtist[]> {
-  const data = await spotifyGet<TopArtistsResponse>(`/me/top/artists?time_range=medium_term&limit=${limit}`)
+export async function getTopArtists(limit = 10, timeRange: 'short_term' | 'medium_term' | 'long_term' = 'medium_term'): Promise<SpotifyArtist[]> {
+  const data = await spotifyGet<TopArtistsResponse>(`/me/top/artists?time_range=${timeRange}&limit=${limit}`)
+  return data.items ?? []
+}
+
+export type SpotifyTrack = {
+  name: string
+  artists: { name: string }[]
+}
+
+type TopTracksResponse = { items: SpotifyTrack[] }
+
+export async function getTopTracks(limit = 10, timeRange: 'short_term' | 'medium_term' | 'long_term' = 'medium_term'): Promise<SpotifyTrack[]> {
+  const data = await spotifyGet<TopTracksResponse>(`/me/top/tracks?time_range=${timeRange}&limit=${limit}`)
   return data.items ?? []
 }
 

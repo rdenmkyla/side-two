@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'side-two-v18'
+﻿const CACHE_NAME = 'side-two-v19'
 const IMAGE_CACHE = 'side-two-images-v1'
 const API_CACHE = 'side-two-api-v1'
 const MAX_IMAGE_ENTRIES = 120
@@ -138,4 +138,5 @@ self.addEventListener('fetch', (event) => {
     }),
   )
 })
+
 

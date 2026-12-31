@@ -512,6 +512,42 @@ async function artistDetails(url: URL): Promise<unknown> {
   })
 }
 
+async function searchAlbumsAction(url: URL): Promise<unknown> {
+  const query = getParam(url, 'q', 100)
+  if (!query) throw new ProxyError(400, 'BAD_REQUEST', 'Parameter q wajib diisi.')
+  const limit = parseLimit(url, 16, 30)
+  return cached(`album-search-list:${normalizeName(query)}:${limit}`, async () => {
+    const data = await deezerGet<{ data?: RawAlbum[] }>(
+      `/search/album?q=${encodeURIComponent(query)}&limit=${limit}`,
+    )
+    const seen = new Set<string>()
+    const albums = (data.data ?? []).flatMap((album) => {
+      const kind = albumKind(album.record_type)
+      if (!kind) return []
+      const title = (album.title ?? '').trim()
+      const artist = (album.artist?.name ?? '').trim()
+      if (!title || !artist || !isStudioAlbumTitle(title)) return []
+      const key = `${normalizeName(title)}|${normalizeName(artist)}`
+      if (seen.has(key)) return []
+      seen.add(key)
+      const releaseDate = album.release_date ?? null
+      return [
+        {
+          id: String(album.id ?? ''),
+          title,
+          artist,
+          genre: typeof album.genre_id === 'number' ? (GENRE_NAMES[album.genre_id] ?? null) : null,
+          kind,
+          coverUrl: album.cover_medium ?? album.cover_big ?? null,
+          year: releaseDate ? releaseDate.slice(0, 4) : null,
+          releaseDate,
+        },
+      ]
+    })
+    return { albums }
+  })
+}
+
 async function artistInfo(url: URL): Promise<unknown> {
   const rawId = getParam(url, 'artistId', 20)
   if (!rawId || !/^\d+$/.test(rawId)) throw new ProxyError(400, 'BAD_REQUEST', 'Parameter artistId wajib diisi.')
@@ -721,6 +757,8 @@ export default async function handler(request: Request): Promise<Response> {
         return json(await artistDetails(url))
       case 'artist-info':
         return json(await artistInfo(url))
+      case 'search-albums':
+        return json(await searchAlbumsAction(url))
       case 'album-lookup':
         return json(await albumLookup(url))
       case 'album-details':

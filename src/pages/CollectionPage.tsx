@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
 import { IconArrowUpRight, IconClose } from '../components/Icons'
@@ -25,6 +25,8 @@ export function CollectionPage({ onBack }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [resolved, setResolved] = useState<Record<string, CatalogAlbum>>({})
   const [detailAlbum, setDetailAlbum] = useState<CatalogAlbum | null>(null)
+  const [swipeState, setSwipeState] = useState<{ id: string; x: number } | null>(null)
+  const swipeStartRef = useRef<{ id: string; x: number; y: number } | null>(null)
 
   useEffect(() => {
     if (ids.length === 0) return
@@ -81,6 +83,27 @@ export function CollectionPage({ onBack }: Props) {
     })
   }
 
+  function handleSwipeStart(id: string, x: number, y: number) {
+    swipeStartRef.current = { id, x, y }
+  }
+
+  function handleSwipeMove(id: string, x: number, y: number) {
+    const start = swipeStartRef.current
+    if (!start || start.id !== id) return
+    const dx = x - start.x
+    const dy = y - start.y
+    if (Math.abs(dx) < Math.abs(dy)) return
+    if (dx < 0) setSwipeState({ id, x: Math.max(-96, dx) })
+    else setSwipeState(null)
+  }
+
+  function handleSwipeEnd(album: CatalogAlbum) {
+    const state = swipeState
+    swipeStartRef.current = null
+    setSwipeState(null)
+    if (state && state.id === album.id && state.x < -58) handleRemove(album)
+  }
+
   function handleDetailSave(album: CatalogAlbum) {
     const wasSaved = ids.includes(album.id)
     toggleSaved(album.id)
@@ -130,7 +153,15 @@ export function CollectionPage({ onBack }: Props) {
               {items.map((album) => {
                 const artistLine = album.artists.join(', ')
                 return (
-                  <li className="saved-item" key={album.id}>
+                  <li
+                    className={`saved-item${swipeState?.id === album.id ? ' saved-item-swiping' : ''}`}
+                    key={album.id}
+                    style={swipeState?.id === album.id ? { transform: `translateX(${swipeState.x}px)` } : undefined}
+                    onTouchStart={(event) => handleSwipeStart(album.id, event.touches[0].clientX, event.touches[0].clientY)}
+                    onTouchMove={(event) => handleSwipeMove(album.id, event.touches[0].clientX, event.touches[0].clientY)}
+                    onTouchEnd={() => handleSwipeEnd(album)}
+                    onTouchCancel={() => { swipeStartRef.current = null; setSwipeState(null) }}
+                  >
                     <button
                       className="saved-main"
                       type="button"

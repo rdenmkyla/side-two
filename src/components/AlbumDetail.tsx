@@ -51,6 +51,7 @@ function formatTrackTime(seconds: number): string {
 export function AlbumDetail({ album, saved, onClose, onSave }: Props) {
   const [details, setDetails] = useState<DetailData | null>(null)
   const [loading, setLoading] = useState(true)
+  const [dragY, setDragY] = useState(0)
   const dialogRef = useRef<HTMLElement>(null)
   const restoreFocusRef = useRef<HTMLElement | null>(null)
 
@@ -79,6 +80,55 @@ export function AlbumDetail({ album, saved, onClose, onSave }: Props) {
       cancelled = true
     }
   }, [album.deezerId, album.spotifyId])
+
+  useEffect(() => {
+    const node = dialogRef.current
+    if (!node) return
+    const el: HTMLElement = node
+    let startY = 0
+    let pulling = false
+    let current = 0
+    function onTouchStart(event: TouchEvent) {
+      if (el.scrollTop <= 0 && event.touches.length === 1) {
+        startY = event.touches[0].clientY
+        pulling = true
+      }
+    }
+    function onTouchMove(event: TouchEvent) {
+      if (!pulling) return
+      const dy = event.touches[0].clientY - startY
+      if (dy <= 0) {
+        if (current !== 0) {
+          current = 0
+          setDragY(0)
+        }
+        return
+      }
+      if (event.cancelable) event.preventDefault()
+      current = Math.min(220, dy)
+      setDragY(current)
+    }
+    function onTouchEnd() {
+      if (!pulling) return
+      pulling = false
+      if (current > 110) {
+        onClose()
+      } else {
+        current = 0
+        setDragY(0)
+      }
+    }
+    el.addEventListener('touchstart', onTouchStart, { passive: true })
+    el.addEventListener('touchmove', onTouchMove, { passive: false })
+    el.addEventListener('touchend', onTouchEnd)
+    el.addEventListener('touchcancel', onTouchEnd)
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart)
+      el.removeEventListener('touchmove', onTouchMove)
+      el.removeEventListener('touchend', onTouchEnd)
+      el.removeEventListener('touchcancel', onTouchEnd)
+    }
+  }, [onClose])
 
   useEffect(() => {
     restoreFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -134,7 +184,8 @@ export function AlbumDetail({ album, saved, onClose, onSave }: Props) {
   return (
     <div className="album-detail-backdrop" role="presentation" onClick={onClose}>
       <section
-        className="album-detail"
+        className={`album-detail${dragY > 0 ? ' album-detail-dragging' : ''}`}
+        style={dragY > 0 ? { transform: `translateY(${dragY}px)` } : undefined}
         role="dialog"
         aria-modal="true"
         aria-label={`Detail ${album.title}`}

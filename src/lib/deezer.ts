@@ -136,3 +136,8 @@ export async function getArtistInfo(artistId: string): Promise<DeezerArtist> {
   const data = await request<{ artist: DeezerArtist }>({ action: 'artist-info', artistId })
   return data.artist
 }
+
+export async function searchDeezerAlbums(query: string): Promise<DeezerAlbum[]> {
+  const data = await request<{ albums: DeezerAlbum[] }>({ action: 'search-albums', q: query })
+  return data.albums
+}

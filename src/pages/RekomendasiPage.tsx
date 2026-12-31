@@ -3,9 +3,9 @@ import { AlbumCard } from '../components/AlbumCard'
 import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
 import { IconArrowLeft, IconBookmark, IconNote, IconRefresh } from '../components/Icons'
-import { getArtistTopAlbums, getGenreTopAlbums, getSimilarArtists, type DeezerAlbum } from '../lib/deezer'
+import { getArtistTopAlbums, getArtistTopAlbumsByName, getGenreTopAlbums, getSimilarArtists, type DeezerAlbum } from '../lib/deezer'
 import { deezerToCatalog, matchMany, withSearchLink, type CatalogAlbum } from '../lib/catalog'
-import { getTopArtists } from '../lib/spotifyApi'
+import { getTopArtists, getTopTracks } from '../lib/spotifyApi'
 import { AuthError, hasStoredSession, startLogin } from '../lib/spotifyAuth'
 import { forgetSavedAlbum, readLibrary, readSavedItems, rememberSavedAlbum, toggleSaved } from '../lib/storage'
 import { haptic, showToast } from '../lib/toast'
@@ -31,6 +31,30 @@ function shuffle<T>(items: T[]): T[] {
 }
 
 const GENRES = ['Pop', 'Rock', 'Hip Hop', 'R&B', 'Alternative', 'Electro', 'Folk', 'Jazz', 'Metal', 'Soul & Funk', 'Reggae', 'Blues']
+const SEEN_KEY = 'side-two:seen-recommendations'
+
+function readSeen(): string[] {
+  try {
+    const raw = localStorage.getItem(SEEN_KEY)
+    if (!raw) return []
+    const parsed: unknown = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+function writeSeen(ids: string[]): void {
+  try {
+    localStorage.setItem(SEEN_KEY, JSON.stringify([...new Set(ids)].slice(-200)))
+  } catch {
+    // abaikan
+  }
+}
+
+function genreKey(value: string | null | undefined): string {
+  return (value ?? '').trim().toLowerCase()
+}
 
 export function RekomendasiPage() {
   const [loggedIn] = useState(() => hasStoredSession())
@@ -64,9 +88,26 @@ export function RekomendasiPage() {
     let cancelled = false
     ;(async () => {
       try {
-        const top = await getTopArtists(10)
+        const [medium, longTerm, tracks] = await Promise.all([
+          getTopArtists(15, 'medium_term').catch(() => []),
+          getTopArtists(10, 'long_term').catch(() => []),
+          getTopTracks(10, 'medium_term').catch(() => []),
+        ])
         if (cancelled) return
-        setArtists(top.map((artist) => artist.name))
+        const names: string[] = []
+        const seenNames = new Set<string>()
+        const add = (value: string | undefined | null) => {
+          const name = (value ?? '').trim()
+          if (!name) return
+          const key = name.toLowerCase()
+          if (seenNames.has(key)) return
+          seenNames.add(key)
+          names.push(name)
+        }
+        medium.forEach((artist) => add(artist.name))
+        longTerm.forEach((artist) => add(artist.name))
+        tracks.forEach((track) => add(track.artists?.[0]?.name))
+        setArtists(names)
       } catch (err) {
         if (cancelled) return
         if (isExpired(err)) setError(describeError(err))
@@ -91,54 +132,119 @@ export function RekomendasiPage() {
     setLoading(true)
     setError(null)
     try {
-      const seeds = shuffle(artistNames).slice(0, 3)
-      const groups = await Promise.all(
-        seeds.map(async (artist) => {
-          try {
-            const similar = shuffle(await getSimilarArtists(artist)).slice(0, 2)
-            const albumLists = await Promise.all(
-              similar.map(async (item) => {
+      const build = async (ignoreSeen: boolean): Promise<Shelf[]> => {
+        const seeds = shuffle(artistNames).slice(0, 6)
+        const groups = await Promise.all(
+          seeds.map(async (artist) => {
+            try {
+              const similar = shuffle(await getSimilarArtists(artist)).slice(0, 2)
+              const albumLists = await Promise.all(
+                similar.map(async (item) => {
+                  try {
+                    const albums = await getArtistTopAlbums({ id: item.id, name: item.name })
+                    return shuffle(albums.slice(0, 4)).map((album) => ({ ...album, artist: album.artist || item.name }))
+                  } catch {
+                    return []
+                  }
+                }),
+              )
+              let raw = shuffle(albumLists.flat())
+              if (raw.length === 0) {
                 try {
-                  const albums = await getArtistTopAlbums({ id: item.id, name: item.name })
-                  return shuffle(albums.slice(0, 4)).map((album) => ({ ...album, artist: album.artist || item.name }))
+                  const own = await getArtistTopAlbumsByName(artist)
+                  raw = own.slice(0, 4).map((album) => ({ ...album, artist: album.artist || artist }))
                 } catch {
-                  return []
+                  raw = []
                 }
-              }),
-            )
-            const unique: DeezerAlbum[] = []
-            const seen = new Set<string>()
-            for (const album of shuffle(albumLists.flat())) {
-              const key = `${album.id || album.title}|${album.artist}`
-              if (seen.has(key)) continue
-              seen.add(key)
-              unique.push(album)
+              }
+              const unique: DeezerAlbum[] = []
+              const seenKey = new Set<string>()
+              for (const album of raw) {
+                const key = `${album.id || album.title}|${album.artist}`
+                if (seenKey.has(key)) continue
+                seenKey.add(key)
+                unique.push(album)
+              }
+              return { artist, raw: unique }
+            } catch {
+              return { artist, raw: [] as DeezerAlbum[] }
             }
-            const matched = await matchMany(unique.slice(0, 6), 6)
-            return { artist, albums: matched }
-          } catch {
-            return { artist, albums: [] as CatalogAlbum[] }
+          }),
+        )
+        if (seqRef.current !== seq) return []
+        const lib = readLibrary()
+        const excluded = new Set([...lib.heard, ...lib.disliked])
+        const seenIds = new Set(ignoreSeen ? [] : readSeen())
+        const usedAlbumIds = new Set<string>()
+        const usedSpotifyIds = new Set<string>()
+        const usedArtistNames = new Set<string>()
+        const usedGenres = new Set<string>()
+        const nextShelves: Shelf[] = []
+        for (const group of groups) {
+          if (nextShelves.length >= 3) break
+          const seedKey = group.artist.trim().toLowerCase()
+          const candidateRaw = group.raw.filter((album) => {
+            const dzId = `dz:${album.id}`
+            if (excluded.has(dzId)) return false
+            if (!ignoreSeen && seenIds.has(dzId)) return false
+            const artistKey = (album.artist ?? '').trim().toLowerCase()
+            if (usedArtistNames.has(artistKey)) return false
+            return true
+          })
+          if (candidateRaw.length === 0) continue
+          const pickedRaw: DeezerAlbum[] = []
+          const shelfArtists = new Set<string>()
+          for (const album of candidateRaw) {
+            const artistKey = (album.artist ?? '').trim().toLowerCase()
+            if (shelfArtists.has(artistKey)) continue
+            shelfArtists.add(artistKey)
+            pickedRaw.push(album)
+            if (pickedRaw.length >= 6) break
           }
-        }),
-      )
-      if (seqRef.current !== seq) return
-      const lib = readLibrary()
-      const excluded = new Set([...lib.heard, ...lib.disliked])
-      const nextShelves: Shelf[] = []
-      for (const group of groups) {
-        const albums = group.albums.filter((album) => {
-          if (excluded.has(album.id)) return false
-          if (album.spotifyId && excluded.has(album.spotifyId)) return false
-          return true
-        })
-        if (albums.length === 0) continue
-        nextShelves.push({
-          artist: group.artist,
-          reason: `Karena kamu mendengarkan ${group.artist}`,
-          albums,
-        })
+          const matched = await matchMany(pickedRaw, 6)
+          if (seqRef.current !== seq) return []
+          const uniqueAlbums: CatalogAlbum[] = []
+          for (const album of matched) {
+            if (usedAlbumIds.has(album.id)) continue
+            if (album.spotifyId && usedSpotifyIds.has(album.spotifyId)) continue
+            if (excluded.has(album.id)) continue
+            const artistKey = (album.artists[0] ?? '').trim().toLowerCase()
+            if (usedArtistNames.has(artistKey)) continue
+            usedAlbumIds.add(album.id)
+            if (album.spotifyId) usedSpotifyIds.add(album.spotifyId)
+            usedArtistNames.add(artistKey)
+            uniqueAlbums.push(album)
+          }
+          if (uniqueAlbums.length === 0) continue
+          const genreCounts = new Map<string, number>()
+          for (const album of uniqueAlbums) {
+            const key = genreKey(album.genre)
+            if (key) genreCounts.set(key, (genreCounts.get(key) ?? 0) + 1)
+          }
+          const topGenre = [...genreCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''
+          if (topGenre && usedGenres.has(topGenre)) continue
+          if (topGenre) usedGenres.add(topGenre)
+          usedArtistNames.add(seedKey)
+          nextShelves.push({
+            artist: group.artist,
+            reason: `Karena kamu mendengarkan ${group.artist}`,
+            albums: uniqueAlbums,
+          })
+        }
+        return nextShelves
       }
+      let nextShelves = await build(false)
+      if (seqRef.current !== seq) return
+      if (nextShelves.length === 0) {
+        writeSeen([])
+        nextShelves = await build(true)
+      }
+      if (seqRef.current !== seq) return
       setShelves(nextShelves)
+      const shownIds = nextShelves.flatMap((shelf) =>
+        shelf.albums.flatMap((album) => (album.spotifyId ? [album.id, album.spotifyId] : [album.id])),
+      )
+      writeSeen([...readSeen(), ...shownIds])
     } catch (err) {
       if (seqRef.current !== seq) return
       setError(isExpired(err) ? describeError(err) : 'Rekomendasi belum bisa dimuat.')
