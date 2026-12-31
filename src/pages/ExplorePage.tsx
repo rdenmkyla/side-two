@@ -1,58 +1,21 @@
-﻿import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { AlbumCard } from '../components/AlbumCard'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
-import { IconArrowLeft, IconClose, IconSearch } from '../components/Icons'
-import { deezerToCatalog, matchMany, withSearchLink, type CatalogAlbum } from '../lib/catalog'
+import { IconArrowLeft, IconArrowUpRight, IconClose, IconNote, IconSearch } from '../components/Icons'
+import { deezerToCatalog, withSearchLink, type CatalogAlbum } from '../lib/catalog'
 import {
-  getArtistDetails,
+  getArtistPage,
   searchArtists,
-  searchDeezerAlbums,
+  type ArtistPageData,
+  type DeezerAlbum,
   type DeezerArtist,
-  type DeezerRelatedArtist,
+  type SimilarArtistInfo,
 } from '../lib/deezer'
-import { forgetSavedAlbum, readSavedItems, rememberSavedAlbum, toggleSaved } from '../lib/storage'
+import { getTopArtists, type SpotifyArtist } from '../lib/spotifyApi'
+import { hasStoredSession } from '../lib/spotifyAuth'
+import { markHeard, readStore, removeEntry, restoreEntry, toggleQueued } from '../lib/storage'
+import { useOverlayBack } from '../lib/useBack'
 import { haptic, showToast } from '../lib/toast'
-
-const SEARCH_HISTORY_KEY = 'side-two:search-history'
-
-type RecentSearch =
-  | { type: 'artist'; artist: DeezerArtist }
-  | { type: 'album'; album: CatalogAlbum }
-
-function readRecent(): RecentSearch[] {
-  try {
-    const raw = localStorage.getItem(SEARCH_HISTORY_KEY)
-    if (!raw) return []
-    const parsed: unknown = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return []
-    return parsed.filter((item): item is RecentSearch => {
-      if (!item || typeof item !== 'object') return false
-      const entry = item as { type?: string; artist?: DeezerArtist; album?: CatalogAlbum }
-      if (entry.type === 'artist') {
-        return Boolean(entry.artist && typeof entry.artist.id === 'string' && typeof entry.artist.name === 'string')
-      }
-      if (entry.type === 'album') {
-        return Boolean(entry.album && typeof entry.album.id === 'string' && typeof entry.album.title === 'string')
-      }
-      return false
-    })
-  } catch {
-    return []
-  }
-}
-
-function writeRecent(items: RecentSearch[]): void {
-  try {
-    localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(items.slice(0, 10)))
-  } catch {
-    // abaikan
-  }
-}
-
-function recentKey(item: RecentSearch): string {
-  return item.type === 'artist' ? `artist:${item.artist.id}` : `album:${item.album.id}`
-}
 
 function formatFans(fans: number): string {
   if (fans >= 1_000_000) return `${(fans / 1_000_000).toFixed(1).replace('.', ',')} jt pendengar`
@@ -60,79 +23,135 @@ function formatFans(fans: number): string {
   return `${fans} pendengar`
 }
 
-function errorText(err: unknown): string {
-  if (err && typeof err === 'object' && 'message' in err && typeof (err as { message?: unknown }).message === 'string') {
-    return (err as { message: string }).message
+function friendlyError(err: unknown, fallback: string): string {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    return 'Kamu sedang offline. Sambungkan internet lalu coba lagi.'
   }
-  return 'Terjadi kesalahan. Coba lagi.'
+  if (
+    err &&
+    typeof err === 'object' &&
+    'message' in err &&
+    typeof (err as { message?: unknown }).message === 'string'
+  ) {
+    const message = (err as { message: string }).message
+    if (message.length > 0 && message.length <= 120) return message
+  }
+  return fallback
+}
+
+function toCatalog(album: DeezerAlbum): CatalogAlbum {
+  return withSearchLink(deezerToCatalog(album))
+}
+
+function spotifyHrefFor(album: DeezerAlbum): string {
+  return `https://open.spotify.com/search/${encodeURIComponent(`${album.title} ${album.artist}`)}`
+}
+
+function sortNewest(albums: DeezerAlbum[]): DeezerAlbum[] {
+  return [...albums].sort((left, right) =>
+    (right.releaseDate ?? right.year ?? '').localeCompare(left.releaseDate ?? left.year ?? ''),
+  )
+}
+
+function Avatar({ name, imageUrl, large = false }: { name: string; imageUrl: string | null; large?: boolean }) {
+  const className = large ? 'avatar avatar-lg' : 'avatar'
+  if (imageUrl) {
+    return <img className={className} src={imageUrl} alt="" width={large ? 64 : 48} height={large ? 64 : 48} loading="lazy" />
+  }
+  return (
+    <span className={`${className} avatar-fallback`} aria-hidden="true">
+      {name.trim().charAt(0).toUpperCase() || '?'}
+    </span>
+  )
+}
+
+function AlbumRow({ album, onOpen }: { album: DeezerAlbum; onOpen: () => void }) {
+  const meta = [album.artist, album.year, album.kind === 'ep' ? 'EP' : 'Album'].filter(Boolean).join(' · ')
+  return (
+    <li>
+      <button className="album-row" type="button" onClick={onOpen} aria-label={`Lihat detail ${album.title} oleh ${album.artist}`}>
+        <span className="album-row-cover">
+          {album.coverUrl ? (
+            <img src={album.coverUrl} alt="" width={64} height={64} loading="lazy" />
+          ) : (
+            <IconNote size={24} />
+          )}
+        </span>
+        <span className="album-row-body">
+          <span className="album-row-title">{album.title}</span>
+          <span className="album-row-meta">{meta}</span>
+        </span>
+      </button>
+    </li>
+  )
 }
 
 export function ExplorePage() {
-  const [searchOpen, setSearchOpen] = useState(false)
+  const [loggedIn] = useState(() => hasStoredSession())
   const [query, setQuery] = useState('')
   const [searchNonce, setSearchNonce] = useState(0)
   const [searching, setSearching] = useState(false)
   const [searchError, setSearchError] = useState<string | null>(null)
   const [resultArtists, setResultArtists] = useState<DeezerArtist[]>([])
-  const [resultAlbums, setResultAlbums] = useState<CatalogAlbum[]>([])
-  const [recent, setRecent] = useState<RecentSearch[]>(() => readRecent())
+  const [topArtists, setTopArtists] = useState<SpotifyArtist[]>([])
+
   const [selected, setSelected] = useState<DeezerArtist | null>(null)
-  const [loadingDetails, setLoadingDetails] = useState(false)
-  const [detailsError, setDetailsError] = useState<string | null>(null)
-  const [savedItems, setSavedItems] = useState<CatalogAlbum[]>(() => readSavedItems())
-  const [artistCards, setArtistCards] = useState<CatalogAlbum[]>([])
-  const [relatedArtists, setRelatedArtists] = useState<DeezerRelatedArtist[]>([])
+  const [artistNonce, setArtistNonce] = useState(0)
+  const [artistLoading, setArtistLoading] = useState(false)
+  const [artistError, setArtistError] = useState<string | null>(null)
+  const [artistData, setArtistData] = useState<ArtistPageData | null>(null)
+  const [allAlbumsOpen, setAllAlbumsOpen] = useState(false)
+
+  const [store, setStore] = useState(() => readStore())
   const [detailAlbum, setDetailAlbum] = useState<CatalogAlbum | null>(null)
+
   const searchSeq = useRef(0)
-  const detailSeq = useRef(0)
-  const searchInputRef = useRef<HTMLInputElement>(null)
-  const wasSearchOpenRef = useRef(false)
+  const scrollBeforeRef = useRef(0)
 
-  const savedIds = useMemo(() => new Set(savedItems.map((item) => item.id)), [savedItems])
-
-  function refresh() {
-    setSavedItems(readSavedItems())
-  }
-
-  const remember = useCallback((item: RecentSearch) => {
-    setRecent((current) => {
-      const key = recentKey(item)
-      const next = [item, ...current.filter((entry) => recentKey(entry) !== key)].slice(0, 10)
-      writeRecent(next)
-      return next
-    })
+  const closeArtist = useCallback(() => {
+    setSelected(null)
+    setArtistData(null)
+    setArtistError(null)
+    setAllAlbumsOpen(false)
+    setArtistLoading(false)
+    const y = scrollBeforeRef.current
+    window.requestAnimationFrame(() => window.scrollTo({ top: y }))
   }, [])
 
-  function removeRecent(item: RecentSearch) {
-    setRecent((current) => {
-      const key = recentKey(item)
-      const next = current.filter((entry) => recentKey(entry) !== key)
-      writeRecent(next)
-      return next
-    })
-  }
+  const closeAlbums = useCallback(() => {
+    setAllAlbumsOpen(false)
+    window.requestAnimationFrame(() => window.scrollTo({ top: 0 }))
+  }, [])
 
-  function clearRecent() {
-    setRecent([])
-    writeRecent([])
-  }
+  const closeArtistBack = useOverlayBack(Boolean(selected), closeArtist)
+  const closeAlbumsBack = useOverlayBack(allAlbumsOpen, closeAlbums)
 
-  useLayoutEffect(() => {
-    if (searchOpen && !wasSearchOpenRef.current) {
-      searchInputRef.current?.focus({ preventScroll: true })
-    }
-    wasSearchOpenRef.current = searchOpen
-  }, [searchOpen])
-
+  // "Dari dengaranmu": maksimal 3 artis teratas Spotify jika login.
   useEffect(() => {
-    if (!searchOpen) return
+    if (!loggedIn) return
+    let cancelled = false
+    ;(async () => {
+      await Promise.resolve()
+      try {
+        const top = await getTopArtists(3, 'medium_term')
+        if (!cancelled) setTopArtists(top.slice(0, 3))
+      } catch {
+        if (!cancelled) setTopArtists([])
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [loggedIn])
+
+  // Pencarian musisi dengan debounce 300ms.
+  useEffect(() => {
     const text = query.trim()
     const seq = searchSeq.current + 1
     searchSeq.current = seq
     const timer = window.setTimeout(async () => {
       if (text.length < 2) {
         setResultArtists([])
-        setResultAlbums([])
         setSearching(false)
         setSearchError(null)
         return
@@ -140,134 +159,105 @@ export function ExplorePage() {
       setSearching(true)
       setSearchError(null)
       try {
-        const [artists, albums] = await Promise.all([
-          searchArtists(text).catch(() => [] as DeezerArtist[]),
-          searchDeezerAlbums(text).catch(() => []),
-        ])
+        const artists = await searchArtists(text)
         if (searchSeq.current !== seq) return
-        setResultArtists(artists)
-        setResultAlbums(albums.slice(0, 12).map((album) => withSearchLink(deezerToCatalog(album))))
+        setResultArtists(artists.slice(0, 12))
       } catch (err) {
         if (searchSeq.current !== seq) return
-        setSearchError(errorText(err))
+        setSearchError(friendlyError(err, 'Pencarian gagal. Coba lagi.'))
         setResultArtists([])
-        setResultAlbums([])
       } finally {
         if (searchSeq.current === seq) setSearching(false)
       }
-    }, text.length < 2 ? 0 : 320)
+    }, text.length < 2 ? 0 : 300)
     return () => window.clearTimeout(timer)
-  }, [query, searchNonce, searchOpen])
+  }, [query, searchNonce])
 
-  async function openArtist(artist: DeezerArtist, options?: { keepSearch?: boolean }) {
-    haptic(6)
-    remember({ type: 'artist', artist })
-    setSelected(artist)
-    if (!options?.keepSearch) setSearchOpen(false)
-    setDetailsError(null)
-    setArtistCards([])
-    setRelatedArtists([])
-    window.scrollTo({ top: 0 })
-    const seq = detailSeq.current + 1
-    detailSeq.current = seq
-    setLoadingDetails(true)
-    try {
-      const data = await getArtistDetails(artist.id)
-      if (detailSeq.current !== seq) return
-      const sorted = [...data.albums].sort((a, b) =>
-        (b.releaseDate ?? b.year ?? '').localeCompare(a.releaseDate ?? a.year ?? ''),
-      )
-      const own = await matchMany(sorted.slice(0, 16), 16)
-      if (detailSeq.current !== seq) return
-      own.sort((a, b) => (b.releaseDate ?? b.year ?? '').localeCompare(a.releaseDate ?? a.year ?? ''))
-      setArtistCards(own)
-      setRelatedArtists(data.relatedArtists.slice(0, 8))
-    } catch (err) {
-      if (detailSeq.current !== seq) return
-      setDetailsError(errorText(err))
-    } finally {
-      if (detailSeq.current === seq) setLoadingDetails(false)
-    }
-  }
-
-  function backFromArtist() {
-    detailSeq.current += 1
-    setSelected(null)
-    setDetailsError(null)
-    setArtistCards([])
-    setRelatedArtists([])
-    setLoadingDetails(false)
-  }
-
-  function openSearch() {
-    setSearchOpen(true)
-    setQuery('')
-    setResultArtists([])
-    setResultAlbums([])
-    setSearchError(null)
-  }
-
-  function closeSearch() {
-    searchSeq.current += 1
-    setSearchOpen(false)
-    setQuery('')
-    setResultArtists([])
-    setResultAlbums([])
-    setSearchError(null)
-    setSearching(false)
-  }
-
-  function openAlbumResult(album: CatalogAlbum) {
-    haptic(6)
-    remember({ type: 'album', album })
-    setDetailAlbum(album)
-  }
-
-  function handleSave(album: CatalogAlbum) {
-    const wasSaved = savedIds.has(album.id)
-    toggleSaved(album.id)
-    if (wasSaved) forgetSavedAlbum(album.id)
-    else rememberSavedAlbum(album)
-    refresh()
-    haptic(8)
-    showToast(wasSaved ? 'Dihapus dari koleksi' : 'Disimpan ke koleksi')
-  }
-
-  // Swipe-right from left edge to go back (detail artist / search page)
+  // Muat halaman musisi: album populer, semua album (terbaru), dua musisi mirip.
   useEffect(() => {
-    if (!selected && !searchOpen) return
-    let startX: number | null = null
-    let startY = 0
-    function onStart(event: TouchEvent) {
-      if (event.touches.length !== 1) return
-      const x = event.touches[0].clientX
-      if (x > 36) return
-      startX = x
-      startY = event.touches[0].clientY
-    }
-    function onEnd(event: TouchEvent) {
-      if (startX === null) return
-      const touch = event.changedTouches[0]
-      const dx = touch.clientX - startX
-      const dy = Math.abs(touch.clientY - startY)
-      startX = null
-      if (dx > 70 && dy < 60) {
-        if (selected) backFromArtist()
-        else if (searchOpen) closeSearch()
+    if (!selected) return
+    let cancelled = false
+    ;(async () => {
+      await Promise.resolve()
+      if (cancelled) return
+      setArtistLoading(true)
+      setArtistError(null)
+      try {
+        const data = await getArtistPage(selected.id)
+        if (cancelled) return
+        setArtistData(data)
+      } catch (err) {
+        if (cancelled) return
+        setArtistError(friendlyError(err, 'Halaman musisi belum bisa dimuat. Coba lagi.'))
+      } finally {
+        if (!cancelled) setArtistLoading(false)
       }
-    }
-    window.addEventListener('touchstart', onStart, { passive: true })
-    window.addEventListener('touchend', onEnd)
-    window.addEventListener('touchcancel', onEnd)
+    })()
     return () => {
-      window.removeEventListener('touchstart', onStart)
-      window.removeEventListener('touchend', onEnd)
-      window.removeEventListener('touchcancel', onEnd)
+      cancelled = true
     }
-  }, [selected, searchOpen])
+  }, [selected, artistNonce])
+
+  function openArtist(artist: DeezerArtist) {
+    haptic(6)
+    if (!selected) scrollBeforeRef.current = window.scrollY
+    setSelected(artist)
+    setArtistData(null)
+    setArtistError(null)
+    setAllAlbumsOpen(false)
+    setArtistNonce(0)
+    window.scrollTo({ top: 0 })
+  }
+
+  function handleTopArtist(name: string) {
+    haptic(6)
+    setQuery(name)
+    setSearchNonce((n) => n + 1)
+    window.scrollTo({ top: 0 })
+  }
+
+  function openAlbum(album: DeezerAlbum) {
+    haptic(6)
+    setDetailAlbum(toCatalog(album))
+  }
+
+  const detailEntry = detailAlbum ? store.entries[detailAlbum.id] : undefined
+  const detailQueued = detailEntry?.status === 'queued'
+  const detailHeard = detailEntry?.status === 'heard'
+
+  function handleDetailSave() {
+    if (!detailAlbum) return
+    const before = store.entries[detailAlbum.id]
+    const next = toggleQueued(detailAlbum)
+    setStore(next)
+    haptic(8)
+    if (before?.status === 'queued') {
+      showToast('Dihapus dari Antrean', {
+        actionLabel: 'Urungkan',
+        onAction: () => setStore(restoreEntry(before)),
+      })
+    } else {
+      showToast('Disimpan ke Antrean', {
+        actionLabel: 'Urungkan',
+        onAction: () => setStore(removeEntry(detailAlbum.id)),
+      })
+    }
+  }
+
+  function handleDetailHeard() {
+    if (!detailAlbum) return
+    const next = markHeard(detailAlbum)
+    setStore(next)
+    haptic(8)
+    showToast('Masuk ke Rak')
+    setDetailAlbum(null)
+  }
 
   const trimmedQuery = query.trim()
   const showResults = trimmedQuery.length >= 2
+  const sortedAlbums = artistData ? sortNewest(artistData.albums) : []
+  const artistName = selected?.name ?? ''
+  const artistFans = artistData?.artist.fans ?? selected?.fans
 
   return (
     <div className="shell">
@@ -275,275 +265,261 @@ export function ExplorePage() {
         <Brand />
       </header>
 
-      <main className="main explore">
+      <main className="main">
         {selected ? (
-          <section className="artist-detail">
-            <button className="back-btn" type="button" onClick={backFromArtist}>
-              <IconArrowLeft size={16} />
-              Kembali
-            </button>
-
-            <div className="artist-head">
-              {selected.imageUrl ? (
-                <img className="artist-avatar artist-avatar-lg" src={selected.imageUrl} alt="" width={72} height={72} />
-              ) : (
-                <span className="artist-avatar artist-avatar-lg artist-avatar-empty" aria-hidden="true" />
-              )}
-              <div>
-                <p className="eyebrow">Musisi</p>
-                <h1 className="page-title page-title-left artist-title">{selected.name}</h1>
-              </div>
-            </div>
-
-            {detailsError && (
-              <div className="notice-row" role="alert">
-                <p className="notice">{detailsError}</p>
-                <button className="btn btn-secondary btn-small" type="button" onClick={() => void openArtist(selected, { keepSearch: searchOpen })}>
-                  Coba lagi
-                </button>
-              </div>
-            )}
-
-            {loadingDetails && <p className="muted">Memuat…</p>}
-
-            {!loadingDetails && artistCards.length > 0 && (
-              <section className="detail-section" aria-labelledby="artist-albums-title">
-                <div className="section-head">
-                  <h2 className="section-title" id="artist-albums-title">
-                    Album &amp; EP
-                  </h2>
-                </div>
-                <div className="featured-grid">
-                  {artistCards.map((album, index) => (
-                    <AlbumCard
-                      key={`${album.id}-${index}`}
-                      album={album}
-                      saved={savedIds.has(album.id)}
-                      onSave={() => handleSave(album)}
-                      onDetails={() => setDetailAlbum(album)}
-                    />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {!loadingDetails && relatedArtists.length > 0 && (
-              <section className="detail-section" aria-labelledby="related-title">
-                <div className="section-head">
-                  <h2 className="section-title" id="related-title">
-                    Musisi serupa
-                  </h2>
-                </div>
-                <div className="shelf-track">
-                  {relatedArtists.map((artist) => (
-                    <button
-                      className="artist-shelf-card"
-                      key={artist.id}
-                      type="button"
-                      onClick={() =>
-                        void openArtist(
-                          { id: artist.id, name: artist.name, imageUrl: artist.imageUrl, fans: artist.fans },
-                          { keepSearch: searchOpen },
-                        )
-                      }
-                    >
-                      {artist.imageUrl ? (
-                        <img className="artist-shelf-avatar" src={artist.imageUrl} alt="" width={96} height={96} loading="lazy" />
-                      ) : (
-                        <span className="artist-shelf-avatar artist-avatar-empty" aria-hidden="true" />
-                      )}
-                      <span className="artist-shelf-name">{artist.name}</span>
-                      {typeof artist.fans === 'number' && artist.fans > 0 && (
-                        <span className="artist-shelf-meta">{formatFans(artist.fans)}</span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {!loadingDetails && artistCards.length === 0 && !detailsError && (
-              <p className="muted">Belum ada album atau EP untuk musisi ini di Deezer.</p>
-            )}
-          </section>
-        ) : searchOpen ? (
-          <section className="search-page">
-            <div className="search-top">
-              <button className="back-btn" type="button" onClick={closeSearch} aria-label="Kembali">
-                <IconArrowLeft size={16} />
+          allAlbumsOpen ? (
+            <section className="artist-view">
+              <button className="back-row" type="button" onClick={closeAlbumsBack}>
+                <IconArrowLeft size={18} />
+                Kembali
               </button>
-              <div className="search-field">
-                <IconSearch size={18} />
+              <div className="today-head">
+                <p className="eyebrow">Semua album &amp; EP</p>
+                <h1 className="page-title">{selected.name}</h1>
+              </div>
+              {sortedAlbums.length === 0 ? (
+                <div className="empty">
+                  <h2 className="empty-title">Belum ada album</h2>
+                  <p className="empty-text">Album atau EP musisi ini belum tersedia di Deezer.</p>
+                  <button className="btn btn-primary" type="button" onClick={closeAlbumsBack}>
+                    Kembali
+                  </button>
+                </div>
+              ) : (
+                <ul className="album-list" aria-label={`Semua album ${selected.name}`}>
+                  {sortedAlbums.map((album) => (
+                    <AlbumRow key={album.id} album={album} onOpen={() => openAlbum(album)} />
+                  ))}
+                </ul>
+              )}
+            </section>
+          ) : (
+            <section className="artist-view">
+              <button className="back-row" type="button" onClick={closeArtistBack}>
+                <IconArrowLeft size={18} />
+                Kembali
+              </button>
+
+              <div className="artist-head">
+                <Avatar name={selected.name} imageUrl={artistData?.artist.imageUrl ?? selected.imageUrl} large />
+                <div className="artist-head-body">
+                  <p className="eyebrow">Musisi</p>
+                  <h1 className="page-title">{selected.name}</h1>
+                  {typeof artistFans === 'number' && artistFans > 0 && (
+                    <p className="artist-fans">{formatFans(artistFans)}</p>
+                  )}
+                </div>
+              </div>
+
+              {artistLoading ? (
+                <div className="artist-loading" aria-busy="true">
+                  <div className="skeleton artist-loading-title" />
+                  <div className="card artist-loading-card">
+                    <div className="skeleton artist-loading-cover" />
+                    <div className="skeleton artist-loading-line" />
+                  </div>
+                  <div className="similar-grid">
+                    <div className="skeleton artist-loading-similar" />
+                    <div className="skeleton artist-loading-similar" />
+                  </div>
+                </div>
+              ) : artistError ? (
+                <div className="empty" role="alert">
+                  <h2 className="empty-title">Belum bisa memuat musisi</h2>
+                  <p className="empty-text">{artistError}</p>
+                  <button className="btn btn-primary" type="button" onClick={() => setArtistNonce((n) => n + 1)}>
+                    Coba lagi
+                  </button>
+                </div>
+              ) : artistData ? (
+                <>
+                  {artistData.topAlbum && (
+                    <section className="pick-section" aria-labelledby="pick-title">
+                      <h2 className="section-title" id="pick-title">Mulai dari album ini</h2>
+                      <article className="pick-card card">
+                        <button
+                          className="pick-main"
+                          type="button"
+                          onClick={() => openAlbum(artistData.topAlbum as DeezerAlbum)}
+                          aria-label={`Lihat detail ${artistData.topAlbum.title} oleh ${artistData.topAlbum.artist}`}
+                        >
+                          <span className="pick-cover">
+                            {artistData.topAlbum.coverUrl ? (
+                              <img src={artistData.topAlbum.coverUrl} alt="" width={96} height={96} loading="lazy" />
+                            ) : (
+                              <IconNote size={24} />
+                            )}
+                          </span>
+                          <span className="pick-body">
+                            <span className="pick-title">{artistData.topAlbum.title}</span>
+                            <span className="pick-meta">
+                              {[artistData.topAlbum.artist || artistName, artistData.topAlbum.year, artistData.topAlbum.kind === 'ep' ? 'EP' : 'Album']
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </span>
+                          </span>
+                        </button>
+                        <a
+                          className="btn btn-primary btn-block"
+                          href={spotifyHrefFor(artistData.topAlbum)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Buka Spotify
+                          <IconArrowUpRight size={16} />
+                        </a>
+                      </article>
+                    </section>
+                  )}
+
+                  {artistData.similar.length > 0 && (
+                    <section className="similar-section" aria-labelledby="similar-title">
+                      <h2 className="section-title" id="similar-title">Mirip dengan {artistName}</h2>
+                      <div className="similar-grid">
+                        {artistData.similar.slice(0, 2).map((similar: SimilarArtistInfo) => (
+                          <button
+                            className="similar-card card"
+                            key={similar.id}
+                            type="button"
+                            onClick={() => openArtist({ id: similar.id, name: similar.name, imageUrl: similar.imageUrl, fans: similar.fans })}
+                            aria-label={`Mirip dengan ${artistName}: ${similar.name}`}
+                          >
+                            <Avatar name={similar.name} imageUrl={similar.imageUrl} />
+                            <span className="similar-name">{similar.name}</span>
+                            {typeof similar.fans === 'number' && similar.fans > 0 && (
+                              <span className="similar-meta">{formatFans(similar.fans)}</span>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
+                  {sortedAlbums.length > 0 && (
+                    <button
+                      className="btn btn-secondary btn-block"
+                      type="button"
+                      onClick={() => {
+                        haptic(6)
+                        setAllAlbumsOpen(true)
+                        window.scrollTo({ top: 0 })
+                      }}
+                    >
+                      Lihat semua album
+                    </button>
+                  )}
+                </>
+              ) : null}
+            </section>
+          )
+        ) : (
+          <>
+            <section className="search-hero">
+              <p className="eyebrow">Cari</p>
+              <h1 className="page-title">Cari musisi</h1>
+              <div className="search-box">
+                <IconSearch size={20} />
                 <input
-                  ref={searchInputRef}
                   className="search-input"
                   type="search"
                   value={query}
-                  enterKeyHint="search"
                   onChange={(event) => setQuery(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Escape') setQuery('')
-                  }}
-                  placeholder="Musisi, album, atau EP"
-                  aria-label="Cari musisi, album, atau EP"
+                  placeholder="Nama musisi"
+                  aria-label="Cari musisi"
+                  enterKeyHint="search"
                   autoComplete="off"
                   spellCheck={false}
                 />
                 {query && (
-                  <button className="search-clear" type="button" onClick={() => setQuery('')} aria-label="Hapus pencarian">
-                    <IconClose size={15} />
+                  <button
+                    className="search-clear"
+                    type="button"
+                    onClick={() => setQuery('')}
+                    aria-label="Hapus pencarian"
+                  >
+                    <IconClose size={16} />
                   </button>
                 )}
               </div>
-            </div>
-
-            {searchError && (
-              <div className="notice-row" role="alert">
-                <p className="notice">{searchError}</p>
-                <button className="btn btn-secondary btn-small" type="button" onClick={() => setSearchNonce((n) => n + 1)}>
-                  Coba lagi
-                </button>
-              </div>
-            )}
+            </section>
 
             {showResults ? (
-              <>
-                {searching && (
-                  <p className="muted" role="status" aria-live="polite">
-                    Mencari…
-                  </p>
-                )}
-                {!searching && resultArtists.length === 0 && resultAlbums.length === 0 && !searchError && (
-                  <p className="muted" role="status" aria-live="polite">
-                    Tidak ditemukan.
-                  </p>
-                )}
-                {resultArtists.length > 0 && (
-                  <section className="search-section" aria-label="Hasil musisi">
-                    <h2 className="section-title">Musisi</h2>
-                    <ul className="artist-list">
-                      {resultArtists.map((artist) => (
-                        <li key={artist.id}>
-                          <button className="artist-row" type="button" onClick={() => void openArtist(artist, { keepSearch: true })}>
-                            {artist.imageUrl ? (
-                              <img className="artist-avatar" src={artist.imageUrl} alt="" width={48} height={48} loading="lazy" />
-                            ) : (
-                              <span className="artist-avatar artist-avatar-empty" aria-hidden="true" />
-                            )}
-                            <span className="artist-row-text">
-                              <span className="artist-row-name">{artist.name}</span>
-                              {typeof artist.fans === 'number' && artist.fans > 0 && (
-                                <span className="artist-row-meta">{formatFans(artist.fans)}</span>
-                              )}
-                            </span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                )}
-                {resultAlbums.length > 0 && (
-                  <section className="search-section" aria-label="Hasil album dan EP">
-                    <h2 className="section-title">Album &amp; EP</h2>
-                    <ul className="search-album-list">
-                      {resultAlbums.map((album) => (
-                        <li key={album.id}>
-                          <button className="search-album-row" type="button" onClick={() => openAlbumResult(album)}>
-                            {album.coverUrl ? (
-                              <img className="search-album-cover" src={album.coverUrl} alt="" width={48} height={48} loading="lazy" />
-                            ) : (
-                              <span className="search-album-cover search-album-cover-empty" aria-hidden="true" />
-                            )}
-                            <span className="artist-row-text">
-                              <span className="artist-row-name">{album.title}</span>
-                              <span className="artist-row-meta">
-                                {[album.artists.join(', '), album.year, album.kind === 'ep' ? 'EP' : 'Album'].filter(Boolean).join(' · ')}
-                              </span>
-                            </span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                )}
-              </>
-            ) : (
-              <section className="search-recent">
-                {recent.length > 0 ? (
-                  <>
-                    <div className="shelf-head">
-                      <h2 className="section-title">Pencarian terakhir</h2>
-                      <button className="text-btn" type="button" onClick={clearRecent}>
-                        Hapus semua
-                      </button>
-                    </div>
-                    <ul className="search-recent-list">
-                      {recent.map((item) => (
-                        <li className="history-item" key={recentKey(item)}>
-                          <button
-                            className="history-main"
-                            type="button"
-                            onClick={() => {
-                              if (item.type === 'artist') void openArtist(item.artist, { keepSearch: true })
-                              else openAlbumResult(item.album)
-                            }}
-                          >
-                            {item.type === 'artist' ? (
-                              item.artist.imageUrl ? (
-                                <img className="artist-avatar" src={item.artist.imageUrl} alt="" width={40} height={40} loading="lazy" />
-                              ) : (
-                                <span className="artist-avatar artist-avatar-empty" aria-hidden="true" />
-                              )
-                            ) : item.album.coverUrl ? (
-                              <img className="search-album-cover" src={item.album.coverUrl} alt="" width={40} height={40} loading="lazy" />
-                            ) : (
-                              <span className="search-album-cover search-album-cover-empty" aria-hidden="true" />
-                            )}
-                            <span className="history-text">
-                              <span className="artist-row-name">{item.type === 'artist' ? item.artist.name : item.album.title}</span>
-                              <span className="artist-row-meta">{item.type === 'artist' ? 'Musisi' : 'Album / EP'}</span>
-                            </span>
-                          </button>
-                          <button
-                            className="history-remove"
-                            type="button"
-                            onClick={() => removeRecent(item)}
-                            aria-label={`Hapus ${item.type === 'artist' ? item.artist.name : item.album.title} dari pencarian terakhir`}
-                            title="Hapus"
-                          >
-                            <IconClose size={14} />
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
+              <section className="search-results" aria-label="Hasil pencarian">
+                {searching ? (
+                  <div className="result-list" aria-busy="true">
+                    {[0, 1, 2].map((item) => (
+                      <div className="result-row result-skeleton" key={item}>
+                        <div className="skeleton result-skeleton-avatar" />
+                        <div className="result-skeleton-lines">
+                          <div className="skeleton result-skeleton-line" />
+                          <div className="skeleton result-skeleton-line result-skeleton-line-short" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : searchError ? (
+                  <div className="empty" role="alert">
+                    <h2 className="empty-title">Pencarian belum berhasil</h2>
+                    <p className="empty-text">{searchError}</p>
+                    <button className="btn btn-primary" type="button" onClick={() => setSearchNonce((n) => n + 1)}>
+                      Coba lagi
+                    </button>
+                  </div>
+                ) : resultArtists.length === 0 ? (
+                  <div className="empty">
+                    <h2 className="empty-title">Tidak ditemukan</h2>
+                    <p className="empty-text">Coba nama musisi yang lain.</p>
+                    <button className="btn btn-primary" type="button" onClick={() => setQuery('')}>
+                      Hapus pencarian
+                    </button>
+                  </div>
                 ) : (
-                  <p className="muted">Cari musisi, album, atau EP.</p>
+                  <ul className="result-list">
+                    {resultArtists.map((artist) => (
+                      <li key={artist.id}>
+                        <button className="result-row" type="button" onClick={() => openArtist(artist)}>
+                          <Avatar name={artist.name} imageUrl={artist.imageUrl} />
+                          <span className="result-body">
+                            <span className="result-name">{artist.name}</span>
+                            {typeof artist.fans === 'number' && artist.fans > 0 && (
+                              <span className="result-meta">{formatFans(artist.fans)}</span>
+                            )}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </section>
+            ) : (
+              <div className="search-start">
+                {loggedIn && topArtists.length > 0 && (
+                  <section className="dengaran-section" aria-labelledby="dengaran-title">
+                    <h2 className="section-title" id="dengaran-title">Dari dengaranmu</h2>
+                    <div className="chip-row">
+                      {topArtists.slice(0, 3).map((artist) => (
+                        <button className="chip-btn" key={artist.id} type="button" onClick={() => handleTopArtist(artist.name)}>
+                          {artist.name}
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                )}
+                <p className="search-hint">Ketik nama musisi untuk mulai.</p>
+              </div>
             )}
-          </section>
-        ) : (
-          <section className="explore-hero">
-            <p className="eyebrow">Jelajah</p>
-            <h1 className="page-title page-title-left">Cari musisi</h1>
-            <p className="lead">Cari musisi, album, atau EP.</p>
-            <button className="search-launcher" type="button" onClick={openSearch}>
-              <IconSearch size={18} />
-              <span>Cari musisi, album, atau EP</span>
-            </button>
-          </section>
+          </>
         )}
       </main>
 
       {detailAlbum && (
         <AlbumDetail
           album={detailAlbum}
-          queued={savedIds.has(detailAlbum.id)}
-          heard={false}
+          queued={detailQueued}
+          heard={detailHeard}
           onClose={() => setDetailAlbum(null)}
-          onSave={() => handleSave(detailAlbum)}
-          onHeard={() => handleSave(detailAlbum)}
+          onSave={handleDetailSave}
+          onHeard={handleDetailHeard}
         />
       )}
     </div>

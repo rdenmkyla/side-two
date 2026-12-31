@@ -1,8 +1,3 @@
-export type SimilarArtist = {
-  id: string
-  name: string
-}
-
 export type DeezerAlbum = {
   id: string
   title: string
@@ -37,18 +32,18 @@ export type DeezerArtist = {
   fans?: number
 }
 
-export type DeezerRelatedArtist = {
+export type SimilarArtistInfo = {
   id: string
   name: string
   imageUrl: string | null
   fans?: number
-  albums: DeezerAlbum[]
 }
 
-export type DeezerArtistDetails = {
+export type ArtistPageData = {
   artist: DeezerArtist
+  topAlbum: DeezerAlbum | null
   albums: DeezerAlbum[]
-  relatedArtists: DeezerRelatedArtist[]
+  similar: SimilarArtistInfo[]
 }
 
 export class DeezerError extends Error {
@@ -66,20 +61,20 @@ async function request<T>(params: Record<string, string>): Promise<T> {
   try {
     response = await fetch(`/api/deezer?${new URLSearchParams(params).toString()}`)
   } catch {
-    throw new DeezerError('Tidak dapat terhubung ke layanan rekomendasi. Periksa koneksi internet Anda.', 'NETWORK')
+    throw new DeezerError('Kamu sedang offline. Sambungkan internet lalu coba lagi.', 'NETWORK')
   }
 
   let body: unknown
   try {
     body = await response.json()
   } catch {
-    throw new DeezerError('Respons layanan rekomendasi tidak valid.', 'BAD_RESPONSE')
+    throw new DeezerError('Respons layanan tidak valid.', 'BAD_RESPONSE')
   }
 
   if (!response.ok) {
     const failure = body as { error?: string; message?: string }
     throw new DeezerError(
-      failure.message || 'Layanan rekomendasi sedang bermasalah. Coba lagi.',
+      failure.error === 'OFFLINE' ? 'Kamu sedang offline. Sambungkan internet lalu coba lagi.' : failure.message || 'Layanan sedang bermasalah. Coba lagi.',
       failure.error || 'DEEZER_ERROR',
     )
   }
@@ -87,39 +82,13 @@ async function request<T>(params: Record<string, string>): Promise<T> {
   return body as T
 }
 
-export async function getSimilarArtists(artist: string): Promise<SimilarArtist[]> {
-  const data = await request<{ artists: SimilarArtist[] }>({ action: 'similar-artists', artist })
-  return data.artists
-}
-
-export async function getArtistTopAlbums(artist: { id: string; name: string }): Promise<DeezerAlbum[]> {
-  const data = await request<{ albums: DeezerAlbum[] }>({
-    action: 'artist-albums',
-    artistId: artist.id,
-    artist: artist.name,
-  })
-  return data.albums
-}
-
-export async function getArtistTopAlbumsByName(artist: string): Promise<DeezerAlbum[]> {
-  const data = await request<{ albums: DeezerAlbum[] }>({
-    action: 'artist-albums',
-    artist,
-  })
-  return data.albums
-}
-
-export async function getGenreTopAlbums(genre: string): Promise<DeezerAlbum[]> {
-  const data = await request<{ albums: DeezerAlbum[] }>({ action: 'genre-albums', genre })
-  return data.albums
-}
 export async function searchArtists(query: string): Promise<DeezerArtist[]> {
   const data = await request<{ artists: DeezerArtist[] }>({ action: 'search-artists', q: query })
   return data.artists
 }
 
-export async function getArtistDetails(artistId: string): Promise<DeezerArtistDetails> {
-  return request<DeezerArtistDetails>({ action: 'artist-details', artistId })
+export async function getArtistPage(artistId: string): Promise<ArtistPageData> {
+  return request<ArtistPageData>({ action: 'artist-page', artistId })
 }
 
 export async function lookupAlbum(title: string, artist: string): Promise<DeezerAlbum> {
@@ -130,14 +99,4 @@ export async function lookupAlbum(title: string, artist: string): Promise<Deezer
 export async function getAlbumDetails(albumId: string): Promise<DeezerAlbumDetails> {
   const data = await request<{ album: DeezerAlbumDetails }>({ action: 'album-details', albumId })
   return data.album
-}
-
-export async function getArtistInfo(artistId: string): Promise<DeezerArtist> {
-  const data = await request<{ artist: DeezerArtist }>({ action: 'artist-info', artistId })
-  return data.artist
-}
-
-export async function searchDeezerAlbums(query: string): Promise<DeezerAlbum[]> {
-  const data = await request<{ albums: DeezerAlbum[] }>({ action: 'search-albums', q: query })
-  return data.albums
 }

@@ -95,11 +95,11 @@ type Store = { version: 2; entries: Record<string, Entry> }
 - Lolos: muat ulang tidak mengganti album; ganti tanggal mengganti album.
 
 ### Fase 5: Cari
-- [ ] Cari musisi.
-- [ ] "Mulai dari album ini": album studio paling populer dari proxy.
-- [ ] Dua musisi mirip. Label "Mirip dengan {artis}".
-- [ ] Tombol "Lihat semua album", urut tanggal terbaru.
-- [ ] Jika login, "Dari dengaranmu": maksimal 3 artis teratas Spotify sebagai tombol pencarian.
+- [x] Cari musisi.
+- [x] "Mulai dari album ini": album studio paling populer dari proxy.
+- [x] Dua musisi mirip. Label "Mirip dengan {artis}".
+- [x] Tombol "Lihat semua album", urut tanggal terbaru.
+- [x] Jika login, "Dari dengaranmu": maksimal 3 artis teratas Spotify sebagai tombol pencarian.
 - Lolos: kosong, lambat, gagal, offline punya tampilan.
 
 ### Fase 6: Catatan, Koleksi

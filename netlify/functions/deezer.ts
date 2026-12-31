@@ -697,6 +697,47 @@ async function artistAlbumsAction(url: URL): Promise<unknown> {
   return { albums: [] }
 }
 
+async function artistPage(url: URL): Promise<unknown> {
+  const artist = await resolveArtistFromParams(url)
+  if (!artist) throw new ProxyError(404, 'ARTIST_NOT_FOUND', 'Artis tidak ditemukan di Deezer.')
+  return cached(`artist-page:${artist.id}`, async () => {
+    const [popular, dated, info, related] = await Promise.all([
+      getArtistAlbums(artist, { sort: 'fans', limit: 12 }).catch(() => [] as AlbumCandidate[]),
+      getArtistAlbums(artist, { sort: 'date', limit: 40 }).catch(() => [] as AlbumCandidate[]),
+      deezerGet<RawArtist>(`/artist/${artist.id}`).catch(() => null),
+      deezerGet<{ data?: RawArtist[] }>(`/artist/${artist.id}/related?limit=2`).catch(() => ({ data: [] })),
+    ])
+    const topAlbum = popular.find((album) => album.kind === 'album') ?? popular[0] ?? null
+    const albums = (dated.length > 0 ? dated : popular)
+      .slice()
+      .sort((left, right) => (right.releaseDate ?? '').localeCompare(left.releaseDate ?? ''))
+    const similar = (related.data ?? [])
+      .map((raw) => {
+        const item = toArtist(raw)
+        if (!item || item.id === artist.id) return null
+        return {
+          id: String(item.id),
+          name: item.name,
+          imageUrl: raw.picture_medium ?? raw.picture_xl ?? null,
+          fans: artistPopularity(raw),
+        }
+      })
+      .filter((item): item is { id: string; name: string; imageUrl: string | null; fans: number } => item !== null)
+      .slice(0, 2)
+    return {
+      artist: {
+        id: String(artist.id),
+        name: artist.name,
+        imageUrl: info?.picture_medium ?? info?.picture_xl ?? null,
+        fans: info ? artistPopularity(info) : 0,
+      },
+      topAlbum,
+      albums,
+      similar,
+    }
+  })
+}
+
 async function genreAlbums(url: URL): Promise<unknown> {
   const rawGenre = getParam(url, 'genre', 60)
   if (!rawGenre) throw new ProxyError(400, 'BAD_REQUEST', 'Parameter genre wajib diisi.')
@@ -780,6 +821,8 @@ export default async function handler(request: Request): Promise<Response> {
         return json(await artistAlbumsAction(url))
       case 'genre-albums':
         return json(await genreAlbums(url))
+      case 'artist-page':
+        return json(await artistPage(url))
       default:
         return failure(400, 'BAD_REQUEST', 'Aksi tidak dikenal.')
     }
