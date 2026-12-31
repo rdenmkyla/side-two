@@ -105,7 +105,7 @@ function normalizeText(value) {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ')
     .trim()
     .replace(/\s+/g, ' ')
 }
@@ -196,10 +196,16 @@ async function writeGenresOnly() {
     artistIds: oldCatalog.artistIds ?? {},
     albums,
   }
-  const tempPath = `${CATALOG_PATH}.tmp`
-  await writeFile(tempPath, `${JSON.stringify(payload)}\n`, 'utf8')
-  await rename(tempPath, CATALOG_PATH)
-  console.log(`Genre diperluas: ${genreNames.length} genre, ${albums.length} album, ${result.tagged} album dapat tag baru (+${result.added} tag)`)
+  const { generatedAt: _oldGeneratedAt, ...oldComparable } = oldCatalog
+  const { generatedAt: _newGeneratedAt, ...newComparable } = payload
+  if (JSON.stringify(oldComparable) !== JSON.stringify(newComparable)) {
+    const tempPath = `${CATALOG_PATH}.tmp`
+    await writeFile(tempPath, `${JSON.stringify(payload)}\n`, 'utf8')
+    await rename(tempPath, CATALOG_PATH)
+    console.log(`Genre diperluas: ${genreNames.length} genre, ${albums.length} album, ${result.tagged} album dapat tag baru (+${result.added} tag)`)
+  } else {
+    console.log(`Genre tidak berubah: ${genreNames.length} genre, ${albums.length} album`)
+  }
 }
 
 async function main() {
@@ -519,9 +525,13 @@ async function main() {
     if (!existingById.has(id)) throw new Error(`Entri lama hilang: ${id}; file tidak ditulis.`)
   }
   const seenIds = new Set()
+  const seenKeys = new Set()
   for (const entry of albums) {
     if (seenIds.has(entry.id)) throw new Error(`Duplikat ID: ${entry.id}; file tidak ditulis.`)
     seenIds.add(entry.id)
+    const key = dedupeKey(entry.title, entry.artist)
+    if (seenKeys.has(key)) throw new Error(`Duplikat album: ${entry.title} - ${entry.artist}; file tidak ditulis.`)
+    seenKeys.add(key)
   }
   const failureRatio = stats.failures / Math.max(1, stats.requests + stats.failures)
   if (stats.failures > 0 && failureRatio > 0.1) {

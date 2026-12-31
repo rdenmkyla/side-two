@@ -18,7 +18,7 @@ Side Two adalah PWA album/EP generator pribadi: satu album untuk hari ini di hal
 - [x] **Find similar**: maksimal 6 album/EP dari related artists Deezer, genre sama didahulukan, album Listened dilewati, label **From similar artists**, hasil di-cache di `side-two:similar-cache`.
 - [x] Export/Import JSON: validasi ketat, merge tanpa menimpa data yang ada, file tidak valid ditolak dengan pesan; Undo setelah import.
 - [x] Migrasi aman data lama (`side-two:profile`, `side-two:v2`, `side-two:saved-items`, `side-two:search-history`, `side-two:v1`) ke `side-two:collection` tanpa menghapus kunci lama.
-- [x] PWA installable, Today + Collection + data tetap jalan offline; service worker `side-two-v38`.
+- [x] PWA installable, Today + Collection + data tetap jalan offline; service worker `side-two-v39`.
 - [x] Katalog 6.777 album/EP tanpa duplikat, 99 genre (semua terisi); tahun rilis asli untuk sumber Rolling Stone, tahun lain disembunyikan jika ragu; GitHub Action mingguan/manual menambah rilis & artis baru dari Deezer tanpa menghapus entri lama, commit hanya jika berubah dan tidak commit saat gagal.
 
 ## Bukan Cakupan

@@ -33,6 +33,11 @@ export function CollectionPage({ collection, onAddAlbum, onMoveAlbum, onRemoveAl
     return [...set].sort((left, right) => left.localeCompare(right))
   }, [collection])
 
+  const genreOptions = useMemo(() => {
+    const set = new Set<string>([...collectionGenres, ...genreFilter])
+    return [...set].sort((left, right) => left.localeCompare(right))
+  }, [collectionGenres, genreFilter])
+
   const items = collection[tab]
   const filtered = useMemo(() => {
     const q = normalizeText(query)
@@ -205,7 +210,7 @@ export function CollectionPage({ collection, onAddAlbum, onMoveAlbum, onRemoveAl
 
       {genreSheetOpen && (
         <GenreSheet
-          genres={collectionGenres}
+          genres={genreOptions}
           selected={genreFilter}
           title="Filter Collection by Genre"
           onClose={() => setGenreSheetOpen(false)}

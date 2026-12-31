@@ -57,7 +57,7 @@ export function normalizeText(value: string): string {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ')
     .trim()
     .replace(/\s+/g, ' ')
 }
@@ -81,9 +81,11 @@ const UNCERTAIN_TITLE_PATTERN =
 
 export function validYear(year: string | null | undefined): string | null {
   if (!year) return null
-  const value = Number(String(year).slice(0, 4))
+  const match = /^(\d{4})(?:\D|$)/.exec(String(year).trim())
+  if (!match) return null
+  const value = Number(match[1])
   if (!Number.isFinite(value) || value < 1900 || value > new Date().getFullYear()) return null
-  return String(value).slice(0, 4)
+  return match[1]
 }
 
 export function assessYear(
@@ -101,16 +103,15 @@ export function assessYear(
 }
 
 export async function loadAlbumPool(): Promise<Album[]> {
-  const [catalog, best] = await Promise.all([
+  const [catalog, bestResult] = await Promise.all([
     fetchJson<RawCatalog>('/catalog.json'),
-    fetchJson<RawBest>('/best.json'),
+    fetchJson<RawBest>('/best.json').catch(() => null),
   ])
   if (!catalog || !Array.isArray(catalog.albums) || catalog.albums.length === 0) {
     throw new Error('Invalid catalog')
   }
-  if (!best || !Array.isArray(best.albums)) {
-    throw new Error('Invalid best albums data')
-  }
+  const best: RawBest | null =
+    bestResult && Array.isArray(bestResult.albums) ? bestResult : { source: '', albums: [] }
 
   const byId = new Map<string, Album>()
   const byKey = new Map<string, Album>()
@@ -118,6 +119,7 @@ export async function loadAlbumPool(): Promise<Album[]> {
 
   for (const entry of catalog.albums) {
     if (!entry || typeof entry.id !== 'string' || !entry.title || !entry.artist) continue
+    if (byId.has(entry.id)) continue
     const yearInfo = assessYear(entry.title, entry.year, 'catalog')
     const album: Album = {
       id: entry.id,

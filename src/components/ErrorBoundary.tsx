@@ -24,10 +24,10 @@ export class ErrorBoundary extends Component<Props, State> {
         </header>
         <main className="main">
           <div className="state-card" role="alert">
-            <h1>Terjadi kesalahan</h1>
-            <p>Side Two gagal membuka halaman ini. Coba muat ulang.</p>
+            <h1>Something went wrong</h1>
+            <p>Side Two could not open this page. Try reloading.</p>
             <button className="btn btn-primary" type="button" onClick={() => (window.location.href = '/')}>
-              Muat ulang
+              Reload
             </button>
           </div>
         </main>

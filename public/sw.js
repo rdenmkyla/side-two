@@ -1,7 +1,8 @@
-const CACHE_NAME = 'side-two-v38'
+const CACHE_NAME = 'side-two-v39'
 const IMAGE_CACHE = 'side-two-images-v1'
 const API_CACHE = 'side-two-api-v1'
 const MAX_IMAGE_ENTRIES = 120
+const MAX_API_ENTRIES = 40
 const DATA_PATHS = new Set(['/catalog.json', '/best.json'])
 const APP_SHELL = [
   '/',
@@ -104,7 +105,7 @@ self.addEventListener('fetch', (event) => {
         if (cached) return cached
         return fetch(request)
           .then((response) => {
-            if (response.ok) {
+            if (response.ok || response.type === 'opaque') {
               const copy = response.clone()
               caches
                 .open(IMAGE_CACHE)
@@ -113,7 +114,7 @@ self.addEventListener('fetch', (event) => {
             }
             return response
           })
-          .catch(() => caches.match(request))
+          .catch(() => caches.match(request, { ignoreVary: true }))
       }),
     )
     return
@@ -125,14 +126,17 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           if (response.ok) {
             const copy = response.clone()
-            caches.open(API_CACHE).then((cache) => cache.put(request, copy))
+            caches
+              .open(API_CACHE)
+              .then((cache) => cache.put(request, copy))
+              .then(() => trimCache(API_CACHE, MAX_API_ENTRIES))
           }
           return response
         })
         .catch(async () => {
           const cached = await caches.match(request, { ignoreVary: true })
           if (cached) return cached
-          return new Response(JSON.stringify({ error: 'OFFLINE', message: 'Kamu sedang offline.' }), {
+          return new Response(JSON.stringify({ error: 'OFFLINE', message: 'You are offline.' }), {
             status: 503,
             headers: { 'content-type': 'application/json; charset=utf-8' },
           })
@@ -149,12 +153,17 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
-        .then((response) => {
+        .then(async (response) => {
           if (response.ok) {
             const copy = response.clone()
             caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy))
+            return response
           }
-          return response
+          return (
+            (await caches.match('/index.html', { ignoreVary: true })) ||
+            (await caches.match('/offline.html', { ignoreVary: true })) ||
+            response
+          )
         })
         .catch(async () => (await caches.match('/index.html', { ignoreVary: true })) || caches.match('/offline.html', { ignoreVary: true })),
     )

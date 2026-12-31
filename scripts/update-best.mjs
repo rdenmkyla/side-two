@@ -102,7 +102,7 @@ function normalizeText(value) {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ')
     .trim()
     .replace(/\s+/g, ' ')
 }
@@ -339,6 +339,11 @@ async function main() {
     // ID boleh sama dengan katalog, tapi antar entri best harus unik.
     if (ids.has(album.id)) album.id = `best:${album.rank}`
     ids.add(album.id)
+  }
+
+  const failureRatio = stats.failures / Math.max(1, stats.requests + stats.failures)
+  if (stats.failures > 0 && failureRatio > 0.1) {
+    throw new Error(`Terlalu banyak permintaan gagal (${stats.failures}); best.json tidak ditulis.`)
   }
 
   const nextComparable = JSON.stringify(albums)

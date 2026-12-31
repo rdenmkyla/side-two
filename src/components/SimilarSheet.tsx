@@ -47,14 +47,18 @@ export function SimilarSheet({ source, collection, onAdd, onClose }: Props) {
         if (cancelled) return
         setItems(albums)
         writeSimilarCache(source.id, albums)
-      } catch {
+      } catch (err) {
         if (cancelled) return
         const stale = readStaleSimilarCache(source.id)
         if (stale && stale.length > 0) {
           setItems(stale)
           setError('Showing cached results. Could not refresh from Deezer.')
         } else {
-          setError('Could not load similar artists. Check your connection and try again.')
+          setError(
+            err instanceof Error && err.message
+              ? err.message
+              : 'Could not load similar artists. Check your connection and try again.',
+          )
         }
       } finally {
         if (!cancelled) setLoading(false)

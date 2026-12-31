@@ -254,7 +254,7 @@ function normalizeName(value: string): string {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ')
     .trim()
     .replace(/\s+/g, ' ')
     .replace(/^the /, '')
@@ -333,6 +333,10 @@ async function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
   if (hit && hit.expiresAt > now) return hit.payload as T
   const payload = await load()
   cache.set(key, { expiresAt: Date.now() + CACHE_TTL_MS, payload })
+  if (cache.size > 500) {
+    const oldest = cache.keys().next().value
+    if (oldest !== undefined) cache.delete(oldest)
+  }
   return payload
 }
 
@@ -387,6 +391,7 @@ async function searchAlbumsByArtist(artistName: string): Promise<AlbumCandidate[
     const seen = new Set<string>()
     const albums: AlbumCandidate[] = []
     for (const album of data.data ?? []) {
+      if (!album || album.id === undefined || album.id === null) continue
       const kind = albumKind(album.record_type)
       if (!kind) continue
       const title = typeof album.title === 'string' ? album.title.trim() : ''
@@ -530,6 +535,7 @@ async function searchAlbumsAction(url: URL): Promise<unknown> {
     )
     const seen = new Set<string>()
     const albums = (data.data ?? []).flatMap((album) => {
+      if (!album || album.id === undefined || album.id === null) return []
       const kind = albumKind(album.record_type)
       if (!kind) return []
       const title = (album.title ?? '').trim()

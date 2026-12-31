@@ -39,6 +39,10 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
 async function proxyGet<T>(action: string, params: Record<string, string>): Promise<T> {
   let response: Response
   try {
@@ -53,8 +57,19 @@ async function proxyGet<T>(action: string, params: Record<string, string>): Prom
     throw new Error('Invalid response from Deezer.')
   }
   if (!response.ok) {
+    const code = isRecord(body) && typeof body.error === 'string' ? body.error : ''
+    if (code === 'DEEZER_RATE_LIMIT') {
+      throw new Error('Deezer rate limit reached. Please try again in a moment.')
+    }
+    if (code === 'DEEZER_UNREACHABLE' || code === 'OFFLINE') {
+      throw new Error('Could not reach Deezer. Check your connection and try again.')
+    }
+    if (code === 'DEEZER_NOT_FOUND' || code === 'ARTIST_NOT_FOUND' || code === 'ALBUM_NOT_FOUND') {
+      throw new Error('Nothing found on Deezer.')
+    }
     throw new Error('Deezer is unavailable right now. Please try again.')
   }
+  if (!isRecord(body)) throw new Error('Invalid response from Deezer.')
   return body as T
 }
 
@@ -67,9 +82,10 @@ function mapCandidate(raw: RawCandidate): Album | null {
   if (!raw || raw.id === undefined || raw.id === null) return null
   const title = typeof raw.title === 'string' ? raw.title.trim() : ''
   const artist = typeof raw.artist === 'string' ? raw.artist.trim() : ''
-  if (!title || !artist) return null
-  const id = String(raw.id)
-  const yearRaw = raw.year ?? (raw.releaseDate ? raw.releaseDate.slice(0, 4) : null)
+  const id = String(raw.id).trim()
+  if (!id || !title || !artist) return null
+  const releaseYear = raw.releaseDate ? raw.releaseDate.slice(0, 4) : null
+  const yearRaw = raw.year || releaseYear
   const yearInfo = assessYear(title, yearRaw, 'deezer')
   const genres = genreLabels(raw.genre)
   return {
@@ -90,7 +106,7 @@ function mapCandidate(raw: RawCandidate): Album | null {
 }
 
 export async function searchAlbums(query: string): Promise<Album[]> {
-  const clean = query.trim()
+  const clean = query.trim().slice(0, 100)
   if (!clean) return []
   const data = await proxyGet<{ albums?: RawCandidate[] }>('search-albums', { q: clean, limit: '20' })
   const seenId = new Set<string>()
@@ -124,7 +140,7 @@ export async function fetchSimilarAlbums(
   isListened: (album: Album) => boolean,
 ): Promise<Album[]> {
   const data = await proxyGet<{ artists?: SimilarArtist[] }>('similar-artists', {
-    artist: source.artist,
+    artist: source.artist.slice(0, 100),
     limit: '6',
   })
   const artists = (data.artists ?? []).filter((artist) => artist && artist.id && artist.name).slice(0, 5)

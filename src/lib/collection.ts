@@ -39,14 +39,22 @@ export function normalizeAlbum(raw: unknown): Album | null {
     raw.yearSource === 'rolling-stone' || raw.yearSource === 'deezer' || raw.yearSource === 'catalog'
       ? raw.yearSource
       : 'catalog'
-  const rawYear = typeof raw.year === 'string' ? validYear(raw.year) : null
+  const rawYear =
+    typeof raw.year === 'string' || typeof raw.year === 'number' ? validYear(String(raw.year)) : null
   const assessed = assessYear(title, rawYear, source)
   const yearUncertain = source === 'rolling-stone' ? assessed.yearUncertain : raw.yearUncertain === true || assessed.yearUncertain
   const kind = raw.kind === 'ep' ? 'ep' : 'album'
   const genres = Array.isArray(raw.genres)
     ? [...new Set(raw.genres.filter((item): item is string => typeof item === 'string' && item.length > 0))]
     : []
-  const deezerId = typeof raw.deezerId === 'string' && raw.deezerId ? raw.deezerId : id.startsWith('dz:') ? id.slice(3) : null
+  const deezerId =
+    typeof raw.deezerId === 'string' && raw.deezerId
+      ? raw.deezerId
+      : typeof raw.deezerId === 'number'
+        ? String(raw.deezerId)
+        : id.startsWith('dz:')
+          ? id.slice(3)
+          : null
   return {
     id,
     deezerId,
@@ -88,19 +96,25 @@ export function dedupeState(state: CollectionState): CollectionState {
   return { version: 1, want, listened }
 }
 
-function parseState(value: unknown): CollectionState | null {
+function parseState(value: unknown, strict = true): CollectionState | null {
   if (!isRecord(value) || value.version !== 1) return null
   if (!Array.isArray(value.want) || !Array.isArray(value.listened)) return null
   const want: Album[] = []
   for (const item of value.want) {
     const album = normalizeAlbum(item)
-    if (!album) return null
+    if (!album) {
+      if (strict) return null
+      continue
+    }
     want.push(album)
   }
   const listened: Album[] = []
   for (const item of value.listened) {
     const album = normalizeAlbum(item)
-    if (!album) return null
+    if (!album) {
+      if (strict) return null
+      continue
+    }
     listened.push(album)
   }
   return dedupeState({ version: 1, want, listened })
@@ -118,7 +132,11 @@ function legacyAlbumFromSnapshot(raw: unknown): Album | null {
   const id = typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : ''
   if (!id || !title || !artist) return null
   const source: Album['yearSource'] = 'catalog'
-  const yearInfo = assessYear(title, typeof raw.year === 'string' ? raw.year : null, source)
+  const yearInfo = assessYear(
+    title,
+    typeof raw.year === 'string' || typeof raw.year === 'number' ? String(raw.year) : null,
+    source,
+  )
   const genres = Array.isArray(raw.genres)
     ? raw.genres.filter((item): item is string => typeof item === 'string' && item.length > 0)
     : typeof raw.genre === 'string' && raw.genre
@@ -225,9 +243,34 @@ function migrateLegacyCollection(pool: Album[]): CollectionState {
 }
 
 export function readCollection(pool: Album[]): CollectionState {
-  const raw = readJson(COLLECTION_KEY)
-  const parsed = parseState(raw)
-  if (parsed) return parsed
+  let rawText: string | null
+  try {
+    rawText = localStorage.getItem(COLLECTION_KEY)
+  } catch {
+    rawText = null
+  }
+  if (rawText) {
+    let raw: unknown
+    try {
+      raw = JSON.parse(rawText)
+    } catch {
+      raw = null
+    }
+    const parsed = parseState(raw, false)
+    if (parsed) return parsed
+    const migrated = migrateLegacyCollection(pool)
+    if (migrated.want.length > 0 || migrated.listened.length > 0) {
+      try {
+        const backupKey = `${COLLECTION_KEY}:backup`
+        if (!localStorage.getItem(backupKey)) localStorage.setItem(backupKey, rawText)
+      } catch {
+        // ignore quota errors
+      }
+      writeCollection(migrated)
+      return migrated
+    }
+    return emptyState()
+  }
   const migrated = migrateLegacyCollection(pool)
   writeCollection(migrated)
   return migrated

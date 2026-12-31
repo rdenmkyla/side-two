@@ -17,15 +17,46 @@ export function Sheet({ title, onClose, children, footer, labelledBy = 'sheet-ti
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
     document.body.style.overflow = 'hidden'
-    sheetRef.current?.focus()
+    sheetRef.current?.focus({ preventScroll: true })
     function handleKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') requestClose()
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        requestClose()
+        return
+      }
+      if (event.key !== 'Tab') return
+      const root = sheetRef.current
+      if (!root) return
+      const focusables = [
+        ...root.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ].filter((element) => element.offsetParent !== null || element === document.activeElement)
+      if (focusables.length === 0) {
+        event.preventDefault()
+        root.focus()
+        return
+      }
+      const first = focusables[0]
+      const last = focusables[focusables.length - 1]
+      const active = document.activeElement
+      if (event.shiftKey) {
+        if (active === first || active === root || !root.contains(active)) {
+          event.preventDefault()
+          last.focus()
+        }
+      } else if (active === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
     document.addEventListener('keydown', handleKey)
     return () => {
       document.removeEventListener('keydown', handleKey)
       document.body.style.overflow = previousOverflow
+      if (previousFocus && document.contains(previousFocus)) previousFocus.focus({ preventScroll: true })
     }
   }, [requestClose])
 

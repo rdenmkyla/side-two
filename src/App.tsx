@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BottomNav, type Route } from './components/BottomNav'
 import { Brand } from './components/Brand'
 import { GenreSheet } from './components/GenreSheet'
@@ -44,13 +44,14 @@ type ToastState = { id: number; message: string; undo?: () => void }
 const EMPTY_COLLECTION: CollectionState = { version: 1, want: [], listened: [] }
 
 function normalizePath(raw: string, replace = false): string {
-  const path = raw === '/collection' ? '/collection' : '/'
+  const clean = raw.replace(/\/+$/, '') || '/'
+  const path = clean === '/collection' ? '/collection' : '/'
   if (replace && path !== raw) window.history.replaceState({}, '', path)
   return path
 }
 
 export default function App() {
-  const [date] = useState(() => new Date())
+  const [date, setDate] = useState(() => new Date())
   const [path, setPath] = useState(() => normalizePath(window.location.pathname, true))
   const [pool, setPool] = useState<Album[] | null>(null)
   const [loading, setLoading] = useState(true)
@@ -64,14 +65,37 @@ export default function App() {
   const [genreSheetOpen, setGenreSheetOpen] = useState(false)
   const [toast, setToast] = useState<ToastState | null>(null)
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
+  const pathRef = useRef(path)
+  const toastIdRef = useRef(0)
+
+  useEffect(() => {
+    pathRef.current = path
+  }, [path])
 
   useEffect(() => {
     const handlePop = () => {
-      setPath(normalizePath(window.location.pathname, true))
+      const next = normalizePath(window.location.pathname, true)
+      if (pathRef.current === next) return
+      pathRef.current = next
+      setPath(next)
       window.scrollTo({ top: 0 })
     }
     window.addEventListener('popstate', handlePop)
     return () => window.removeEventListener('popstate', handlePop)
+  }, [])
+
+  useEffect(() => {
+    const syncDate = () => {
+      setDate((previous) => (dateKeyLocal(previous) === dateKeyLocal(new Date()) ? previous : new Date()))
+    }
+    const timer = window.setInterval(syncDate, 60_000)
+    document.addEventListener('visibilitychange', syncDate)
+    window.addEventListener('focus', syncDate)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', syncDate)
+      window.removeEventListener('focus', syncDate)
+    }
   }, [])
 
   useEffect(() => {
@@ -148,7 +172,8 @@ export default function App() {
   }, [])
 
   const showToast = useCallback((message: string, undo?: () => void) => {
-    setToast({ id: Date.now(), message, undo })
+    toastIdRef.current += 1
+    setToast({ id: toastIdRef.current, message, undo })
   }, [])
 
   const currentAlbum = history[index] ?? null
@@ -170,9 +195,10 @@ export default function App() {
       const next = route === 'collection' ? '/collection' : '/'
       if (next === path) return
       window.history.pushState({}, '', next)
+      pathRef.current = next
       setPath(next)
       window.scrollTo({ top: 0 })
-      if (route === 'today' && pool && currentAlbum && inListened(collection, currentAlbum)) {
+      if (route === 'today' && pool && (!currentAlbum || inListened(collection, currentAlbum))) {
         const nextDaily = chooseDailyAlbum(pool, date, selectedGenres, collection)
         setHistory(nextDaily.album ? [nextDaily.album] : [])
         setIndex(0)
@@ -183,7 +209,7 @@ export default function App() {
   )
 
   function applyGenres(genres: string[]) {
-    const clean = genres.filter((genre) => allGenres.includes(genre))
+    const clean = [...new Set(genres.filter((genre) => genreOptions.includes(genre)))]
     setSelectedGenres(clean)
     writeGenreFilter(clean)
     setGenreSheetOpen(false)
@@ -211,6 +237,10 @@ export default function App() {
   function handleSave() {
     if (!currentAlbum) return
     const previous = collection
+    if (inListened(previous, currentAlbum)) {
+      showToast('Already in Listened')
+      return
+    }
     const wasSaved = inWant(previous, currentAlbum)
     const next = toggleWant(previous, currentAlbum)
     commitCollection(next)
@@ -412,7 +442,12 @@ export default function App() {
         <header className="topbar">
           <Brand />
           {route === 'today' ? (
-            <button className="tool-btn genre-tool" type="button" onClick={() => setGenreSheetOpen(true)}>
+            <button
+              className="tool-btn genre-tool"
+              type="button"
+              onClick={() => setGenreSheetOpen(true)}
+              disabled={!pool || loading}
+            >
               <IconFilter size={16} />
               <span>Genre</span>
               {genreCount > 0 ? <span className="tool-count">{genreCount}</span> : null}

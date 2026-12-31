@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { CoverArt } from './CoverArt'
 import { IconPlus, IconSearch } from './Icons'
 import { Sheet } from './Sheet'
@@ -19,23 +19,33 @@ export function AddAlbumSheet({ collection, onAdd, onClose }: Props) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [searched, setSearched] = useState(false)
+  const requestRef = useRef(0)
+
+  useEffect(() => {
+    return () => {
+      requestRef.current += 1
+    }
+  }, [])
 
   async function handleSearch(event: FormEvent) {
     event.preventDefault()
     const clean = query.trim()
-    if (!clean) return
+    if (!clean || loading) return
+    const requestId = ++requestRef.current
     setLoading(true)
     setError(null)
     try {
       const albums = await searchAlbums(clean)
+      if (requestRef.current !== requestId) return
       setResults(albums)
       setSearched(true)
     } catch (err) {
+      if (requestRef.current !== requestId) return
       setError(err instanceof Error ? err.message : 'Could not search Deezer. Please try again.')
       setResults([])
       setSearched(true)
     } finally {
-      setLoading(false)
+      if (requestRef.current === requestId) setLoading(false)
     }
   }
 
@@ -119,7 +129,7 @@ export function AddAlbumSheet({ collection, onAdd, onClose }: Props) {
             )
           })}
         </ul>
-      ) : searched ? (
+      ) : searched && !error ? (
         <div className="sheet-state">
           <h3>No albums found</h3>
           <p>Try another title or artist name.</p>
