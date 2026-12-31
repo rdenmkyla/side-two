@@ -10,7 +10,7 @@ Generator album & EP dari berbagai genre. Buka aplikasi, dapat satu album atau E
 
 ## Katalog
 
-`public/catalog.json` berisi katalog album & EP dari Deezer: 40 genre alfabetis, dengan `year`, `kind`, `nbTracks`, dan `duration` dari API Deezer. Katalog bertambah otomatis lewat `scripts/update-catalog.mjs` yang mengambil chart per genre, rilis baru, dan album artis yang sudah ada; single dan duplikat dibuang; entri lama dan ID lama dipertahankan. Skrip yang sama membuat `public/schedule.json` (60 hari ke depan, tanpa ulang dalam 365 hari, genre diselingi). GitHub Actions menjalankannya tiap Senin dan bisa dijalankan manual; commit hanya jika ada perubahan.
+`public/catalog.json` berisi 3.025 album & EP dari Deezer (2.515 album, 510 EP) dalam 40 genre alfabetis, dengan `year`, `kind`, `nbTracks`, dan `duration` dari API Deezer. Katalog bertambah otomatis lewat `scripts/update-catalog.mjs` yang mengambil chart per genre, rilis baru, dan album artis yang sudah ada; single dan duplikat dibuang; entri lama dan ID lama dipertahankan. Skrip yang sama membuat `public/schedule.json` (60 hari ke depan, tanpa ulang dalam 365 hari, genre diselingi). GitHub Actions menjalankannya tiap Senin dan bisa dijalankan manual; commit hanya jika ada perubahan.
 
 ## Menjalankan lokal
 
@@ -39,5 +39,5 @@ Data pengguna di `localStorage` tidak dihapus:
 
 - Vite, React 19, TypeScript, CSS murni.
 - Font Nunito di-host lokal di `public/fonts/`.
-- PWA: `public/manifest.webmanifest`, service worker `public/sw.js` (network-first untuk `catalog.json` dan `schedule.json`, cache cadangan), halaman offline `public/offline.html`.
+- PWA: `public/manifest.webmanifest`, service worker `public/sw.js` (cache `side-two-v27`, network-first untuk `catalog.json` dan `schedule.json`, cache cadangan), halaman offline `public/offline.html`.
 - Deploy Vercel; push ke `main` otomatis deploy.

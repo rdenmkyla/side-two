@@ -16,7 +16,7 @@
 - `node scripts/update-catalog.mjs` — perbarui katalog + jadwal dari Deezer
 
 ## Arsitektur
-- `public/catalog.json` — katalog album & EP Deezer per genre (year, kind, nbTracks, duration).
+- `public/catalog.json` — katalog 3.025 album & EP Deezer per 40 genre (year, kind, nbTracks, duration).
 - `public/schedule.json` — jadwal album harian 60 hari ke depan.
 - `scripts/update-catalog.mjs` — pembaruan katalog dari Deezer (chart genre, rilis baru, album artis lama) + pembuat jadwal.
 - `.github/workflows/update-catalog.yml` — jadwal Senin + manual.
@@ -35,4 +35,4 @@
 - Setelah perubahan: build + lint + tes manual di browser + commit.
 
 ## Catatan Tes
-- Rombak v4 — generator album harian: Beranda satu layar (logo+tanggal, filter Semua/Album/EP diingat, cover, info, alasan, Buka Spotify, Lewati, Sebelumnya, Riwayat 7 hari); Cari/Koleksi/Catatan/kartu bagikan/navbar dihapus; alamat lama diarahkan ke `/`; katalog + jadwal otomatis via GitHub Actions; SW `side-two-v27` + network-first `catalog.json`/`schedule.json`.
+- Rombak v4 (31 Des 2026) — generator album harian: Beranda satu layar 360x640 tanpa gulir (logo+tanggal, filter Semua/Album/EP diingat, cover, info, alasan dari tahun/genre/jumlah lagu/durasi, Buka Spotify, Lewati acak, Sebelumnya, panel Riwayat 7 hari); Cari/Koleksi/Catatan/kartu bagikan/navbar dihapus; alamat lama diarahkan ke `/`; katalog 40 genre / 3.025 album & EP (1.446 lama + 1.579 baru; year/kind/nbTracks/duration lengkap) + `schedule.json` 60 hari (genre diselingi, tanpa ulang <365 hari); workflow `.github/workflows/update-catalog.yml` (Senin + manual); SW `side-two-v27` + network-first `catalog.json`/`schedule.json`.
