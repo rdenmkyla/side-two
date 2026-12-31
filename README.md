@@ -28,4 +28,4 @@ npm.cmd run dev
 
 Open `http://127.0.0.1:5173`. Other commands: `npm.cmd run build`, `npm.cmd run lint`, `npm.cmd run preview`, `node scripts/update-catalog.mjs`, `node scripts/update-best.mjs`.
 
-Service worker `public/sw.js` uses cache `side-two-v29` with network-first for `catalog.json`, `schedule.json`, and `best.json`. Push to `main` deploys to Vercel.
+Service worker `public/sw.js` uses cache `side-two-v30` with network-first for `catalog.json`, `schedule.json`, and `best.json`. Push to `main` deploys to Vercel.

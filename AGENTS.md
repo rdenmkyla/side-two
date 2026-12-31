@@ -38,4 +38,4 @@
 - Setelah perubahan: build + lint + tes manual di browser + commit.
 
 ## Catatan Tes
-- Rombak v6 (31 Des 2026) - UI bahasa Inggris profesional; For You 3 aksi (Like/Queue/Add to Collection) + Confirm, tanpa alasan, muat 360x640 tanpa scroll vertikal; halaman detail album `/album/:id` dengan metadata + tracklist + Spotify; Best dengan filter genre + Confirm dan urutan skor personal; halaman You dengan genre + koleksi Queue/Collection/Liked + Confirm; animasi boot & interaksi; SW `side-two-v29`. Tes lokal 41/41 lolos.
+- Rombak v7 (31 Des 2026) - tampilan dipadatkan (grid Best 3 kolom, ukuran teks/cover lebih kecil, jarak rapat); For You punya tombol Back/Next + indikator posisi; boot screen & animasi; UI bahasa Inggris profesional; For You 3 aksi (Like/Queue/Add to Collection) + Confirm, tanpa alasan, muat 360x640 tanpa scroll vertikal; halaman detail album `/album/:id` dengan metadata + tracklist + Spotify; Best dengan filter genre + Confirm dan urutan skor personal; halaman You dengan genre + koleksi Queue/Collection/Liked + Confirm; animasi boot & interaksi; SW `side-two-v30`. Tes lokal 41/41 lolos.

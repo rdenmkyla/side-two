@@ -1,6 +1,7 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { AlbumActionButtons, type AlbumAction } from '../components/AlbumActionButtons'
 import { CoverArt } from '../components/CoverArt'
+import { IconArrowLeft, IconArrowRight } from '../components/Icons'
 import { albumMeta } from '../lib/format'
 import {
   hasTaste,
@@ -19,12 +20,27 @@ type Props = {
 }
 
 export function ForYouPage({ library, profile, date, onOpenAlbum, onAction }: Props) {
+  const [index, setIndex] = useState(0)
   const recommendations = useMemo(() => recommendAlbums(library, profile, date, 12), [library, profile, date])
-  const hero = recommendations[0]
-  const upNext = recommendations.slice(1, 9)
+  const total = recommendations.length
+  const currentIndex = total === 0 ? 0 : Math.min(index, total - 1)
+  const hero = recommendations[currentIndex]
+  const upNext = useMemo(() => {
+    if (total <= 1) return []
+    const ordered = [...recommendations.slice(currentIndex + 1), ...recommendations.slice(0, currentIndex)]
+    return ordered.slice(0, 8)
+  }, [recommendations, currentIndex, total])
   const likedSet = useMemo(() => new Set(profile.liked), [profile.liked])
   const queueSet = useMemo(() => new Set(profile.queue), [profile.queue])
   const collectionSet = useMemo(() => new Set(profile.collection), [profile.collection])
+
+  function goBack() {
+    setIndex(Math.max(0, currentIndex - 1))
+  }
+
+  function goNext() {
+    setIndex(Math.min(total - 1, currentIndex + 1))
+  }
 
   return (
     <section className="page-section" aria-labelledby="for-you-title">
@@ -55,9 +71,9 @@ export function ForYouPage({ library, profile, date, onOpenAlbum, onAction }: Pr
                 coverUrl={hero.album.coverUrl}
                 title={hero.album.title}
                 className="hero-cover"
-                width={140}
-                height={140}
-                iconSize={32}
+                width={96}
+                height={96}
+                iconSize={26}
                 eager
               />
               <span className="hero-body">
@@ -67,12 +83,27 @@ export function ForYouPage({ library, profile, date, onOpenAlbum, onAction }: Pr
                 <span className="hero-meta">{albumMeta(hero.album)}</span>
               </span>
             </button>
+
             <AlbumActionButtons
               liked={likedSet.has(hero.album.id)}
               queued={queueSet.has(hero.album.id)}
               collected={collectionSet.has(hero.album.id)}
               onAction={(action) => onAction(hero.album, action)}
             />
+
+            <div className="pager-row">
+              <button className="btn btn-secondary pager-btn" type="button" onClick={goBack} disabled={currentIndex === 0}>
+                <IconArrowLeft size={14} />
+                Back
+              </button>
+              <span className="pager-count" aria-live="polite">
+                {currentIndex + 1} of {total}
+              </span>
+              <button className="btn btn-secondary pager-btn" type="button" onClick={goNext} disabled={currentIndex >= total - 1}>
+                Next
+                <IconArrowRight size={14} />
+              </button>
+            </div>
           </article>
 
           {upNext.length > 0 && (
@@ -82,8 +113,8 @@ export function ForYouPage({ library, profile, date, onOpenAlbum, onAction }: Pr
                 <span className="muted small">Tap an album to open it</span>
               </div>
               <ul className="h-scroll">
-                {upNext.map((item, index) => (
-                  <li key={item.album.id} style={{ animationDelay: `${Math.min(index, 7) * 35}ms` }} className="h-item">
+                {upNext.map((item, tileIndex) => (
+                  <li key={item.album.id} style={{ animationDelay: `${Math.min(tileIndex, 7) * 30}ms` }} className="h-item">
                     <button
                       className="tile"
                       type="button"
@@ -95,8 +126,8 @@ export function ForYouPage({ library, profile, date, onOpenAlbum, onAction }: Pr
                           coverUrl={item.album.coverUrl}
                           title={item.album.title}
                           className="tile-cover"
-                          width={120}
-                          height={120}
+                          width={88}
+                          height={88}
                         />
                         {item.album.bestRank ? <span className="tile-rank">#{item.album.bestRank}</span> : null}
                       </span>

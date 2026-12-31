@@ -21,4 +21,4 @@ Simpel, hangat, profesional. Latar krem `#f7f5f0`, navy `#14233b`, biru `#27446b
 - Semua interaksi memakai transisi 150-280ms dengan easing halus; boot screen beranimasi; konten masuk bertahap; bottom sheet dan dialog slide/scale; tombol mengecil saat ditekan; hormati `prefers-reduced-motion`.
 
 ## PWA
-- `theme_color` `#f7f5f0`; manifest bahasa Inggris; service worker `side-two-v29`; halaman offline `public/offline.html`; network-first `catalog.json`, `schedule.json`, `best.json`.
+- `theme_color` `#f7f5f0`; manifest bahasa Inggris; service worker `side-two-v30`; halaman offline `public/offline.html`; network-first `catalog.json`, `schedule.json`, `best.json`.
