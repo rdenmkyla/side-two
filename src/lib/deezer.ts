@@ -100,3 +100,8 @@ export async function getAlbumDetails(albumId: string): Promise<DeezerAlbumDetai
   const data = await request<{ album: DeezerAlbumDetails }>({ action: 'album-details', albumId })
   return data.album
 }
+
+export async function getImageDataUrl(url: string): Promise<string> {
+  const data = await request<{ dataUrl: string }>({ action: 'image', url })
+  return data.dataUrl
+}

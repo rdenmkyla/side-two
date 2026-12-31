@@ -109,10 +109,10 @@ type Store = { version: 2; entries: Record<string, Entry> }
 - Lolos: data bertahan setelah aplikasi ditutup.
 
 ### Fase 7: bagikan dan cadangan
-- [ ] Kartu 1080x1920 dengan canvas: cover, judul, artis, catatan, logo.
-- [ ] Jika cover kena CORS, ambil lewat proxy (hanya domain `dzcdn.net` dan `scdn.co`).
-- [ ] Simpan gambar atau Web Share.
-- [ ] Ekspor dan impor JSON. Validasi file. Gabung, jangan timpa.
+- [x] Kartu 1080x1920 dengan canvas: cover, judul, artis, catatan, logo.
+- [x] Jika cover kena CORS, ambil lewat proxy (hanya domain `dzcdn.net` dan `scdn.co`).
+- [x] Simpan gambar atau Web Share.
+- [x] Ekspor dan impor JSON. Validasi file. Gabung, jangan timpa.
 - Lolos: gambar tersimpan di HP; ekspor, hapus data, impor kembali utuh.
 
 ### Fase 8: rilis

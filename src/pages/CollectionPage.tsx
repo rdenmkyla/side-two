@@ -1,13 +1,17 @@
-import { useState } from 'react'
+import { useRef, useState, type ChangeEvent } from 'react'
 import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
 import { NoteSheet } from '../components/NoteSheet'
+import { ShareSheet } from '../components/ShareSheet'
 import { IconClose, IconNote } from '../components/Icons'
 import type { CatalogAlbum } from '../lib/catalog'
 import { hasStoredSession, logout } from '../lib/spotifyAuth'
 import {
+  exportStore,
+  isExportPayload,
   listEntries,
   markHeard,
+  mergeStore,
   readStore,
   removeEntry,
   restoreEntry,
@@ -18,6 +22,7 @@ import {
   type Rating,
   type Store,
 } from '../lib/storage'
+import { downloadBlob } from '../lib/share'
 import { haptic, showToast } from '../lib/toast'
 
 type Props = {
@@ -44,6 +49,9 @@ export function CollectionPage({ onBack, onExplore }: Props) {
   const [detailAlbum, setDetailAlbum] = useState<CatalogAlbum | null>(null)
   const [noteTarget, setNoteTarget] = useState<NoteTarget | null>(null)
   const [confirmId, setConfirmId] = useState<string | null>(null)
+  const [shareEntry, setShareEntry] = useState<Entry | null>(null)
+  const [importError, setImportError] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const queuedEntries = listEntries(store, 'queued')
   const heardEntries = listEntries(store, 'heard')
@@ -137,6 +145,35 @@ export function CollectionPage({ onBack, onExplore }: Props) {
   function openNoteEdit(entry: Entry) {
     haptic(6)
     setNoteTarget({ album: entry.album, mode: 'edit', entry })
+  }
+
+  function handleExport() {
+    try {
+      const blob = new Blob([exportStore()], { type: 'application/json' })
+      downloadBlob(blob, `side-two-cadangan-${new Date().toISOString().slice(0, 10)}.json`)
+      haptic(8)
+      showToast('Cadangan diekspor')
+    } catch {
+      showToast('Cadangan gagal diekspor. Coba lagi.')
+    }
+  }
+
+  async function handleImportFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    try {
+      const text = await file.text()
+      const parsed: unknown = JSON.parse(text)
+      if (!isExportPayload(parsed)) throw new Error('invalid-export')
+      const result = mergeStore(parsed)
+      setStore(result.store)
+      setImportError(null)
+      haptic(8)
+      showToast(`Cadangan digabung: ${result.added} baru, ${result.kept} sudah ada`)
+    } catch {
+      setImportError('File cadangan tidak valid. Pilih file JSON hasil ekspor Side Two.')
+    }
   }
 
   return (
@@ -254,6 +291,16 @@ export function CollectionPage({ onBack, onExplore }: Props) {
                       <button className="btn btn-secondary btn-small" type="button" onClick={() => openNoteEdit(entry)}>
                         Ubah catatan
                       </button>
+                      <button
+                        className="btn btn-secondary btn-small"
+                        type="button"
+                        onClick={() => {
+                          haptic(6)
+                          setShareEntry(entry)
+                        }}
+                      >
+                        Bagikan
+                      </button>
                     </div>
                   )}
 
@@ -277,6 +324,35 @@ export function CollectionPage({ onBack, onExplore }: Props) {
             })}
           </ul>
         )}
+
+        <section className="backup card" aria-labelledby="backup-title">
+          <h2 className="section-title" id="backup-title">Cadangan</h2>
+          <p className="backup-text">
+            Ekspor data Koleksi ke file JSON, atau gabungkan dari cadangan tanpa menimpa data yang sudah ada.
+          </p>
+          {importError && (
+            <p className="notice" role="alert">
+              {importError}
+            </p>
+          )}
+          <div className="backup-actions">
+            <button className="btn btn-secondary btn-small" type="button" onClick={handleExport}>
+              Ekspor JSON
+            </button>
+            <button className="btn btn-secondary btn-small" type="button" onClick={() => fileInputRef.current?.click()}>
+              Impor JSON
+            </button>
+            <input
+              ref={fileInputRef}
+              className="sr-only"
+              type="file"
+              accept="application/json,.json"
+              onChange={(event) => void handleImportFile(event)}
+              tabIndex={-1}
+              aria-hidden="true"
+            />
+          </div>
+        </section>
       </main>
 
       <footer className="footer">Data dari Spotify dan Deezer.</footer>
@@ -302,6 +378,10 @@ export function CollectionPage({ onBack, onExplore }: Props) {
           onSave={handleNoteSave}
           onSkip={noteTarget.mode === 'heard' ? handleNoteSkip : undefined}
         />
+      )}
+
+      {shareEntry && (
+        <ShareSheet album={shareEntry.album} note={shareEntry.note ?? ''} onClose={() => setShareEntry(null)} />
       )}
     </div>
   )

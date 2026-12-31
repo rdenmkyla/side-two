@@ -385,34 +385,13 @@ export function mergeStore(incoming: Store): { store: Store; added: number; kept
     for (const [key, raw] of Object.entries(incoming.entries)) {
       const entry: Entry = { ...raw, album: normalizeAlbum(raw.album) }
       const albumKey = entry.album.id
-      const existing = entries[albumKey] ?? entries[key]
-      if (!existing) {
-        entries[albumKey] = entry
-        added += 1
-        changed = true
+      if (entries[albumKey] || entries[key]) {
+        kept += 1
         continue
       }
-      kept += 1
-      // Gabung tanpa menimpa isi yang sudah ada.
-      const merged: Entry = { ...existing }
-      let entryChanged = false
-      if (existing.status !== 'heard' && entry.status === 'heard') {
-        merged.status = 'heard'
-        merged.heardAt = existing.heardAt ?? entry.heardAt ?? new Date().toISOString()
-        entryChanged = true
-      }
-      if (!existing.rating && entry.rating) {
-        merged.rating = entry.rating
-        entryChanged = true
-      }
-      if (!existing.note && entry.note) {
-        merged.note = entry.note.slice(0, 140)
-        entryChanged = true
-      }
-      if (entryChanged) {
-        entries[albumKey] = merged
-        changed = true
-      }
+      entries[albumKey] = entry
+      added += 1
+      changed = true
     }
     return changed
   })

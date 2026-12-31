@@ -793,6 +793,49 @@ async function genreAlbums(url: URL): Promise<unknown> {
   })
 }
 
+function allowedImageUrl(raw: string): URL | null {
+  try {
+    const parsed = new URL(raw)
+    if (parsed.protocol !== 'https:') return null
+    const host = parsed.hostname.toLowerCase()
+    const allowed =
+      host === 'dzcdn.net' ||
+      host.endsWith('.dzcdn.net') ||
+      host === 'scdn.co' ||
+      host.endsWith('.scdn.co')
+    return allowed ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+async function imageProxy(url: URL): Promise<unknown> {
+  const raw = getParam(url, 'url', 600)
+  if (!raw) throw new ProxyError(400, 'BAD_REQUEST', 'Parameter url wajib diisi.')
+  const target = allowedImageUrl(raw)
+  if (!target) throw new ProxyError(400, 'BAD_IMAGE_URL', 'Alamat gambar tidak diizinkan.')
+  return cached(`image:${target.href}`, async () => {
+    let response: Response
+    try {
+      response = await fetch(target.href, { signal: AbortSignal.timeout(8000) })
+    } catch {
+      throw new ProxyError(502, 'IMAGE_UNREACHABLE', 'Gambar tidak bisa diambil. Coba lagi.')
+    }
+    if (!response.ok) throw new ProxyError(502, 'IMAGE_FAILED', 'Gambar tidak bisa diambil. Coba lagi.')
+    const contentType = (response.headers.get('content-type') || 'image/jpeg').split(';')[0].trim().toLowerCase()
+    if (!contentType.startsWith('image/')) throw new ProxyError(400, 'BAD_IMAGE', 'Alamat bukan gambar.')
+    const buffer = await response.arrayBuffer()
+    if (buffer.byteLength > 5_000_000) throw new ProxyError(413, 'IMAGE_TOO_LARGE', 'Gambar terlalu besar.')
+    const bytes = new Uint8Array(buffer)
+    let binary = ''
+    const chunk = 0x8000
+    for (let index = 0; index < bytes.length; index += chunk) {
+      binary += String.fromCharCode(...bytes.subarray(index, index + chunk))
+    }
+    return { dataUrl: `data:${contentType};base64,${btoa(binary)}`, contentType }
+  })
+}
+
 export default async function handler(request: Request): Promise<Response> {
   if (request.method !== 'GET') {
     return failure(405, 'METHOD_NOT_ALLOWED', 'Hanya permintaan GET yang didukung.')
@@ -823,6 +866,8 @@ export default async function handler(request: Request): Promise<Response> {
         return json(await genreAlbums(url))
       case 'artist-page':
         return json(await artistPage(url))
+      case 'image':
+        return json(await imageProxy(url))
       default:
         return failure(400, 'BAD_REQUEST', 'Aksi tidak dikenal.')
     }
