@@ -57,7 +57,7 @@ function genreKey(value: string | null | undefined): string {
 }
 
 export function RekomendasiPage() {
-  const [loggedIn] = useState(() => hasStoredSession())
+  const [loggedIn, setLoggedIn] = useState(() => hasStoredSession())
   const [savedItems, setSavedItems] = useState<CatalogAlbum[]>(() => readSavedItems())
   const [loginError, setLoginError] = useState<string | null>(null)
   const [artists, setArtists] = useState<string[]>([])
@@ -89,9 +89,9 @@ export function RekomendasiPage() {
     ;(async () => {
       try {
         const [medium, longTerm, tracks] = await Promise.all([
-          getTopArtists(15, 'medium_term').catch(() => []),
-          getTopArtists(10, 'long_term').catch(() => []),
-          getTopTracks(10, 'medium_term').catch(() => []),
+          getTopArtists(15, 'medium_term'),
+          getTopArtists(10, 'long_term'),
+          getTopTracks(10, 'medium_term'),
         ])
         if (cancelled) return
         const names: string[] = []
@@ -108,10 +108,17 @@ export function RekomendasiPage() {
         longTerm.forEach((artist) => add(artist.name))
         tracks.forEach((track) => add(track.artists?.[0]?.name))
         setArtists(names)
+        if (names.length === 0) setLoading(false)
       } catch (err) {
         if (cancelled) return
-        if (isExpired(err)) setError(describeError(err))
+        if (isExpired(err)) {
+          setLoggedIn(false)
+          setLoginError(describeError(err))
+        } else {
+          setError(describeError(err))
+        }
         setArtists([])
+        setLoading(false)
       } finally {
         if (!cancelled) setArtistsLoading(false)
       }
@@ -247,7 +254,12 @@ export function RekomendasiPage() {
       writeSeen([...readSeen(), ...shownIds])
     } catch (err) {
       if (seqRef.current !== seq) return
-      setError(isExpired(err) ? describeError(err) : 'Rekomendasi belum bisa dimuat.')
+      if (isExpired(err)) {
+        setLoggedIn(false)
+        setLoginError(describeError(err))
+      } else {
+        setError('Rekomendasi belum bisa dimuat.')
+      }
       setShelves([])
     } finally {
       if (seqRef.current === seq) setLoading(false)
