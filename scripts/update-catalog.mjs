@@ -174,140 +174,10 @@ const GENRE_DEFINITIONS = [
   { name: 'Trap', query: 'trap music', aliases: ['trap', 'trap music', 'trap beat'], artists: ['Future', 'Young Thug', 'Migos', 'Gucci Mane', 'Chief Keef', 'Travis Scott', '21 Savage', 'Lil Baby'] },
 ]
 
-function pad2(value) {
-  return String(value).padStart(2, '0')
-}
-
-function dayNumberUTC(date) {
-  return Math.floor(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) / 86400000)
-}
-
-function dateKeyFromDay(dayNum) {
-  const date = new Date(dayNum * 86400000)
-  return `${date.getUTCFullYear()}-${pad2(date.getUTCMonth() + 1)}-${pad2(date.getUTCDate())}`
-}
-
-function dayFromKey(key) {
-  const [year, month, day] = key.split('-').map(Number)
-  return Math.floor(Date.UTC(year, month - 1, day) / 86400000)
-}
-
-function hashString(value) {
-  let hash = 2166136261
-  for (let index = 0; index < value.length; index += 1) {
-    hash ^= value.charCodeAt(index)
-    hash = Math.imul(hash, 16777619)
-  }
-  return hash >>> 0
-}
-
-function compareAlbums(left, right) {
-  const byTitle = left.title.localeCompare(right.title)
-  return byTitle !== 0 ? byTitle : left.id.localeCompare(right.id)
-}
-
-function buildSchedule(albums, genreOrder, oldDays, now = new Date()) {
-  const albumById = new Map(albums.map((album) => [album.id, album]))
-  for (const [date, id] of Object.entries(oldDays)) {
-    if (!albumById.has(id)) throw new Error(`Jadwal lama menunjuk album yang tidak ada: ${date} -> ${id}`)
-  }
-  const days = { ...oldDays }
-  const todayDay = dayNumberUTC(now)
-  const startDay = todayDay
-  const endDay = todayDay + 59
-  const usage = new Map()
-  const addUsage = (dayNum, id) => {
-    const list = usage.get(id) ?? []
-    list.push(dayNum)
-    usage.set(id, list)
-  }
-  const daysByNum = new Map()
-  const genreLastUsed = new Map()
-  for (const [key, id] of Object.entries(days)) {
-    const dayNum = dayFromKey(key)
-    daysByNum.set(dayNum, id)
-    addUsage(dayNum, id)
-    const album = albumById.get(id)
-    for (const genre of album?.genres ?? []) {
-      genreLastUsed.set(genre, Math.max(genreLastUsed.get(genre) ?? -Infinity, dayNum))
-    }
-  }
-  const albumsByGenre = new Map(
-    genreOrder.map((genre) => [genre, albums.filter((album) => album.genres?.includes(genre)).sort(compareAlbums)]),
-  )
-  let generated = 0
-  for (let dayNum = startDay; dayNum <= endDay; dayNum += 1) {
-    const key = dateKeyFromDay(dayNum)
-    if (days[key]) continue
-    let prevGenre = null
-    for (let back = 1; back <= 7; back += 1) {
-      const previousId = daysByNum.get(dayNum - back)
-      const previousAlbum = previousId ? albumById.get(previousId) : null
-      if (previousAlbum) {
-        prevGenre = previousAlbum.genres?.[0] ?? null
-        break
-      }
-    }
-    const isUsedRecently = (id) => {
-      const list = usage.get(id)
-      return Boolean(list && list.some((usedDay) => Math.abs(usedDay - dayNum) < 365))
-    }
-    const candidates = []
-    genreOrder.forEach((genre, index) => {
-      if (genre === prevGenre) return
-      const pool = (albumsByGenre.get(genre) ?? []).filter(
-        (album) => !isUsedRecently(album.id) && (!prevGenre || !album.genres?.includes(prevGenre)),
-      )
-      if (pool.length > 0) candidates.push({ genre, index, last: genreLastUsed.get(genre) ?? -Infinity, pool })
-    })
-    candidates.sort((left, right) => left.last - right.last || left.index - right.index)
-    let chosen = null
-    if (candidates.length > 0) {
-      const best = candidates[0]
-      chosen = best.pool[hashString(`${key}|${best.genre}`) % best.pool.length]
-    } else {
-      const fallback = albums.filter((album) => !isUsedRecently(album.id)).sort(compareAlbums)
-      if (fallback.length > 0) chosen = fallback[hashString(key) % fallback.length]
-    }
-    if (!chosen) throw new Error(`Tidak ada album tersedia untuk jadwal ${key}`)
-    days[key] = chosen.id
-    daysByNum.set(dayNum, chosen.id)
-    addUsage(dayNum, chosen.id)
-    for (const genre of chosen.genres ?? []) genreLastUsed.set(genre, dayNum)
-    generated += 1
-  }
-  const sorted = Object.fromEntries(Object.keys(days).sort().map((key) => [key, days[key]]))
-  return { days: sorted, generated }
-}
-
 function validateCatalog(catalog) {
   if (!catalog || typeof catalog !== 'object') throw new Error('catalog.json tidak valid')
   if (!Array.isArray(catalog.albums)) throw new Error('catalog.json tidak punya daftar albums')
   if (!Array.isArray(catalog.genres)) throw new Error('catalog.json tidak punya daftar genres')
-}
-
-async function writeScheduleOnly() {
-  const catalog = JSON.parse(await readFile(CATALOG_PATH, 'utf8'))
-  validateCatalog(catalog)
-  const schedulePath = path.join(ROOT, 'public', 'schedule.json')
-  let oldDays = {}
-  try {
-    const parsed = JSON.parse(await readFile(schedulePath, 'utf8'))
-    if (parsed && typeof parsed === 'object' && parsed.days && typeof parsed.days === 'object') oldDays = parsed.days
-  } catch {
-    oldDays = {}
-  }
-  const genreOrder = [...catalog.genres].sort((a, b) => a.localeCompare(b))
-  const { days, generated } = buildSchedule(catalog.albums, genreOrder, oldDays)
-  const changed = generated > 0 || JSON.stringify(oldDays) !== JSON.stringify(days)
-  if (!changed) {
-    console.log('schedule.json tidak berubah.')
-    return
-  }
-  const tempPath = `${schedulePath}.tmp`
-  await writeFile(tempPath, `${JSON.stringify({ generatedAt: new Date().toISOString(), days }, null, 2)}\n`, 'utf8')
-  await rename(tempPath, schedulePath)
-  console.log(`Jadwal ditulis: ${Object.keys(days).length} hari (${generated} baru)`)
 }
 
 async function writeGenresOnly() {
@@ -335,10 +205,6 @@ async function writeGenresOnly() {
 async function main() {
   if (process.argv.includes('--genres-only')) {
     await writeGenresOnly()
-    return
-  }
-  if (process.argv.includes('--schedule-only')) {
-    await writeScheduleOnly()
     return
   }
   const startedAt = Date.now()
@@ -678,29 +544,10 @@ async function main() {
     albums,
   }
 
-  // 5. Jadwal harian: 60 hari ke depan, tanggal lama tidak diubah.
-  const schedulePath = path.join(ROOT, 'public', 'schedule.json')
-  let oldSchedule = { days: {} }
-  try {
-    const parsed = JSON.parse(await readFile(schedulePath, 'utf8'))
-    if (parsed && typeof parsed === 'object' && parsed.days && typeof parsed.days === 'object') {
-      oldSchedule = parsed
-    }
-  } catch {
-    oldSchedule = { days: {} }
-  }
-  const { days: scheduleDays, generated: scheduleGenerated } = buildSchedule(albums, genreNames, oldSchedule.days)
-  const schedulePayload = {
-    generatedAt: new Date().toISOString(),
-    days: scheduleDays,
-  }
-
-  // 6. Tulis hanya jika isi berubah (generatedAt tidak memicu commit kosong).
+  // 5. Tulis hanya jika isi berubah (generatedAt tidak memicu commit kosong).
   const { generatedAt: _oldGeneratedAt, ...oldComparable } = oldCatalog
   const { generatedAt: _newGeneratedAt, ...newComparable } = payload
   const catalogChanged = JSON.stringify(oldComparable) !== JSON.stringify(newComparable)
-  const scheduleChanged =
-    scheduleGenerated > 0 || JSON.stringify(oldSchedule.days ?? {}) !== JSON.stringify(scheduleDays)
 
   if (catalogChanged) {
     const tempCatalog = `${CATALOG_PATH}.tmp`
@@ -710,15 +557,6 @@ async function main() {
   } else {
     console.log('catalog.json tidak berubah.')
   }
-  if (scheduleChanged) {
-    const tempSchedule = `${schedulePath}.tmp`
-    await writeFile(tempSchedule, `${JSON.stringify(schedulePayload, null, 2)}\n`, 'utf8')
-    await rename(tempSchedule, schedulePath)
-    console.log(`schedule.json diperbarui: ${Object.keys(scheduleDays).length} hari (${scheduleGenerated} baru).`)
-  } else {
-    console.log('schedule.json tidak berubah.')
-  }
-
   const withYear = albums.filter((entry) => entry.year).length
   const withDuration = albums.filter((entry) => Number(entry.duration) > 0).length
   const genreCounts = new Map(genreNames.map((genre) => [genre, 0]))

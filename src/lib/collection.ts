@@ -2,11 +2,9 @@ import {
   albumMatches,
   assessYear,
   dateKeyLocal,
-  displayYear,
   filterAlbumsByGenres,
   pickAlbumForDate,
   pickRandomAlbum,
-  spotifySearchUrl,
   validYear,
   type Album,
 } from './albums'
@@ -483,16 +481,4 @@ export function writeSimilarCache(sourceId: string, items: Album[]): void {
   } catch {
     // ignore quota errors
   }
-}
-
-export function sampleGenres(genres: string[]): string {
-  return genres.slice(0, 2).join(', ')
-}
-
-export function displayYearSafe(album: Album): string | null {
-  return displayYear(album)
-}
-
-export function fallbackSpotifyUrl(title: string, artist: string): string {
-  return spotifySearchUrl(title, artist)
 }

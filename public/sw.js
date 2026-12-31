@@ -1,8 +1,8 @@
-const CACHE_NAME = 'side-two-v37'
+const CACHE_NAME = 'side-two-v38'
 const IMAGE_CACHE = 'side-two-images-v1'
 const API_CACHE = 'side-two-api-v1'
 const MAX_IMAGE_ENTRIES = 120
-const DATA_PATHS = new Set(['/catalog.json', '/schedule.json', '/best.json'])
+const DATA_PATHS = new Set(['/catalog.json', '/best.json'])
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -15,9 +15,7 @@ const APP_SHELL = [
   '/fonts/nunito-latin.woff2',
   '/fonts/nunito-latin-ext.woff2',
   '/icons/icon-maskable-512.png',
-  '/logo.svg',
   '/catalog.json',
-  '/schedule.json',
   '/best.json',
 ]
 

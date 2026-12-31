@@ -1,18 +1,57 @@
-# Side Two - DESIGN.md
+# DESIGN: Side Two
 
-## Arah
-Light theme bersih: latar `#f7f5f0`, teks `#14233b`, aksen `#e3b866`, biru `#27446b`, redup `#565f70`, garis `#dcd6c8`. Font Nunito lokal. Tanpa gradient/glassmorphism. Semua UI text dan tanggal English.
+## Arah & Kesan
+Bersih, tenang, mobile-first: satu album besar sebagai fokus utama per layar, aksi jelas, sudut membulat lembut, aksen emas untuk hal penting. Terasa seperti aplikasi koleksi musik pribadi, bukan dashboard.
+
+## Referensi
+- [Spotify](https://open.spotify.com) album page: fokus cover + satu tombol utama untuk membuka pemutar; kita ambil hierarki cover dan tombol Open in Spotify, buang dense navigation.
+- [Bandcamp](https://bandcamp.com) album page: cover-led editorial dan tipografi jelas; kita ambil penekanan cover dan info singkat, buang layout desktop multi-kolom.
+- [Letterboxd](https://letterboxd.com) diary/collection: tab want/listened dan daftar personal; kita ambil pola koleksi dua tab, buang rating bintang/sosial.
+
+## Signature
+- Kartu Today: cover persegi besar di tengah, tanggal tipis di tengah, tombol emas/navy, dan baris aksi 4 tombol ikon+label (Previous, Shuffle, Save, Listened).
+
+## Font
+- Nunito (lokal, weight 400-800) karena punya karakter bulat hangat dan sesuai identitas awal; satu keluarga saja.
+- Skala tetap: 10.5, 12, 13.5, 15, 18, 22, 26, 28px; body 15px; line-height 1.35-1.45.
+
+## Warna
+- Background: `#f7f5f0`
+- Surface: `#ffffff` / `#f1ece2`
+- Text: `#14233b`
+- Muted: `#565f70`
+- Border: `#dcd6c8` / `#b9b09c`
+- Accent/primary: navy `#14233b` untuk aksi utama, emas `#e3b866` untuk tombol Add album/aksen/fokus, biru `#27446b` untuk link/artis.
+- Danger: `#b42318`
+- Kontras teks utama >= 4.5:1; fokus keyboard outline 2px `#14233b`.
+
+## Spacing
+- Skala 4px: 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 32; jarak antar grup terkait lebih rapat.
+
+## Radius & Shadow
+- Radius: 10 (chip kecil), 12-14 (tombol/input), 16-22 (kartu/sheet), 999 (pill).
+- Shadow: `card` halus (0 1px 2px), `nav` (0 6px 18px), `panel` (sheet 0 -8px 24px). Tidak semua elemen diberi shadow.
 
 ## Layout
-- Mobile-first 360px, desktop di tengah maks 440px.
-- **Bottom nav** dua item: Today, Collection (pill putih, target 48px).
-- **Today**: toolbar Genre + Previous di atas cover; cover besar menyesuaikan tinggi layar tanpa mendorong tombol utama keluar layar di 360x640; judul, artis, meta tahun/Album-EP/genre; tombol utama Open in Spotify (50px); baris 3 tombol Shuffle/Save/Listened (44px+).
-- **Collection**: judul + Add album, search bar, toolbar Genre/Export/Import, tab Want to listen/Listened, kartu album dengan cover 56px, info, tombol Spotify, aksi Find similar/Move/Remove; empty state per tab dan saat pencarian kosong.
-- **Bottom sheet** untuk Genre, Add album, Find similar; **Undo toast** untuk aksi koleksi.
-- State: loading skeleton, error dengan Try Again, empty, offline banner, cover fallback ikon.
+- Mobile-first, lebar konten maks 440px di tengah; breakpoint 560px (sheet jadi center) dan 768px.
+- Today muat di 360x640 tanpa scroll: topbar 44px (logo kiri, Genre kanan atas), tanggal di baris tengah, cover `min(68vw, calc(100dvh - 400px), 300px)`, tombol utama 50px, aksi sekunder 56px, bottom nav 60px.
+- Collection: scroll vertikal, header + search + toolbar + tab + kartu list.
 
-## Gerak
-- Transisi 150-300ms (rise, fade, sheet-up, toast-in), tombol mengecil saat ditekan, hormati `prefers-reduced-motion`.
+## Ikon
+- Satu keluarga SVG inline (stroke 2, round cap/join, viewBox 24), ukuran 13-18px; tanpa emoji.
 
-## PWA
-- `theme_color` `#f7f5f0`; manifest English; service worker `side-two-v37`; offline page English.
+## Komponen
+- Tombol: primary (navy), secondary (putih border), accent (emas untuk Add album), ghost (reset); state default/hover/active/disabled; tinggi >= 44px.
+- Chip genre: pill 44px; aktif navy/putih; All genres mengosongkan pilihan.
+- Tabs: segmented cream; aktif navy atau emas tergantung konteks.
+- Sheet: bottom sheet radius 24 atas, handle, body scroll, footer Cancel/Confirm.
+- Kartu koleksi: cover 56px, info, tombol Spotify, aksi Find similar/Move/Remove.
+- Toast Undo: pill navy di atas bottom nav.
+
+## Konten
+- Semua teks UI dan tanggal English: Today, Collection, Genre, All genres, Open in Spotify, Shuffle, Save, Listened, Previous, Want to listen, Add album, Find similar, From similar artists, Export, Import, Undo, Cancel, Apply.
+- Tanggal contoh: "Thursday, December 31, 2026".
+
+## Larangan & Pengecualian
+- Tanpa gradient, glassmorphism, emoji, font default tanpa alasan, shadow berlebihan, atau radius acak.
+- Pengecualian disengaja: background cream `#f7f5f0` dipertahankan karena identitas awal dan permintaan eksplisit pengguna; bottom nav memakai pill dengan border tipis (bukan glassmorphism).

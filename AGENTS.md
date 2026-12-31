@@ -13,29 +13,28 @@
 - `npm.cmd run dev` - `http://127.0.0.1:5173`
 - `npm.cmd run build` - TypeScript + build production
 - `npm.cmd run lint` - ESLint
-- `node scripts/update-catalog.mjs` - perbarui katalog + jadwal dari Deezer
+- `node scripts/update-catalog.mjs` - perbarui katalog dari Deezer (+ `--genres-only` untuk backfill genre)
 - `node scripts/update-best.mjs` - perbarui metadata 500 album terbaik
 
 ## Arsitektur
-- `public/catalog.json` (tanpa duplikat), `public/best.json`, `public/schedule.json`.
-- `scripts/update-catalog.mjs`, `scripts/extra-genres.mjs` (59 genre tambahan -> total 99 genre, `--genres-only` untuk backfill cepat), `scripts/update-best.mjs`, `scripts/best-source.json`, `.github/workflows/update-catalog.yml`.
+- `public/catalog.json` (6.777 album/EP, 99 genre, tanpa duplikat), `public/best.json` (Rolling Stone 500, hanya sumber album).
+- `scripts/update-catalog.mjs`, `scripts/extra-genres.mjs`, `scripts/update-best.mjs`, `scripts/best-source.json`, `.github/workflows/update-catalog.yml`.
 - `src/App.tsx` - routing `/` (Today) & `/collection`; state album harian, filter genre, koleksi, undo toast, export/import, offline banner, bottom nav.
 - `src/lib/albums.ts` - loader katalog + Rolling Stone, aturan tahun rilis asli, filter genre, pick harian/acak.
-- `src/lib/collection.ts` - penyimpanan `side-two:collection`, migrasi dari kunci lama tanpa menghapus, export/import/merge, cache similar, daily picks, genre filter.
+- `src/lib/collection.ts` - `side-two:collection`, migrasi kunci lama tanpa menghapus, export/import/merge, cache similar, daily picks, genre filter.
 - `src/lib/deezer.ts` - pencarian album + similar albums via proxy `/api/deezer`.
 - `src/components/` - `Sheet`, `GenreSheet`, `AddAlbumSheet`, `SimilarSheet`, `BottomNav`, `UndoToast`, `CoverArt`, `Brand`, `Icons`, `ErrorBoundary`.
 - `src/pages/` - `TodayPage.tsx`, `CollectionPage.tsx`.
-- Proxy `netlify/functions/deezer.ts` (dipakai `api/deezer.ts` & `vite.config.ts` dev/preview) dipertahankan.
+- `api/deezer.ts` + `netlify/functions/deezer.ts` (dipakai `vite.config.ts` dev/preview & Vercel) dipertahankan.
 - Tanpa Spotify API/login.
 
 ## Aturan
 - Data lama di `localStorage` tidak boleh dihapus; hanya dimigrasikan/dibaca.
 - Rahasia di `.env`; jangan commit.
-- Perubahan desain mengikuti `DESIGN.md`.
-- Setelah perubahan: build + lint + tes manual di browser + commit.
+- Perubahan desain mengikuti `DESIGN.md`; teks UI/dates English.
+- Setelah perubahan: `npm.cmd run build`, `npm.cmd run lint`, tes alur utama di browser, lalu commit.
 
-## Catatan Tes
-- Rombak v14 (31 Des 2026) - tombol Genre dipindah ke pojok kanan atas topbar; tanggal pindah ke baris tengah di bawah header; cover lebih besar (240px di 360x640) tanpa tabrakan; SW `side-two-v37`.
-- Rombak v13 (31 Des 2026) - tombol Previous digabung ke baris aksi bawah (4 tombol ikon+label: Previous, Shuffle, Save, Listened), tombol Genre di tengah di atas cover, ukuran cover disesuaikan agar tidak menabrak; SW `side-two-v37`.
-- Rombak v12 (31 Des 2026) - pilihan genre diperluas dari 40 menjadi 99 genre (59 genre tambahan via `scripts/extra-genres.mjs`, 1.988 album mendapat tag baru, semua genre terisi); SW `side-two-v37`.
-- Rombak v11 (31 Des 2026) - Today + Collection (English, light theme): filter genre multi-select tersimpan + album harian stabil; Save/Listened + Shuffle/Previous + Undo; Collection 2 tab, search, filter genre, Add album via proxy, Find similar + cache, Export/Import JSON; migrasi data lama; tahun asli/tersembunyi; katalog dedupe; SW `side-two-v37`. Tes lokal 33/33 + 25/25 lolos.
+## Handoff (sesi v15 - bersih-bersih & sinkronisasi skill mulai-proyek)
+- Selesai: PRD/DESIGN/AGENTS/README diselaraskan dengan skill `mulai-proyek` dan kondisi app saat ini; hapus file mati (`public/schedule.json`, logika schedule di `scripts/update-catalog.mjs`, `side-two-brief.md`, `.env.example`, `netlify.toml`, `public/logo.svg`, folder `css/` kosong, export tak terpakai di `src/lib/collection.ts`); hapus `/schedule.json` dari service worker & workflow; SW `side-two-v38`.
+- Belum: tes di HP Android asli (instalasi PWA, tombol back perangkat, offline nyata); run manual GitHub Action setelah penghapusan schedule.
+- Keputusan: `public/schedule.json` dihapus karena app memilih album harian sendiri secara deterministik dari tanggal + filter dan tidak lagi membacanya; logika schedule di script dihapus agar workflow hanya mengurus `catalog.json` dan `best.json`. Proxy `netlify/functions/deezer.ts` + `api/deezer.ts` tetap dipertahankan karena dipakai dev/preview/produksi.
