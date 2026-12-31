@@ -5,7 +5,7 @@ import { NoteSheet } from '../components/NoteSheet'
 import { ShareSheet } from '../components/ShareSheet'
 import { IconClose, IconNote } from '../components/Icons'
 import type { CatalogAlbum } from '../lib/catalog'
-import { hasStoredSession, logout } from '../lib/spotifyAuth'
+import { AuthError, hasStoredSession, logout, startLogin } from '../lib/spotifyAuth'
 import {
   exportStore,
   isExportPayload,
@@ -44,6 +44,7 @@ type NoteTarget = {
 
 export function CollectionPage({ onBack, onExplore }: Props) {
   const [loggedIn, setLoggedIn] = useState<boolean>(() => hasStoredSession())
+  const [loginError, setLoginError] = useState<string | null>(null)
   const [store, setStore] = useState<Store>(() => readStore())
   const [tab, setTab] = useState<EntryStatus>('queued')
   const [detailAlbum, setDetailAlbum] = useState<CatalogAlbum | null>(null)
@@ -73,6 +74,15 @@ export function CollectionPage({ onBack, onExplore }: Props) {
     logout()
     setLoggedIn(false)
     showToast('Sudah keluar dari Spotify')
+  }
+
+  async function handleLogin() {
+    setLoginError(null)
+    try {
+      await startLogin()
+    } catch (err) {
+      setLoginError(err instanceof AuthError ? err.message : 'Gagal membuka login Spotify. Coba lagi.')
+    }
   }
 
   const detailEntry = detailAlbum ? store.entries[detailAlbum.id] : undefined
@@ -180,14 +190,25 @@ export function CollectionPage({ onBack, onExplore }: Props) {
     <div className="shell">
       <header className="topbar">
         <Brand />
-        {loggedIn && (
-          <button className="topbar-link" type="button" onClick={handleLogout}>
-            Keluar
-          </button>
-        )}
+        <div className="topbar-actions">
+          {loggedIn ? (
+            <button className="topbar-link" type="button" onClick={handleLogout}>
+              Keluar
+            </button>
+          ) : (
+            <button className="topbar-link" type="button" onClick={() => void handleLogin()}>
+              Masuk
+            </button>
+          )}
+        </div>
       </header>
 
       <main className="main">
+        {loginError && (
+          <p className="notice" role="alert">
+            {loginError}
+          </p>
+        )}
         <div className="today-head">
           <p className="eyebrow">Koleksi</p>
           <h1 className="page-title">Koleksi</h1>

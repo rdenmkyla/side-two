@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
 import { NoteSheet } from '../components/NoteSheet'
-import { IconArrowLeft, IconArrowUpRight, IconClose, IconNote, IconSearch } from '../components/Icons'
+import { IconArrowLeft, IconArrowUpRight, IconChevronRight, IconClose, IconNote, IconSearch } from '../components/Icons'
 import { deezerToCatalog, withSearchLink, type CatalogAlbum } from '../lib/catalog'
 import {
   getArtistPage,
@@ -13,7 +13,7 @@ import {
   type SimilarArtistInfo,
 } from '../lib/deezer'
 import { getTopArtists, type SpotifyArtist } from '../lib/spotifyApi'
-import { hasStoredSession } from '../lib/spotifyAuth'
+import { AuthError, hasStoredSession, startLogin } from '../lib/spotifyAuth'
 import { markHeard, readStore, removeEntry, restoreEntry, toggleQueued, updateNote, type Rating } from '../lib/storage'
 import { useOverlayBack } from '../lib/useBack'
 import { haptic, showToast } from '../lib/toast'
@@ -89,6 +89,7 @@ function AlbumRow({ album, onOpen }: { album: DeezerAlbum; onOpen: () => void })
 
 export function ExplorePage() {
   const [loggedIn] = useState(() => hasStoredSession())
+  const [loginError, setLoginError] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [searchNonce, setSearchNonce] = useState(0)
   const [searching, setSearching] = useState(false)
@@ -211,6 +212,15 @@ export function ExplorePage() {
     window.scrollTo({ top: 0 })
   }
 
+  async function handleLogin() {
+    setLoginError(null)
+    try {
+      await startLogin()
+    } catch (err) {
+      setLoginError(err instanceof AuthError ? err.message : 'Gagal membuka login Spotify. Coba lagi.')
+    }
+  }
+
   function handleTopArtist(name: string) {
     haptic(6)
     setQuery(name)
@@ -274,9 +284,21 @@ export function ExplorePage() {
     <div className="shell">
       <header className="topbar">
         <Brand />
+        <div className="topbar-actions">
+          {!loggedIn && (
+            <button className="topbar-link" type="button" onClick={() => void handleLogin()}>
+              Masuk
+            </button>
+          )}
+        </div>
       </header>
 
       <main className="main">
+        {loginError && (
+          <p className="notice" role="alert">
+            {loginError}
+          </p>
+        )}
         {selected ? (
           allAlbumsOpen ? (
             <section className="artist-view">
@@ -367,6 +389,10 @@ export function ExplorePage() {
                               {[artistData.topAlbum.artist || artistName, artistData.topAlbum.year, artistData.topAlbum.kind === 'ep' ? 'EP' : 'Album']
                                 .filter(Boolean)
                                 .join(' · ')}
+                            </span>
+                            <span className="pick-more">
+                              Lihat detail
+                              <IconChevronRight size={16} />
                             </span>
                           </span>
                         </button>

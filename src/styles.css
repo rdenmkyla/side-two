@@ -60,17 +60,17 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: calc(16px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
+  padding: calc(12px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
-.main { flex: 1; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.main { flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .main > * { animation: page-in 200ms ease both; }
 @keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
 /* ---------- Topbar & brand ---------- */
-.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
 .topbar-actions { display: flex; align-items: center; gap: 8px; }
 .brand { display: inline-flex; align-items: center; gap: 8px; }
 .brand-mark { flex: none; display: block; width: 36px; height: 36px; }
@@ -87,7 +87,7 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
 .topbar-link:hover { border-color: var(--line-strong); }
 
 /* ---------- Typography ---------- */
-.eyebrow { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); }
+.eyebrow { margin: 0; font-size: 14px; font-weight: 800; line-height: 1.2; letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); }
 .page-title { margin: 0; font-family: var(--font); font-size: 28px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; color: var(--ink); }
 .section-title { margin: 0; font-family: var(--font); font-size: 20px; font-weight: 800; line-height: 1.25; color: var(--ink); }
 .lead { margin: 0; font-size: 16px; color: var(--muted); }
@@ -144,9 +144,9 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 /* ---------- Hari ini ---------- */
-.today { display: flex; flex-direction: column; gap: 16px; }
+.today { display: flex; flex-direction: column; gap: 12px; }
 .today-head { display: flex; flex-direction: column; gap: 4px; }
-.today-card { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
+.today-card { display: flex; flex-direction: column; gap: 12px; padding: 12px; }
 .today-cover-btn {
   display: block; width: 100%; aspect-ratio: 1 / 1; padding: 0; border: none; border-radius: 20px;
   overflow: hidden; background: #ebe5d8; cursor: pointer; touch-action: manipulation;
@@ -158,8 +158,8 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
 .today-title { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
 .today-artist { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.3; color: var(--blue); }
 .today-year { margin: 0; font-size: 14px; font-weight: 600; color: var(--muted); }
-.today-reason { margin: 8px 0 0; padding: 12px; border-radius: 14px; background: var(--bg); font-size: 16px; font-weight: 600; color: var(--ink); }
-.today-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.today-reason { margin: 4px 0 0; padding: 8px 12px; border-radius: 14px; background: var(--bg); font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--ink); }
+.today-actions { display: flex; flex-direction: column; gap: 4px; margin-top: 0; }
 .today-secondary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .today-secondary .btn { width: 100%; padding: 0 8px; white-space: nowrap; }
 .today-progress { margin: 0; font-size: 14px; color: var(--muted); }
@@ -384,6 +384,7 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
 .pick-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .pick-title { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
 .pick-meta { margin: 0; font-size: 14px; color: var(--muted); }
+.pick-more { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 800; color: var(--blue); }
 .similar-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .similar-card {
   display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px;

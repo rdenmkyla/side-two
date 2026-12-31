@@ -352,6 +352,9 @@ const LIVE_TITLE_PATTERN =
 const NON_STUDIO_TITLE_PATTERN =
   /\b(greatest hits|best of|the essential|essentials|anthology|retrospective|rarities|b-sides|definitive collection|ultimate collection|singles collection|hits collection|superhits|collections?|hits|singles|dj mix|remixes|original soundtrack|soundtrack|motion picture|tv series)\b/i
 
+const REISSUE_TITLE_PATTERN =
+  /\b(?:rmx|remix(?:es)?|mnesia|oknotok|reissue(?:d)?|anniversary|deluxe|expanded|remaster(?:ed)?|bonus|collectors?|disk 2|disc 2)\b/i
+
 function isStudioAlbumTitle(title: string): boolean {
   const value = title.trim()
   if (!value) return false
@@ -453,11 +456,15 @@ async function searchArtists(url: URL): Promise<unknown> {
       `/search/artist?q=${encodeURIComponent(query)}&limit=${limit}`,
     )
     const seen = new Set<number>()
+    const seenNames = new Set<string>()
     const artists = (data.data ?? [])
       .map((raw) => {
         const artist = toArtist(raw)
         if (!artist || seen.has(artist.id)) return null
+        const nameKey = normalizeName(artist.name)
+        if (!nameKey || seenNames.has(nameKey)) return null
         seen.add(artist.id)
+        seenNames.add(nameKey)
         return {
           id: String(artist.id),
           name: artist.name,
@@ -701,12 +708,18 @@ async function artistPage(url: URL): Promise<unknown> {
   const artist = await resolveArtistFromParams(url)
   if (!artist) throw new ProxyError(404, 'ARTIST_NOT_FOUND', 'Artis tidak ditemukan di Deezer.')
   return cached(`artist-page:${artist.id}`, async () => {
-    const [popular, dated, info, related] = await Promise.all([
+    const [popularRaw, datedRaw, info, related] = await Promise.all([
       getArtistAlbums(artist, { sort: 'fans', limit: 12 }).catch(() => [] as AlbumCandidate[]),
       getArtistAlbums(artist, { sort: 'date', limit: 40 }).catch(() => [] as AlbumCandidate[]),
       deezerGet<RawArtist>(`/artist/${artist.id}`).catch(() => null),
       deezerGet<{ data?: RawArtist[] }>(`/artist/${artist.id}/related?limit=2`).catch(() => ({ data: [] })),
     ])
+    const cleanStudio = (list: AlbumCandidate[]): AlbumCandidate[] => {
+      const filtered = list.filter((album) => !REISSUE_TITLE_PATTERN.test(album.title))
+      return filtered.length > 0 ? filtered : list
+    }
+    const popular = cleanStudio(popularRaw)
+    const dated = cleanStudio(datedRaw)
     const topAlbum = popular.find((album) => album.kind === 'album') ?? popular[0] ?? null
     const albums = (dated.length > 0 ? dated : popular)
       .slice()

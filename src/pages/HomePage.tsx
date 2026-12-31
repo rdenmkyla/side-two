@@ -68,6 +68,7 @@ export function HomePage({ canInstall = false, onInstall, onOpenCollection }: Ho
   const [album, setAlbum] = useState<CatalogAlbum | null>(null)
   const [loading, setLoading] = useState(Boolean(curated))
   const [error, setError] = useState<string | null>(null)
+  const [fromCache, setFromCache] = useState(false)
   const [detailOpen, setDetailOpen] = useState(false)
   const [noteAlbum, setNoteAlbum] = useState<CatalogAlbum | null>(null)
   const [retryTick, setRetryTick] = useState(0)
@@ -92,6 +93,7 @@ export function HomePage({ canInstall = false, onInstall, onOpenCollection }: Ho
       if (cancelled) return
       setLoading(true)
       setError(null)
+      setFromCache(false)
       setAlbum(null)
       try {
         const found = await lookupAlbum(curated.title, curated.artist)
@@ -99,10 +101,43 @@ export function HomePage({ canInstall = false, onInstall, onOpenCollection }: Ho
         const catalog = matched ?? withSearchLink(deezerToCatalog(found))
         if (cancelled) return
         setAlbum(catalog)
+        try {
+          localStorage.setItem(
+            'side-two:today-cache',
+            JSON.stringify({ title: curated.title, artist: curated.artist, album: catalog }),
+          )
+        } catch {
+          // abaikan
+        }
       } catch {
         if (cancelled) return
-        setError('Album hari ini belum bisa dimuat. Periksa koneksi lalu coba lagi.')
-        setAlbum(null)
+        let cached: CatalogAlbum | null = null
+        try {
+          const raw = localStorage.getItem('side-two:today-cache')
+          if (raw) {
+            const parsed = JSON.parse(raw) as { title?: string; artist?: string; album?: CatalogAlbum }
+            if (
+              parsed.title === curated.title &&
+              parsed.artist === curated.artist &&
+              parsed.album &&
+              typeof parsed.album.id === 'string' &&
+              typeof parsed.album.title === 'string' &&
+              Array.isArray(parsed.album.artists)
+            ) {
+              cached = parsed.album
+            }
+          }
+        } catch {
+          cached = null
+        }
+        if (cached) {
+          setAlbum(cached)
+          setFromCache(true)
+          setError(null)
+        } else {
+          setError('Album hari ini belum bisa dimuat. Periksa koneksi lalu coba lagi.')
+          setAlbum(null)
+        }
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -280,18 +315,21 @@ export function HomePage({ canInstall = false, onInstall, onOpenCollection }: Ho
                     onClick={handleQueue}
                     aria-pressed={queued}
                     disabled={heard}
+                    aria-label={queued ? `Hapus ${album.title} dari Antrean` : `Simpan ${album.title} ke Antrean`}
                   >
                     <IconBookmark size={16} filled={queued} />
-                    {queued ? 'Tersimpan' : 'Simpan'}
+                    {queued ? 'Di Antrean' : 'Ke Antrean'}
                   </button>
                 </div>
               </div>
             </article>
           ) : null}
 
-          {totalHeard > 0 && (
+          {fromCache ? (
+            <p className="today-progress">Offline — menampilkan data tersimpan.</p>
+          ) : totalHeard > 0 ? (
             <p className="today-progress">Sudah {totalHeard} album kamu dengarkan.</p>
-          )}
+          ) : null}
         </section>
       </main>
 

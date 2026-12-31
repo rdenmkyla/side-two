@@ -39,6 +39,14 @@ export function IconArrowRight({ size = 18, className }: IconProps) {
   )
 }
 
+export function IconChevronRight({ size = 18, className }: IconProps) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...base}>
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  )
+}
+
 export function IconBookmark({ size = 18, filled = false, className }: IconProps & { filled?: boolean }) {
   return (
     <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...base} fill={filled ? 'currentColor' : 'none'}>

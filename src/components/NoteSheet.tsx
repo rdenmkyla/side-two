@@ -33,7 +33,26 @@ export function NoteSheet({ album, mode, initialRating, initialNote = '', onClos
     document.body.style.overflow = 'hidden'
     dialogRef.current?.focus()
     function handleKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') requestClose()
+      if (event.key === 'Escape') {
+        requestClose()
+        return
+      }
+      if (event.key !== 'Tab' || !dialogRef.current) return
+      const items = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null)
+      if (items.length === 0) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
     document.addEventListener('keydown', handleKey)
     return () => {
@@ -44,6 +63,7 @@ export function NoteSheet({ album, mode, initialRating, initialNote = '', onClos
   }, [requestClose])
 
   const artistLine = album.artists.join(', ')
+  const canSave = mode === 'edit' || Boolean(rating) || note.trim().length > 0
 
   return (
     <div className="sheet-backdrop" role="presentation" onClick={requestClose}>
@@ -114,7 +134,13 @@ export function NoteSheet({ album, mode, initialRating, initialNote = '', onClos
         </div>
 
         <div className="sheet-actions">
-          <button className="btn btn-primary btn-block" type="button" onClick={() => onSave(rating, note)}>
+          <button
+            className="btn btn-primary btn-block"
+            type="button"
+            onClick={() => onSave(rating, note)}
+            disabled={!canSave}
+            title={!canSave ? 'Pilih penilaian atau tulis catatan dulu' : undefined}
+          >
             {mode === 'heard' ? 'Simpan ke rak' : 'Simpan perubahan'}
           </button>
           {mode === 'heard' && onSkip && (

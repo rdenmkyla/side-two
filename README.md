@@ -43,6 +43,7 @@ Semua data pengguna ada di browser (`localStorage`):
 
 - `side-two:v2` — data utama: `{ version: 2, entries: { [id]: { album, status: 'queued' | 'heard', rating?, note?, addedAt, heardAt? } } }`.
 - `side-two:v1` dan `side-two:saved-items` — kunci lama; dimigrasikan otomatis ke `side-two:v2` saat aplikasi dibuka, idempoten, dan tidak pernah dihapus. ID tanpa detail album tetap di kunci lama.
+- `side-two:today-cache` — salinan album Hari ini untuk tampilan saat offline.
 - `side-two:token` — token Spotify (jika login).
 
 **Ekspor:** buka Koleksi → bagian Cadangan → **Ekspor JSON**. File `side-two-cadangan-YYYY-MM-DD.json` berisi seluruh entri Antrean dan Rak beserta catatan.

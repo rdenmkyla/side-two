@@ -240,9 +240,10 @@ export function AlbumDetail({ album, queued, heard, onClose, onSave, onHeard }: 
               onClick={onSave}
               aria-pressed={queued}
               disabled={heard}
+              aria-label={heard ? `${album.title} sudah di rak` : queued ? `Hapus ${album.title} dari Antrean` : `Simpan ${album.title} ke Antrean`}
             >
               <IconBookmark size={16} filled={queued} />
-              {heard ? 'Sudah di rak' : queued ? 'Tersimpan' : 'Simpan'}
+              {heard ? 'Sudah di rak' : queued ? 'Di Antrean' : 'Ke Antrean'}
             </button>
             <button className="btn btn-secondary btn-small" type="button" onClick={onHeard}>
               <IconCheck size={16} />
