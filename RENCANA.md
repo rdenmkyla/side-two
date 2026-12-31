@@ -103,9 +103,9 @@ type Store = { version: 2; entries: Record<string, Entry> }
 - Lolos: kosong, lambat, gagal, offline punya tampilan.
 
 ### Fase 6: Catatan, Koleksi
-- [ ] "Aku sudah dengar" membuka Catatan. Catatan boleh dilewati.
-- [ ] "Buka Spotify" tidak menandai sudah didengar.
-- [ ] Antrean dan Rak. Catatan bisa diubah. Hapus pakai konfirmasi di dalam halaman.
+- [x] "Aku sudah dengar" membuka Catatan. Catatan boleh dilewati.
+- [x] "Buka Spotify" tidak menandai sudah didengar.
+- [x] Antrean dan Rak. Catatan bisa diubah. Hapus pakai konfirmasi di dalam halaman.
 - Lolos: data bertahan setelah aplikasi ditutup.
 
 ### Fase 7: bagikan dan cadangan

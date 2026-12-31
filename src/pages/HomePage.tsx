@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
+import { NoteSheet } from '../components/NoteSheet'
 import { IconArrowUpRight, IconBookmark, IconCheck } from '../components/Icons'
 import { CURATED_ALBUMS, curatedIndexForDate, type CuratedAlbum } from '../data/curated'
 import { lookupAlbum } from '../lib/deezer'
@@ -14,7 +15,9 @@ import {
   removeEntry,
   restoreEntry,
   toggleQueued,
+  updateNote,
   type Entry,
+  type Rating,
   type Store,
 } from '../lib/storage'
 import { haptic, showToast } from '../lib/toast'
@@ -33,9 +36,7 @@ function albumKey(album: CatalogAlbum): string {
 }
 
 export function pickTodayAlbum(store: Store, date: Date = new Date()): CuratedAlbum | null {
-  const heard = new Set(
-    listEntries(store, 'heard').map((entry) => albumKey(entry.album)),
-  )
+  const heard = new Set(listEntries(store, 'heard').map((entry) => albumKey(entry.album)))
   const start = curatedIndexForDate(date)
   for (let offset = 0; offset < CURATED_ALBUMS.length; offset += 1) {
     const candidate = CURATED_ALBUMS[(start + offset) % CURATED_ALBUMS.length]
@@ -68,6 +69,7 @@ export function HomePage({ canInstall = false, onInstall, onOpenCollection }: Ho
   const [loading, setLoading] = useState(Boolean(curated))
   const [error, setError] = useState<string | null>(null)
   const [detailOpen, setDetailOpen] = useState(false)
+  const [noteAlbum, setNoteAlbum] = useState<CatalogAlbum | null>(null)
   const [retryTick, setRetryTick] = useState(0)
 
   const dateLabel = useMemo(() => formatDate(startDate), [startDate])
@@ -133,17 +135,21 @@ export function HomePage({ canInstall = false, onInstall, onOpenCollection }: Ho
     }
   }
 
-  function handleHeard(target?: CatalogAlbum) {
-    const current = target ?? album
-    if (!current) return
-    const nextStore = markHeard(current)
-    setStore(nextStore)
+  function openNoteFor(target: CatalogAlbum) {
     haptic(8)
-    showToast('Masuk ke Rak')
-    if (current.id === album?.id) {
-      setDetailOpen(false)
-      selectToday(nextStore)
+    setDetailOpen(false)
+    setNoteAlbum(target)
+  }
+
+  function finishHeard(target: CatalogAlbum, rating?: Rating, note?: string) {
+    let nextStore = markHeard(target)
+    if (rating || (note && note.trim())) {
+      nextStore = updateNote(target.id, rating, note ?? '')
     }
+    setStore(nextStore)
+    setNoteAlbum(null)
+    showToast('Masuk ke Rak')
+    if (target.id === album?.id) selectToday(nextStore)
   }
 
   async function handleLogin() {
@@ -262,7 +268,7 @@ export function HomePage({ canInstall = false, onInstall, onOpenCollection }: Ho
                   <IconArrowUpRight size={18} />
                 </a>
                 <div className="today-secondary">
-                  <button className="btn btn-secondary btn-small" type="button" onClick={() => handleHeard()}>
+                  <button className="btn btn-secondary btn-small" type="button" onClick={() => openNoteFor(album)}>
                     <IconCheck size={16} />
                     Aku sudah dengar
                   </button>
@@ -294,7 +300,17 @@ export function HomePage({ canInstall = false, onInstall, onOpenCollection }: Ho
           heard={heard}
           onClose={() => setDetailOpen(false)}
           onSave={handleQueue}
-          onHeard={() => handleHeard(album)}
+          onHeard={() => openNoteFor(album)}
+        />
+      )}
+
+      {noteAlbum && (
+        <NoteSheet
+          album={noteAlbum}
+          mode="heard"
+          onClose={() => setNoteAlbum(null)}
+          onSave={(rating, note) => finishHeard(noteAlbum, rating, note)}
+          onSkip={() => finishHeard(noteAlbum)}
         />
       )}
     </div>

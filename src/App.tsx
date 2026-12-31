@@ -236,7 +236,11 @@ export default function App() {
       )}
       {active === 'explore' && <ExplorePage key={`explore-${navReset}`} />}
       {active === 'collection' && (
-        <CollectionPage key={`collection-${navReset}`} onBack={() => navigate('home')} />
+        <CollectionPage
+          key={`collection-${navReset}`}
+          onBack={() => navigate('home')}
+          onExplore={() => navigate('explore')}
+        />
       )}
       <Navbar page={active} onNavigate={navigate} />
       <ToastHost />

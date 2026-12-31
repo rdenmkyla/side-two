@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
+import { NoteSheet } from '../components/NoteSheet'
 import { IconArrowLeft, IconArrowUpRight, IconClose, IconNote, IconSearch } from '../components/Icons'
 import { deezerToCatalog, withSearchLink, type CatalogAlbum } from '../lib/catalog'
 import {
@@ -13,7 +14,7 @@ import {
 } from '../lib/deezer'
 import { getTopArtists, type SpotifyArtist } from '../lib/spotifyApi'
 import { hasStoredSession } from '../lib/spotifyAuth'
-import { markHeard, readStore, removeEntry, restoreEntry, toggleQueued } from '../lib/storage'
+import { markHeard, readStore, removeEntry, restoreEntry, toggleQueued, updateNote, type Rating } from '../lib/storage'
 import { useOverlayBack } from '../lib/useBack'
 import { haptic, showToast } from '../lib/toast'
 
@@ -104,6 +105,7 @@ export function ExplorePage() {
 
   const [store, setStore] = useState(() => readStore())
   const [detailAlbum, setDetailAlbum] = useState<CatalogAlbum | null>(null)
+  const [noteAlbum, setNoteAlbum] = useState<CatalogAlbum | null>(null)
 
   const searchSeq = useRef(0)
   const scrollBeforeRef = useRef(0)
@@ -246,11 +248,20 @@ export function ExplorePage() {
 
   function handleDetailHeard() {
     if (!detailAlbum) return
-    const next = markHeard(detailAlbum)
-    setStore(next)
     haptic(8)
-    showToast('Masuk ke Rak')
+    const target = detailAlbum
     setDetailAlbum(null)
+    setNoteAlbum(target)
+  }
+
+  function finishHeard(target: CatalogAlbum, rating?: Rating, note?: string) {
+    let next = markHeard(target)
+    if (rating || (note && note.trim())) {
+      next = updateNote(target.id, rating, note ?? '')
+    }
+    setStore(next)
+    setNoteAlbum(null)
+    showToast('Masuk ke Rak')
   }
 
   const trimmedQuery = query.trim()
@@ -520,6 +531,16 @@ export function ExplorePage() {
           onClose={() => setDetailAlbum(null)}
           onSave={handleDetailSave}
           onHeard={handleDetailHeard}
+        />
+      )}
+
+      {noteAlbum && (
+        <NoteSheet
+          album={noteAlbum}
+          mode="heard"
+          onClose={() => setNoteAlbum(null)}
+          onSave={(rating, note) => finishHeard(noteAlbum, rating, note)}
+          onSkip={() => finishHeard(noteAlbum)}
         />
       )}
     </div>

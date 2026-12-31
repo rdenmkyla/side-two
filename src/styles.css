@@ -248,7 +248,7 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
 .sheet-label { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .sheet-album { display: flex; align-items: center; gap: 12px; }
 .sheet-cover { width: 64px; height: 64px; flex: none; border-radius: 14px; object-fit: cover; background: #ebe5d8; }
-.sheet-cover-empty { display: block; }
+.sheet-cover-empty { display: grid; place-items: center; color: var(--muted); }
 .sheet-album-title { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.2; }
 .sheet-album-artist { margin: 0; font-size: 14px; color: var(--muted); }
 .note-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -414,3 +414,55 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
 .artist-loading-cover { height: 120px; width: 100%; border-radius: 16px; }
 .artist-loading-line { height: 20px; width: 60%; border-radius: 8px; }
 .artist-loading-similar { height: 128px; border-radius: 20px; }
+
+/* ---------- Catatan & Koleksi ---------- */
+.note-field { display: flex; flex-direction: column; gap: 8px; }
+.note-field .section-title { margin: 0; }
+.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; box-shadow: 0 4px 0 #7a1710; }
+.btn-danger:hover:not(:disabled) { background: #9b1c14; border-color: #9b1c14; }
+.btn-danger:active:not(:disabled) { box-shadow: 0 2px 0 #7a1710; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: #ebe5d8; }
+.tab {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 8px;
+  border: none; border-radius: 12px; background: transparent; color: var(--muted);
+  font-size: 16px; font-weight: 800; cursor: pointer; transition: background-color 150ms ease, color 150ms ease;
+}
+.tab-active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-card); }
+.tab-count { font-size: 14px; font-weight: 700; color: var(--muted); }
+.tab-active .tab-count { color: var(--blue); }
+.entry-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.entry-card { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+.entry-row { display: flex; align-items: center; gap: 8px; }
+.entry-main {
+  flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 0;
+  border: none; background: transparent; text-align: left; cursor: pointer; color: inherit;
+}
+.entry-cover {
+  width: 64px; height: 64px; flex: none; border-radius: 14px; object-fit: cover;
+  background: #ebe5d8; display: grid; place-items: center; color: var(--muted); overflow: hidden;
+}
+.entry-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.entry-cover-empty { display: grid; place-items: center; }
+.entry-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.entry-title { font-size: 16px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.entry-meta { font-size: 14px; color: var(--muted); }
+.entry-rating {
+  align-self: flex-start; padding: 4px 8px; border-radius: 8px; background: #e7edf4;
+  color: var(--blue); font-size: 14px; font-weight: 800;
+}
+.entry-note { font-size: 14px; color: var(--ink); background: var(--bg); border-radius: 12px; padding: 8px; line-height: 1.4; }
+.entry-remove {
+  display: grid; place-items: center; width: 44px; height: 44px; flex: none; padding: 0;
+  border: none; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer;
+}
+.entry-remove:hover { background: var(--bg); color: var(--danger); }
+.entry-remove:active { transform: translateY(2px); }
+.entry-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.entry-actions .btn { padding: 0 8px; }
+.entry-confirm {
+  display: flex; flex-direction: column; gap: 8px; padding: 12px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--bg);
+}
+.entry-confirm-text { margin: 0; font-size: 16px; font-weight: 800; }
+.entry-confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.track-empty { margin: 16px 0 0; font-size: 16px; color: var(--muted); }
