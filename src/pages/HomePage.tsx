@@ -296,12 +296,14 @@ export function HomePage({ canInstall = false, onInstall }: HomeProps) {
         <section className="feed-section" aria-labelledby="daily-title">
           <div className="section-head">
             <div>
-              <p className="eyebrow">Rolling Stone 500</p>
+              <div className="section-meta">
+                <p className="eyebrow">Rolling Stone 500</p>
+                <p className="section-date">{dateLabel}</p>
+              </div>
               <h1 className="section-title section-title-lg" id="daily-title">
                 Best Album of All Time
               </h1>
             </div>
-            <p className="section-date">{dateLabel}</p>
           </div>
 
           {dailyLoading ? (

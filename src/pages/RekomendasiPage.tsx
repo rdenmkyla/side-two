@@ -81,7 +81,7 @@ export function RekomendasiPage() {
   const cards = useMemo(
     () =>
       shelves.flatMap((shelf) =>
-        shelf.albums.slice(0, 4).map((album) => ({ album, reason: `${shelf.reason}.` })),
+        shelf.albums.slice(0, 6).map((album) => ({ album, reason: `${shelf.reason}.` })),
       ),
     [shelves],
   )
@@ -147,11 +147,11 @@ export function RekomendasiPage() {
     setError(null)
     try {
       const build = async (ignoreSeen: boolean): Promise<Shelf[]> => {
-        const seeds = shuffle(artistNames).slice(0, 6)
+        const seeds = shuffle(artistNames).slice(0, 8)
         const groups = await Promise.all(
           seeds.map(async (artist) => {
             try {
-              const similar = shuffle(await getSimilarArtists(artist)).slice(0, 2)
+              const similar = shuffle(await getSimilarArtists(artist)).slice(0, 3)
               const albumLists = await Promise.all(
                 similar.map(async (item) => {
                   try {
@@ -195,7 +195,7 @@ export function RekomendasiPage() {
         const usedGenres = new Set<string>()
         const nextShelves: Shelf[] = []
         for (const group of groups) {
-          if (nextShelves.length >= 3) break
+          if (nextShelves.length >= 5) break
           const seedKey = group.artist.trim().toLowerCase()
           const candidateRaw = group.raw.filter((album) => {
             const dzId = `dz:${album.id}`
@@ -207,26 +207,30 @@ export function RekomendasiPage() {
           })
           if (candidateRaw.length === 0) continue
           const pickedRaw: DeezerAlbum[] = []
-          const shelfArtists = new Set<string>()
+          const shelfArtistCounts = new Map<string, number>()
           for (const album of candidateRaw) {
             const artistKey = (album.artist ?? '').trim().toLowerCase()
-            if (shelfArtists.has(artistKey)) continue
-            shelfArtists.add(artistKey)
+            const count = shelfArtistCounts.get(artistKey) ?? 0
+            if (count >= 2) continue
+            shelfArtistCounts.set(artistKey, count + 1)
             pickedRaw.push(album)
             if (pickedRaw.length >= 6) break
           }
           const matched = await matchMany(pickedRaw, 6)
           if (seqRef.current !== seq) return []
           const uniqueAlbums: CatalogAlbum[] = []
+          const shelfAlbumCounts = new Map<string, number>()
           for (const album of matched) {
             if (usedAlbumIds.has(album.id)) continue
             if (album.spotifyId && usedSpotifyIds.has(album.spotifyId)) continue
             if (excluded.has(album.id)) continue
             const artistKey = (album.artists[0] ?? '').trim().toLowerCase()
             if (usedArtistNames.has(artistKey)) continue
+            const count = shelfAlbumCounts.get(artistKey) ?? 0
+            if (count >= 2) continue
+            shelfAlbumCounts.set(artistKey, count + 1)
             usedAlbumIds.add(album.id)
             if (album.spotifyId) usedSpotifyIds.add(album.spotifyId)
-            usedArtistNames.add(artistKey)
             uniqueAlbums.push(album)
           }
           if (uniqueAlbums.length === 0) continue
@@ -238,6 +242,7 @@ export function RekomendasiPage() {
           const topGenre = [...genreCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''
           if (topGenre && usedGenres.has(topGenre)) continue
           if (topGenre) usedGenres.add(topGenre)
+          for (const artistKey of shelfAlbumCounts.keys()) usedArtistNames.add(artistKey)
           usedArtistNames.add(seedKey)
           nextShelves.push({
             artist: group.artist,
@@ -334,6 +339,14 @@ export function RekomendasiPage() {
   }, [loading])
 
   useEffect(() => {
+    if (!guestLoading && refreshedRef.current) {
+      refreshedRef.current = false
+      haptic(8)
+      showToast('Rekomendasi diperbarui')
+    }
+  }, [guestLoading])
+
+  useEffect(() => {
     if (!loggedIn) return
     let startY: number | null = null
     let pulling = false
@@ -384,6 +397,8 @@ export function RekomendasiPage() {
       setLoginError(describeError(err))
     }
   }
+
+  const refreshing = loggedIn ? loading : guestLoading
 
   return (
     <div className="shell">
@@ -544,6 +559,24 @@ export function RekomendasiPage() {
           </div>
         )}
       </main>
+
+      <button
+        className={`refresh-fab${refreshing ? ' refresh-fab-busy' : ''}`}
+        type="button"
+        onClick={() => {
+          if (loggedIn) {
+            reload()
+          } else {
+            refreshedRef.current = true
+            void loadGuestGenre(guestGenre)
+          }
+        }}
+        disabled={refreshing}
+        aria-label="Muat ulang rekomendasi"
+        title="Muat ulang"
+      >
+        <IconRefresh size={20} />
+      </button>
 
       {detailAlbum && (
         <AlbumDetail
