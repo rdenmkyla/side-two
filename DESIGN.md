@@ -14,12 +14,12 @@ Semua layar memakai satu latar krem hangat `#f7f5f0` (sama dengan latar logo) ta
 ## 3. Signature
 - **Logo**: piringan vinyl navy dengan wajah emas yang mengedip dan tersenyum (file `public/logo.svg`) + wordmark "Side Two" 800; ikon PWA memakai logo yang sama di latar krem.
 - **Kartu album**: cover persegi 1:1 radius 12–14px, kartu putih radius 18px dengan border tipis, shadow halus.
-- **Best Album of All Time**: kartu besar putih dengan cover penuh, label "Rolling Stone 500", judul 800, dan aksi pill hitam.
-- **Aksi**: tombol navy "Buka Spotify"; lalu tiga tombol berlabel dengan ikon (Simpan, Didengar, Ganti) agar fitur langsung terbaca.
+- **Best Album of All Time**: kartu putih yang frame-nya pas mengikuti ukuran cover album (tanpa ruang kosong kiri-kanan di mobile), label "Rolling Stone 500", judul 800, dan aksi pill hitam. Tombol ganti album berlabel "Selanjutnya".
+- **Aksi**: tombol navy "Buka Spotify"; lalu tombol berlabel dengan ikon (Simpan; di Beranda: Selanjutnya) agar fitur langsung terbaca.
 - **Navbar**: bar putih di bawah (mobile) berisi Beranda / Rekomendasi / Jelajah / Koleksi; item aktif memakai latar navy lembut dan teks navy.
-- **Best Album actions**: pill hitam "Buka Spotify" + tombol bulat putih Simpan & Sudah Didengar, lalu tombol teks "Next" lebar penuh di bawahnya. Cover bisa digeser ala Swipefy: kanan = Simpan, kiri = Lewati/Sudah Didengar; tap cover membuka detail album.
+- **Best Album actions**: pill hitam "Buka Spotify" + tombol berlabel "Simpan" dan "Selanjutnya" (dengan ikon). Cover bisa digeser ala Swipefy: kanan = Simpan, kiri = Lewati; tap cover membuka detail album.
 - **Detail album**: overlay bottom sheet ala player — cover besar, judul, artis, baris tanggal rilis · durasi · jumlah lagu, tombol Buka Spotify / Simpan / Sudah Didengar, lalu daftar lagu dengan durasi. Tanpa kontrol pemutaran palsu.
-- **Dengaran page**: daftar kartu satu kolom; cover 104px kiri, detail kanan, baris aksi sejajar di bawah.
+- **Dengaran page**: daftar kartu satu kolom; cover 104px kiri, detail kanan (label sumber, judul, nama artis rapat), baris aksi di bawah.
 
 ## 4. Font
 - Satu keluarga utama: `Plus Jakarta Sans` (400–800), di-host lokal di `public/fonts/`.
@@ -41,8 +41,8 @@ Semua layar memakai satu latar krem hangat `#f7f5f0` (sama dengan latar logo) ta
 - Kolom max-width 440px di tengah; padding 14–20px; padding bawah 96px untuk navbar.
 - Grid album 2 kolom di mobile, 3 kolom di ≥560px.
 - Kartu Best Album of All Time: vertikal di mobile, horizontal (cover 220px) di ≥560px.
-- Jelajah: kartu album utama + daftar musisi berdekatan dengan layout cover kiri, detail kanan.
-- Rekomendasi: daftar kartu satu kolom panjang (bisa di-scroll); refresh dengan tarik ke bawah (pull-to-refresh), tanpa tombol muat ulang.
+- Jelajah: halaman awal hanya judul + tombol pencarian (tanpa shelf rekomendasi musisi); halaman cari punya kotak pencarian yang naik dengan animasi saat dibuka, langsung memfokuskan input (keyboard terbuka), tombol kembali sejajar tinggi dengan kotak cari, dan histori pencarian campuran musisi + album/EP.
+- Rekomendasi: daftar kartu satu kolom panjang (bisa di-scroll) dengan label "Karena kamu mendengarkan {artis}."; refresh dengan tarik ke bawah (pull-to-refresh), tanpa tombol muat ulang.
 - Jelajah: album & EP musisi ditampilkan berurutan berdasarkan tanggal rilis terbaru.
 
 ## 7. Komponen
@@ -61,7 +61,7 @@ Semua layar memakai satu latar krem hangat `#f7f5f0` (sama dengan latar logo) ta
 - Atribusi wajib: "Data dari Spotify dan Deezer."
 
 ## 9. PWA
-- `theme_color` `#f6f3ec`; ikon vinyl "SIDE TWO"; service worker `side-two-v6`; halaman offline `public/offline.html`.
+- `theme_color` `#f5f2ec`; ikon vinyl "SIDE TWO"; service worker `side-two-v22`; halaman offline `public/offline.html`.
 - Font Plus Jakarta Sans di-host lokal.
 
 ## 10. Larangan

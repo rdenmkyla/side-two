@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+﻿import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AlbumCard } from '../components/AlbumCard'
 import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
@@ -6,31 +6,15 @@ import { IconArrowLeft, IconClose, IconSearch } from '../components/Icons'
 import { deezerToCatalog, matchMany, withSearchLink, type CatalogAlbum } from '../lib/catalog'
 import {
   getArtistDetails,
-  getArtistInfo,
-  getSimilarArtists,
   searchArtists,
   searchDeezerAlbums,
   type DeezerArtist,
   type DeezerRelatedArtist,
 } from '../lib/deezer'
-import { getTopArtists } from '../lib/spotifyApi'
-import { hasStoredSession } from '../lib/spotifyAuth'
 import { forgetSavedAlbum, readSavedItems, rememberSavedAlbum, toggleSaved } from '../lib/storage'
 import { haptic, showToast } from '../lib/toast'
 
 const SEARCH_HISTORY_KEY = 'side-two:search-history'
-const CURATED_ARTISTS = [
-  'Taylor Swift',
-  'Daft Punk',
-  'Radiohead',
-  'Tame Impala',
-  'SZA',
-  'Kendrick Lamar',
-  'The Weeknd',
-  'Nirvana',
-  'Coldplay',
-  'Billie Eilish',
-]
 
 type RecentSearch =
   | { type: 'artist'; artist: DeezerArtist }
@@ -99,12 +83,10 @@ export function ExplorePage() {
   const [artistCards, setArtistCards] = useState<CatalogAlbum[]>([])
   const [relatedArtists, setRelatedArtists] = useState<DeezerRelatedArtist[]>([])
   const [detailAlbum, setDetailAlbum] = useState<CatalogAlbum | null>(null)
-  const [suggestedArtists, setSuggestedArtists] = useState<DeezerArtist[]>([])
-  const [suggestedLoading, setSuggestedLoading] = useState(true)
-  const [suggestedError, setSuggestedError] = useState<string | null>(null)
-  const [showAllArtists, setShowAllArtists] = useState(false)
   const searchSeq = useRef(0)
   const detailSeq = useRef(0)
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const wasSearchOpenRef = useRef(false)
 
   const savedIds = useMemo(() => new Set(savedItems.map((item) => item.id)), [savedItems])
 
@@ -135,83 +117,12 @@ export function ExplorePage() {
     writeRecent([])
   }
 
-  const loadSuggested = useCallback(async () => {
-    setSuggestedLoading(true)
-    setSuggestedError(null)
-    try {
-      let artists: DeezerArtist[] = []
-      if (hasStoredSession()) {
-        try {
-          const top = await getTopArtists(4)
-          const similarLists = await Promise.all(
-            top.slice(0, 3).map(async (artist) => {
-              try {
-                return await getSimilarArtists(artist.name)
-              } catch {
-                return []
-              }
-            }),
-          )
-          const seen = new Set<string>()
-          const merged = similarLists
-            .flat()
-            .filter((item) => {
-              if (seen.has(item.id) || seen.has(item.name.toLowerCase())) return false
-              seen.add(item.id)
-              seen.add(item.name.toLowerCase())
-              return true
-            })
-            .slice(0, 8)
-          const infos = await Promise.all(
-            merged.map(async (item) => {
-              try {
-                return await getArtistInfo(item.id)
-              } catch {
-                return { id: item.id, name: item.name, imageUrl: null }
-              }
-            }),
-          )
-          artists = infos
-        } catch {
-          // fallback ke kurasi
-        }
-      }
-      if (artists.length === 0) {
-        const found = await Promise.all(
-          CURATED_ARTISTS.map(async (name) => {
-            try {
-              const list = await searchArtists(name)
-              return list[0] ?? null
-            } catch {
-              return null
-            }
-          }),
-        )
-        const seen = new Set<string>()
-        artists = found.filter((item): item is DeezerArtist => {
-          if (!item) return false
-          if (seen.has(item.id)) return false
-          seen.add(item.id)
-          return true
-        })
-      }
-      setSuggestedArtists(artists.slice(0, 8))
-    } catch (err) {
-      setSuggestedError(errorText(err))
-    } finally {
-      setSuggestedLoading(false)
+  useLayoutEffect(() => {
+    if (searchOpen && !wasSearchOpenRef.current) {
+      searchInputRef.current?.focus({ preventScroll: true })
     }
-  }, [])
-
-  useEffect(() => {
-    let active = true
-    void Promise.resolve().then(() => {
-      if (active) return loadSuggested()
-    })
-    return () => {
-      active = false
-    }
-  }, [loadSuggested])
+    wasSearchOpenRef.current = searchOpen
+  }, [searchOpen])
 
   useEffect(() => {
     if (!searchOpen) return
@@ -252,7 +163,6 @@ export function ExplorePage() {
     haptic(6)
     remember({ type: 'artist', artist })
     setSelected(artist)
-    setShowAllArtists(false)
     if (!options?.keepSearch) setSearchOpen(false)
     setDetailsError(null)
     setArtistCards([])
@@ -465,10 +375,11 @@ export function ExplorePage() {
               <div className="search-field">
                 <IconSearch size={18} />
                 <input
+                  ref={searchInputRef}
                   className="search-input"
                   type="search"
                   value={query}
-                  autoFocus
+                  enterKeyHint="search"
                   onChange={(event) => setQuery(event.target.value)}
                   onKeyDown={(event) => {
                     if (event.key === 'Escape') setQuery('')
@@ -612,95 +523,16 @@ export function ExplorePage() {
               </section>
             )}
           </section>
-        ) : showAllArtists ? (
-          <section className="artist-detail">
-            <button className="back-btn" type="button" onClick={() => setShowAllArtists(false)}>
-              <IconArrowLeft size={16} />
-              Kembali
-            </button>
-            <h1 className="page-title page-title-left">Rekomendasi musisi</h1>
-            {suggestedLoading ? (
-              <p className="muted">Memuat…</p>
-            ) : suggestedError ? (
-              <p className="notice" role="alert">{suggestedError}</p>
-            ) : (
-              <ul className="artist-list" aria-label="Semua rekomendasi musisi">
-                {suggestedArtists.map((artist) => (
-                  <li key={artist.id}>
-                    <button className="artist-row" type="button" onClick={() => void openArtist(artist)}>
-                      {artist.imageUrl ? (
-                        <img className="artist-avatar" src={artist.imageUrl} alt="" width={48} height={48} loading="lazy" />
-                      ) : (
-                        <span className="artist-avatar artist-avatar-empty" aria-hidden="true" />
-                      )}
-                      <span className="artist-row-text">
-                        <span className="artist-row-name">{artist.name}</span>
-                        {typeof artist.fans === 'number' && artist.fans > 0 && (
-                          <span className="artist-row-meta">{formatFans(artist.fans)}</span>
-                        )}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
         ) : (
-          <>
-            <section className="explore-hero">
-              <p className="eyebrow">Jelajah</p>
-              <h1 className="page-title page-title-left">Cari musisi</h1>
-              <p className="lead">Cari musisi, album, atau EP.</p>
-              <button className="search-launcher" type="button" onClick={openSearch}>
-                <IconSearch size={18} />
-                <span>Cari musisi, album, atau EP</span>
-              </button>
-            </section>
-
-            <section className="suggested-section" aria-labelledby="suggested-title">
-              <div className="shelf-head">
-                <h2 className="section-title" id="suggested-title">
-                  Rekomendasi musisi
-                </h2>
-                {suggestedArtists.length > 0 && (
-                  <button className="text-btn" type="button" onClick={() => setShowAllArtists(true)}>
-                    Lebih banyak
-                  </button>
-                )}
-              </div>
-              {suggestedLoading ? (
-                <p className="muted">Memuat…</p>
-              ) : suggestedError ? (
-                <div className="notice-row" role="alert">
-                  <p className="notice">{suggestedError}</p>
-                  <button className="btn btn-secondary btn-small" type="button" onClick={() => void loadSuggested()}>
-                    Coba lagi
-                  </button>
-                </div>
-              ) : (
-                <div className="shelf-track">
-                  {suggestedArtists.map((artist) => (
-                    <button
-                      className="artist-shelf-card"
-                      key={artist.id}
-                      type="button"
-                      onClick={() => void openArtist(artist)}
-                    >
-                      {artist.imageUrl ? (
-                        <img className="artist-shelf-avatar" src={artist.imageUrl} alt="" width={96} height={96} loading="lazy" />
-                      ) : (
-                        <span className="artist-shelf-avatar artist-avatar-empty" aria-hidden="true" />
-                      )}
-                      <span className="artist-shelf-name">{artist.name}</span>
-                      {typeof artist.fans === 'number' && artist.fans > 0 && (
-                        <span className="artist-shelf-meta">{formatFans(artist.fans)}</span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </section>
-          </>
+          <section className="explore-hero">
+            <p className="eyebrow">Jelajah</p>
+            <h1 className="page-title page-title-left">Cari musisi</h1>
+            <p className="lead">Cari musisi, album, atau EP.</p>
+            <button className="search-launcher" type="button" onClick={openSearch}>
+              <IconSearch size={18} />
+              <span>Cari musisi, album, atau EP</span>
+            </button>
+          </section>
         )}
       </main>
 

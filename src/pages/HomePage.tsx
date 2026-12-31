@@ -1,7 +1,7 @@
 ﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
-import { IconArrowUpRight, IconBookmark, IconRefresh } from '../components/Icons'
+import { IconArrowRight, IconArrowUpRight, IconBookmark } from '../components/Icons'
 import { CURATED_ALBUMS } from '../data/curated'
 import { lookupAlbum } from '../lib/deezer'
 import { deezerToCatalog, matchToSpotify, withSearchLink, type CatalogAlbum } from '../lib/catalog'
@@ -385,8 +385,8 @@ export function HomePage({ canInstall = false, onInstall }: HomeProps) {
                       <span>{savedIds.has(dailyAlbum.id) ? 'Tersimpan' : 'Simpan'}</span>
                     </button>
                     <button className="tool-btn" type="button" onClick={nextDaily}>
-                      <IconRefresh size={16} />
-                      <span>Album lain</span>
+                      <IconArrowRight size={16} />
+                      <span>Selanjutnya</span>
                     </button>
                   </div>
                 </div>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'side-two-v21'
+const CACHE_NAME = 'side-two-v22'
 const IMAGE_CACHE = 'side-two-images-v1'
 const API_CACHE = 'side-two-api-v1'
 const MAX_IMAGE_ENTRIES = 120
