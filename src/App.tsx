@@ -1,32 +1,76 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { BottomNav, type Route } from './components/BottomNav'
 import { Brand } from './components/Brand'
-import { CoverArt } from './components/CoverArt'
-import { IconArrowUpRight, IconShuffle } from './components/Icons'
+import { GenreSheet } from './components/GenreSheet'
+import { UndoToast } from './components/UndoToast'
 import {
-  displayYear,
+  dateKeyLocal,
+  filterAlbumsByGenres,
   formatTodayId,
-  genreLabel,
   loadAlbumPool,
   pickAlbumForDate,
   pickRandomAlbum,
-  spotifyUrlFor,
   type Album,
 } from './lib/albums'
+import {
+  addAlbumTo,
+  chooseDailyAlbum,
+  emptyReasonFor,
+  genresKey,
+  getStoredDailyId,
+  inListened,
+  inWant,
+  mergeCollection,
+  moveAlbumTo,
+  parseImport,
+  pickNextUnlistened,
+  readCollection,
+  readGenreFilter,
+  removeFromCollection,
+  serializeCollection,
+  setStoredDailyId,
+  toggleWant,
+  writeCollection,
+  writeGenreFilter,
+  type CollectionState,
+  type CollectionTarget,
+} from './lib/collection'
+import { CollectionPage } from './pages/CollectionPage'
+import { TodayPage } from './pages/TodayPage'
+
+type ToastState = { id: number; message: string; undo?: () => void }
+
+const EMPTY_COLLECTION: CollectionState = { version: 1, want: [], listened: [] }
+
+function normalizePath(raw: string, replace = false): string {
+  const path = raw === '/collection' ? '/collection' : '/'
+  if (replace && path !== raw) window.history.replaceState({}, '', path)
+  return path
+}
 
 export default function App() {
   const [date] = useState(() => new Date())
+  const [path, setPath] = useState(() => normalizePath(window.location.pathname, true))
   const [pool, setPool] = useState<Album[] | null>(null)
-  const [album, setAlbum] = useState<Album | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [retryTick, setRetryTick] = useState(0)
+  const [collection, setCollection] = useState<CollectionState>(EMPTY_COLLECTION)
+  const [selectedGenres, setSelectedGenres] = useState<string[]>(() => readGenreFilter())
+  const [history, setHistory] = useState<Album[]>([])
+  const [index, setIndex] = useState(0)
+  const [emptyReason, setEmptyReason] = useState<'no-match' | 'all-listened' | null>(null)
+  const [genreSheetOpen, setGenreSheetOpen] = useState(false)
+  const [toast, setToast] = useState<ToastState | null>(null)
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
 
   useEffect(() => {
-    if (window.location.pathname !== '/') window.history.replaceState({}, '', '/')
-    document.title = 'Album Hari Ini - Side Two'
-    const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', '#f7f5f0')
+    const handlePop = () => {
+      setPath(normalizePath(window.location.pathname, true))
+      window.scrollTo({ top: 0 })
+    }
+    window.addEventListener('popstate', handlePop)
+    return () => window.removeEventListener('popstate', handlePop)
   }, [])
 
   useEffect(() => {
@@ -41,6 +85,19 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    if (!toast) return
+    const timer = window.setTimeout(() => setToast(null), toast.undo ? 6500 : 3500)
+    return () => window.clearTimeout(timer)
+  }, [toast])
+
+  useEffect(() => {
+    const route: Route = path === '/collection' ? 'collection' : 'today'
+    document.title = `${route === 'collection' ? 'Collection' : 'Today'} - Side Two`
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) meta.setAttribute('content', '#f7f5f0')
+  }, [path])
+
+  useEffect(() => {
     let cancelled = false
     ;(async () => {
       await Promise.resolve()
@@ -50,13 +107,19 @@ export default function App() {
       try {
         const albums = await loadAlbumPool()
         if (cancelled) return
-        if (albums.length === 0) throw new Error('Katalog kosong')
-        const daily = pickAlbumForDate(albums, date)
+        const genres = readGenreFilter()
+        const state = readCollection(albums)
+        const daily = chooseDailyAlbum(albums, date, genres, state)
+        if (cancelled) return
         setPool(albums)
-        setAlbum(daily)
+        setCollection(state)
+        setSelectedGenres(genres)
+        setHistory(daily.album ? [daily.album] : [])
+        setIndex(0)
+        setEmptyReason(emptyReasonFor(daily))
       } catch {
         if (cancelled) return
-        setError('Katalog belum bisa dimuat. Periksa koneksi lalu coba lagi.')
+        setError('Could not load the catalog. Check your connection and try again.')
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -66,88 +129,319 @@ export default function App() {
     }
   }, [retryTick, date])
 
-  const shuffle = useCallback(() => {
-    if (!pool || pool.length === 0) return
-    setAlbum((current) => pickRandomAlbum(pool, current?.id))
+  const allGenres = useMemo(() => {
+    if (!pool) return []
+    const set = new Set<string>()
+    for (const album of pool) for (const genre of album.genres) set.add(genre)
+    return [...set].sort((left, right) => left.localeCompare(right))
   }, [pool])
 
+  const genreOptions = useMemo(() => {
+    const set = new Set<string>([...allGenres, ...selectedGenres])
+    return [...set].sort((left, right) => left.localeCompare(right))
+  }, [allGenres, selectedGenres])
+
+  const commitCollection = useCallback((next: CollectionState) => {
+    setCollection(next)
+    writeCollection(next)
+  }, [])
+
+  const showToast = useCallback((message: string, undo?: () => void) => {
+    setToast({ id: Date.now(), message, undo })
+  }, [])
+
+  const currentAlbum = history[index] ?? null
+  const saved = currentAlbum ? inWant(collection, currentAlbum) : false
+  const listened = currentAlbum ? inListened(collection, currentAlbum) : false
+  const canPrevious = index > 0
+
+  const unlistenedForFilter = useMemo(() => {
+    if (!pool) return []
+    return filterAlbumsByGenres(pool, selectedGenres).filter((album) => !inListened(collection, album))
+  }, [pool, selectedGenres, collection])
+
+  const canShuffle = Boolean(
+    currentAlbum && unlistenedForFilter.some((album) => album.id !== currentAlbum.id),
+  )
+
+  const navigate = useCallback(
+    (route: Route) => {
+      const next = route === 'collection' ? '/collection' : '/'
+      if (next === path) return
+      window.history.pushState({}, '', next)
+      setPath(next)
+      window.scrollTo({ top: 0 })
+      if (route === 'today' && pool && currentAlbum && inListened(collection, currentAlbum)) {
+        const nextDaily = chooseDailyAlbum(pool, date, selectedGenres, collection)
+        setHistory(nextDaily.album ? [nextDaily.album] : [])
+        setIndex(0)
+        setEmptyReason(emptyReasonFor(nextDaily))
+      }
+    },
+    [path, pool, currentAlbum, collection, date, selectedGenres],
+  )
+
+  function applyGenres(genres: string[]) {
+    const clean = genres.filter((genre) => allGenres.includes(genre))
+    setSelectedGenres(clean)
+    writeGenreFilter(clean)
+    setGenreSheetOpen(false)
+    if (!pool) return
+    const result = chooseDailyAlbum(pool, date, clean, collection)
+    setHistory(result.album ? [result.album] : [])
+    setIndex(0)
+    setEmptyReason(emptyReasonFor(result))
+  }
+
+  function handleShuffle() {
+    if (!pool || !currentAlbum) return
+    const available = unlistenedForFilter.filter((album) => album.id !== currentAlbum.id)
+    if (available.length === 0) return
+    const next = pickRandomAlbum(available, new Set([currentAlbum.id]))
+    if (!next) return
+    setHistory((previous) => [...previous.slice(0, index + 1), next])
+    setIndex(index + 1)
+  }
+
+  function handlePrevious() {
+    if (index > 0) setIndex(index - 1)
+  }
+
+  function handleSave() {
+    if (!currentAlbum) return
+    const previous = collection
+    const wasSaved = inWant(previous, currentAlbum)
+    const next = toggleWant(previous, currentAlbum)
+    commitCollection(next)
+    showToast(wasSaved ? 'Removed from Want to listen' : 'Added to Want to listen', () => commitCollection(previous))
+  }
+
+  function handleListened() {
+    if (!pool || !currentAlbum) return
+    const current = currentAlbum
+    const previousCollection = collection
+    const previousHistory = history
+    const previousIndex = index
+    const previousEmpty = emptyReason
+    const previousStored = getStoredDailyId(date, selectedGenres)
+
+    if (inListened(previousCollection, current)) {
+      const next = removeFromCollection(previousCollection, current)
+      commitCollection(next)
+      showToast('Removed from Listened', () => commitCollection(previousCollection))
+      return
+    }
+
+    const nextCollection = moveAlbumTo(previousCollection, current, 'listened')
+    commitCollection(nextCollection)
+    const wasStoredDaily = previousStored === current.id
+    let nextAlbum: Album | null = null
+
+    if (wasStoredDaily) {
+      const available = filterAlbumsByGenres(pool, selectedGenres).filter(
+        (album) => !inListened(nextCollection, album),
+      )
+      if (available.length > 0) {
+        nextAlbum = pickAlbumForDate(available, date, genresKey(selectedGenres))
+        setStoredDailyId(date, selectedGenres, nextAlbum?.id ?? null)
+      } else {
+        setStoredDailyId(date, selectedGenres, null)
+      }
+    } else {
+      nextAlbum = pickNextUnlistened(pool, selectedGenres, nextCollection, current.id)
+    }
+
+    if (nextAlbum) {
+      setHistory(previousHistory.slice(0, previousIndex + 1).concat(nextAlbum))
+      setIndex(previousIndex + 1)
+      setEmptyReason(null)
+    } else {
+      setHistory([])
+      setIndex(0)
+      setEmptyReason('all-listened')
+    }
+
+    showToast('Added to Listened', () => {
+      commitCollection(previousCollection)
+      setStoredDailyId(date, selectedGenres, previousStored)
+      setHistory(previousHistory)
+      setIndex(previousIndex)
+      setEmptyReason(previousEmpty)
+    })
+  }
+
+  function handleAddAlbum(album: Album, target: CollectionTarget): 'added' | 'exists' {
+    const previous = collection
+    const { state: next, status } = addAlbumTo(previous, album, target)
+    if (status === 'exists') {
+      showToast('Album is already in your collection')
+      return 'exists'
+    }
+    commitCollection(next)
+    showToast(`Added to ${target === 'want' ? 'Want to listen' : 'Listened'}`, () => commitCollection(previous))
+    return 'added'
+  }
+
+  function handleMoveAlbum(album: Album, from: CollectionTarget) {
+    const to: CollectionTarget = from === 'want' ? 'listened' : 'want'
+    const previous = collection
+    const next = moveAlbumTo(previous, album, to)
+    commitCollection(next)
+    showToast(`Moved to ${to === 'want' ? 'Want to listen' : 'Listened'}`, () => commitCollection(previous))
+  }
+
+  function handleRemoveAlbum(album: Album, from: CollectionTarget) {
+    const previous = collection
+    const next = removeFromCollection(previous, album)
+    commitCollection(next)
+    showToast(`Removed from ${from === 'want' ? 'Want to listen' : 'Listened'}`, () => commitCollection(previous))
+  }
+
+  function handleExport() {
+    try {
+      const blob = new Blob([serializeCollection(collection)], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `side-two-collection-${dateKeyLocal(date)}.json`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      showToast('Collection exported')
+    } catch {
+      showToast('Could not export collection')
+    }
+  }
+
+  async function handleImportFile(file: File) {
+    try {
+      const text = await file.text()
+      const parsed = parseImport(text)
+      if (!parsed.ok) {
+        showToast(parsed.error)
+        return
+      }
+      const previous = collection
+      const merged = mergeCollection(previous, parsed.state)
+      if (merged.added > 0) commitCollection(merged.state)
+      showToast(
+        `Imported ${merged.added} album${merged.added === 1 ? '' : 's'}${merged.skipped > 0 ? `, ${merged.skipped} skipped` : ''}`,
+        merged.added > 0 ? () => commitCollection(previous) : undefined,
+      )
+    } catch {
+      showToast('Could not read the file')
+    }
+  }
+
+  const route: Route = path === '/collection' ? 'collection' : 'today'
   const dateLabel = formatTodayId(date)
-  const year = album ? displayYear(album) : null
-  const genre = album ? genreLabel(album) : ''
-  const meta = [year, genre].filter(Boolean).join(' · ')
+  const genreCount = selectedGenres.length
+  const filterActive = genreCount > 0
+
+  let mainContent: React.ReactNode
+  if (loading) {
+    mainContent =
+      route === 'today' ? (
+        <section className="today today-skeleton" aria-busy="true" aria-label="Loading today's album">
+          <div className="skeleton cover-skeleton" />
+          <div className="skeleton line-title" />
+          <div className="skeleton line-artist" />
+          <div className="skeleton line-meta" />
+          <div className="skeleton button-skeleton" />
+          <div className="skeleton secondary-skeleton" />
+        </section>
+      ) : (
+        <div className="collection-skeleton" aria-busy="true" aria-label="Loading collection">
+          {[0, 1, 2, 3].map((item) => (
+            <div className="skeleton collection-row-skeleton" key={item} />
+          ))}
+        </div>
+      )
+  } else if (error || !pool) {
+    mainContent = (
+      <div className="state-card" role="alert">
+        <h1>Could not load the catalog</h1>
+        <p>{error ?? 'The catalog is unavailable right now.'}</p>
+        <button className="btn btn-primary" type="button" onClick={() => setRetryTick((value) => value + 1)}>
+          Try Again
+        </button>
+      </div>
+    )
+  } else if (route === 'today') {
+    mainContent = (
+      <TodayPage
+        album={currentAlbum}
+        emptyReason={currentAlbum ? null : emptyReason}
+        filterActive={filterActive}
+        genreCount={genreCount}
+        canPrevious={canPrevious}
+        canShuffle={canShuffle}
+        saved={saved}
+        listened={listened}
+        onOpenGenre={() => setGenreSheetOpen(true)}
+        onPrevious={handlePrevious}
+        onShuffle={handleShuffle}
+        onSave={handleSave}
+        onListened={handleListened}
+        onAllGenres={() => applyGenres([])}
+        onGoCollection={() => navigate('collection')}
+      />
+    )
+  } else {
+    mainContent = (
+      <CollectionPage
+        collection={collection}
+        onAddAlbum={handleAddAlbum}
+        onMoveAlbum={handleMoveAlbum}
+        onRemoveAlbum={handleRemoveAlbum}
+        onExport={handleExport}
+        onImportFile={(file) => void handleImportFile(file)}
+      />
+    )
+  }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${online ? '' : ' is-offline'}`}>
       {!online && (
         <div className="offline-banner" role="status">
-          Kamu sedang offline. Data tersimpan tetap bisa dibuka.
+          You are offline. Your collection still works.
         </div>
       )}
-
-      <div className="shell">
+      <div className={`shell ${route === 'today' ? 'today-shell' : 'collection-shell'}`}>
         <header className="topbar">
           <Brand />
           <span className="today-date">{dateLabel}</span>
         </header>
-
-        <main className="main">
-          {loading ? (
-            <section className="today today-skeleton" aria-busy="true" aria-label="Memuat album hari ini">
-              <div className="skeleton cover-skeleton" />
-              <div className="skeleton line-title" />
-              <div className="skeleton line-artist" />
-              <div className="skeleton line-meta" />
-              <div className="skeleton button-skeleton" />
-              <div className="skeleton button-skeleton" />
-            </section>
-          ) : error ? (
-            <div className="state-card" role="alert">
-              <h1>Katalog belum termuat</h1>
-              <p>{error}</p>
-              <button className="btn btn-primary" type="button" onClick={() => setRetryTick((value) => value + 1)}>
-                Coba lagi
-              </button>
-            </div>
-          ) : album ? (
-            <section className="today" key={album.id} aria-label="Album hari ini">
-              <div className="cover-wrap">
-                <CoverArt src={album.coverUrl} title={album.title} className="cover" iconSize={44} eager />
-              </div>
-
-              <div className="album-info">
-                <p className="eyebrow">Album hari ini</p>
-                <h1 className="album-title">{album.title}</h1>
-                <p className="album-artist">{album.artist}</p>
-                {meta ? <p className="album-meta">{meta}</p> : null}
-              </div>
-
-              <div className="actions">
-                <a
-                  className="btn btn-primary"
-                  href={spotifyUrlFor(album)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Buka Spotify
-                  <IconArrowUpRight size={18} />
-                </a>
-                <button className="btn btn-secondary" type="button" onClick={shuffle}>
-                  <IconShuffle size={17} />
-                  Acak lagi
-                </button>
-              </div>
-            </section>
-          ) : (
-            <div className="state-card">
-              <h1>Belum ada album</h1>
-              <p>Data album belum tersedia.</p>
-              <button className="btn btn-primary" type="button" onClick={() => setRetryTick((value) => value + 1)}>
-                Coba lagi
-              </button>
-            </div>
-          )}
-        </main>
+        <main className="main">{mainContent}</main>
       </div>
+
+      <BottomNav active={route} onNavigate={navigate} />
+
+      {genreSheetOpen && (
+        <GenreSheet
+          genres={genreOptions}
+          selected={selectedGenres}
+          onClose={() => setGenreSheetOpen(false)}
+          onApply={applyGenres}
+        />
+      )}
+
+      {toast && (
+        <UndoToast
+          key={toast.id}
+          message={toast.message}
+          onUndo={
+            toast.undo
+              ? () => {
+                  const action = toast.undo
+                  setToast(null)
+                  action?.()
+                }
+              : undefined
+          }
+        />
+      )}
     </div>
   )
 }

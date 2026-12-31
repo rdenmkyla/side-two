@@ -12,7 +12,7 @@ export type Album = {
   nbTracks?: number | null
   duration?: number | null
   spotifyUrl: string | null
-  yearSource: 'rolling-stone' | 'catalog'
+  yearSource: 'rolling-stone' | 'catalog' | 'deezer'
   yearUncertain: boolean
 }
 
@@ -51,8 +51,8 @@ type RawBest = {
   }[]
 }
 
-function normalizeText(value: string): string {
-  return value
+export function normalizeText(value: string): string {
+  return String(value ?? '')
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
@@ -62,8 +62,12 @@ function normalizeText(value: string): string {
     .replace(/\s+/g, ' ')
 }
 
-function keyFor(title: string, artist: string): string {
+export function albumKey(title: string, artist: string): string {
   return `${normalizeText(title)}|${normalizeText(artist)}`
+}
+
+export function albumMatches(left: { id: string; title: string; artist: string }, right: { id: string; title: string; artist: string }): boolean {
+  return left.id === right.id || albumKey(left.title, left.artist) === albumKey(right.title, right.artist)
 }
 
 async function fetchJson<T>(url: string): Promise<T> {
@@ -73,13 +77,27 @@ async function fetchJson<T>(url: string): Promise<T> {
 }
 
 const UNCERTAIN_TITLE_PATTERN =
-  /\b(remaster|remastered|deluxe|anniversary|expanded|edition|reissue|re-?issue|remix|remixes|live|greatest|best of|collection|anthology|compilation|bonus|special|mono|stereo|demo|demos|session|sessions|single|singles|ep edition)\b/i
+  /\b(remaster|remastered|deluxe|anniversary|expanded|edition|reissue|re-?issue|remix|remixes|live|greatest|best of|collection|anthology|compilation|bonus|special|mono|stereo|demo|demos|session|sessions)\b/i
 
-function validYear(year: string | null): string | null {
+export function validYear(year: string | null | undefined): string | null {
   if (!year) return null
-  const value = Number(year)
+  const value = Number(String(year).slice(0, 4))
   if (!Number.isFinite(value) || value < 1900 || value > new Date().getFullYear()) return null
-  return String(year).slice(0, 4)
+  return String(value).slice(0, 4)
+}
+
+export function assessYear(
+  title: string,
+  year: string | null | undefined,
+  source: Album['yearSource'],
+): { year: string | null; yearUncertain: boolean } {
+  const clean = validYear(year)
+  if (!clean) return { year: null, yearUncertain: true }
+  if (source === 'rolling-stone') return { year: clean, yearUncertain: false }
+  const titleYears = title.match(/\b(19\d{2}|20\d{2})\b/g) ?? []
+  const titleConflict = titleYears.some((value) => value !== clean)
+  const suspicious = UNCERTAIN_TITLE_PATTERN.test(title)
+  return { year: clean, yearUncertain: titleConflict || suspicious }
 }
 
 export async function loadAlbumPool(): Promise<Album[]> {
@@ -88,10 +106,10 @@ export async function loadAlbumPool(): Promise<Album[]> {
     fetchJson<RawBest>('/best.json'),
   ])
   if (!catalog || !Array.isArray(catalog.albums) || catalog.albums.length === 0) {
-    throw new Error('Katalog tidak valid')
+    throw new Error('Invalid catalog')
   }
   if (!best || !Array.isArray(best.albums)) {
-    throw new Error('Data album terbaik tidak valid')
+    throw new Error('Invalid best albums data')
   }
 
   const byId = new Map<string, Album>()
@@ -100,12 +118,13 @@ export async function loadAlbumPool(): Promise<Album[]> {
 
   for (const entry of catalog.albums) {
     if (!entry || typeof entry.id !== 'string' || !entry.title || !entry.artist) continue
+    const yearInfo = assessYear(entry.title, entry.year, 'catalog')
     const album: Album = {
       id: entry.id,
       deezerId: entry.deezerId ?? null,
       title: entry.title,
       artist: entry.artist,
-      year: validYear(entry.year ?? null),
+      year: yearInfo.year,
       kind: entry.kind === 'ep' ? 'ep' : 'album',
       coverUrl: entry.coverUrl ?? null,
       genres: Array.isArray(entry.genres) ? [...entry.genres] : [],
@@ -113,10 +132,10 @@ export async function loadAlbumPool(): Promise<Album[]> {
       duration: entry.duration ?? null,
       spotifyUrl: entry.spotifyUrl ?? null,
       yearSource: 'catalog',
-      yearUncertain: false,
+      yearUncertain: yearInfo.yearUncertain,
     }
     byId.set(album.id, album)
-    const key = keyFor(album.title, album.artist)
+    const key = albumKey(album.title, album.artist)
     if (!byKey.has(key)) byKey.set(key, album)
     albums.push(album)
   }
@@ -124,16 +143,16 @@ export async function loadAlbumPool(): Promise<Album[]> {
   const sortedBest = [...best.albums].sort((left, right) => left.rank - right.rank)
   for (const item of sortedBest) {
     if (!item || !item.title || !item.artist) continue
-    const key = keyFor(item.title, item.artist)
+    const key = albumKey(item.title, item.artist)
     let album = byId.get(item.id) ?? byKey.get(key)
-    const originalYear = validYear(item.year ?? null)
+    const original = assessYear(item.title, item.year, 'rolling-stone')
     if (!album) {
       album = {
         id: item.id,
         deezerId: item.deezerId ?? null,
         title: item.title,
         artist: item.artist,
-        year: originalYear,
+        year: original.year,
         kind: item.kind === 'ep' ? 'ep' : 'album',
         coverUrl: item.coverUrl ?? null,
         genres: Array.isArray(item.genres) ? [...item.genres] : [],
@@ -141,15 +160,16 @@ export async function loadAlbumPool(): Promise<Album[]> {
         duration: item.duration ?? null,
         spotifyUrl: item.spotifyUrl ?? null,
         yearSource: 'rolling-stone',
-        yearUncertain: false,
+        yearUncertain: original.yearUncertain,
       }
       byId.set(album.id, album)
       byKey.set(key, album)
       albums.push(album)
     } else {
-      if (originalYear) {
-        album.year = originalYear
+      if (original.year) {
+        album.year = original.year
         album.yearSource = 'rolling-stone'
+        album.yearUncertain = false
       }
       if (!album.spotifyUrl && item.spotifyUrl) album.spotifyUrl = item.spotifyUrl
       if (!album.coverUrl && item.coverUrl) album.coverUrl = item.coverUrl
@@ -162,32 +182,29 @@ export async function loadAlbumPool(): Promise<Album[]> {
   const yearsByKey = new Map<string, Set<string>>()
   for (const album of albums) {
     if (!album.year) continue
-    const key = keyFor(album.title, album.artist)
+    const key = albumKey(album.title, album.artist)
     if (!yearsByKey.has(key)) yearsByKey.set(key, new Set())
     yearsByKey.get(key)?.add(album.year)
   }
-
   for (const album of albums) {
     if (album.yearSource === 'rolling-stone' && album.year) {
       album.yearUncertain = false
       continue
     }
-    const year = validYear(album.year)
-    if (!year) {
-      album.year = null
-      album.yearUncertain = true
-      continue
-    }
-    album.year = year
-    const titleYears = album.title.match(/\b(19\d{2}|20\d{2})\b/g) ?? []
-    const titleConflicts = titleYears.some((value) => value !== year)
-    const duplicateYears = (yearsByKey.get(keyFor(album.title, album.artist))?.size ?? 0) > 1
-    const suspiciousTitle = UNCERTAIN_TITLE_PATTERN.test(album.title)
-    album.yearUncertain = titleConflicts || duplicateYears || suspiciousTitle
+    const yearInfo = assessYear(album.title, album.year, album.yearSource)
+    album.year = yearInfo.year
+    const duplicateYears = (yearsByKey.get(albumKey(album.title, album.artist))?.size ?? 0) > 1
+    album.yearUncertain = yearInfo.yearUncertain || duplicateYears
   }
 
   albums.sort((left, right) => left.title.localeCompare(right.title) || left.id.localeCompare(right.id))
   return albums
+}
+
+export function filterAlbumsByGenres(albums: Album[], genres: string[]): Album[] {
+  if (genres.length === 0) return albums
+  const selected = new Set(genres)
+  return albums.filter((album) => album.genres.some((genre) => selected.has(genre)) || album.genres.some((genre) => genres.some((chosen) => normalizeText(genre) === normalizeText(chosen))))
 }
 
 function dayKey(date: Date): string {
@@ -203,21 +220,24 @@ function hashString(value: string): number {
   return hash >>> 0
 }
 
-export function pickAlbumForDate(albums: Album[], date: Date): Album | null {
-  if (albums.length === 0) return null
-  return albums[hashString(dayKey(date)) % albums.length]
+export function dateKeyLocal(date: Date): string {
+  return dayKey(date)
 }
 
-export function pickRandomAlbum(albums: Album[], excludeId?: string): Album | null {
+export function pickAlbumForDate(albums: Album[], date: Date, salt = ''): Album | null {
+  if (albums.length === 0) return null
+  return albums[hashString(`${dayKey(date)}|${salt}`) % albums.length]
+}
+
+export function pickRandomAlbum(albums: Album[], excludeIds?: Set<string>): Album | null {
   if (albums.length === 0) return null
   if (albums.length === 1) return albums[0]
   let pick = albums[0]
-  for (let attempt = 0; attempt < 10; attempt += 1) {
+  for (let attempt = 0; attempt < 16; attempt += 1) {
     pick = albums[Math.floor(Math.random() * albums.length)]
-    if (pick.id !== excludeId) return pick
+    if (!excludeIds?.has(pick.id)) return pick
   }
-  const index = albums.findIndex((album) => album.id !== excludeId)
-  return index >= 0 ? albums[index] : pick
+  return albums.find((album) => !excludeIds?.has(album.id)) ?? pick
 }
 
 export function displayYear(album: Album): string | null {
@@ -225,19 +245,30 @@ export function displayYear(album: Album): string | null {
   return album.year
 }
 
+export function kindLabel(album: Album): string {
+  return album.kind === 'ep' ? 'EP' : 'Album'
+}
+
 export function genreLabel(album: Album): string {
   return album.genres.slice(0, 2).join(', ')
 }
 
+export function spotifySearchUrl(title: string, artist: string): string {
+  return `https://open.spotify.com/search/${encodeURIComponent(`${title} ${artist}`)}`
+}
+
 export function spotifyUrlFor(album: Album): string {
-  if (album.spotifyUrl) return album.spotifyUrl
-  return `https://open.spotify.com/search/${encodeURIComponent(`${album.title} ${album.artist}`)}`
+  return album.spotifyUrl ?? spotifySearchUrl(album.title, album.artist)
 }
 
 export function formatTodayId(date: Date): string {
   try {
-    return new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(date)
+    return new Intl.DateTimeFormat('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(date)
   } catch {
     return dayKey(date)
   }
+}
+
+export function metaLine(album: Album): string {
+  return [displayYear(album), kindLabel(album), genreLabel(album)].filter(Boolean).join(' \u00b7 ')
 }

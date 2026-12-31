@@ -324,10 +324,19 @@ async function main() {
   )
   const validGenres = new Set(genreNames)
 
-  const albums = oldCatalog.albums.map((entry) => ({
-    ...entry,
-    genres: Array.isArray(entry.genres) ? [...new Set(entry.genres.filter((genre) => validGenres.has(genre)))] : [],
-  }))
+  const albums = []
+  const seenAlbumIds = new Set()
+  const seenAlbumKeys = new Set()
+  for (const entry of oldCatalog.albums) {
+    const key = dedupeKey(entry.title, entry.artist)
+    if (seenAlbumIds.has(entry.id) || seenAlbumKeys.has(key)) continue
+    seenAlbumIds.add(entry.id)
+    seenAlbumKeys.add(key)
+    albums.push({
+      ...entry,
+      genres: Array.isArray(entry.genres) ? [...new Set(entry.genres.filter((genre) => validGenres.has(genre)))] : [],
+    })
+  }
   const oldIds = albums.map((entry) => entry.id)
   const oldCount = albums.length
   const existingById = new Map(albums.map((entry) => [entry.id, entry]))

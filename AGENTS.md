@@ -14,22 +14,25 @@
 - `npm.cmd run build` - TypeScript + build production
 - `npm.cmd run lint` - ESLint
 - `node scripts/update-catalog.mjs` - perbarui katalog + jadwal dari Deezer
-- `node scripts/update-best.mjs` - perbarui metadata 500 album terbaik (tahun rilis asli)
+- `node scripts/update-best.mjs` - perbarui metadata 500 album terbaik
 
 ## Arsitektur
-- `public/catalog.json`, `public/best.json`, `public/schedule.json` - data statis.
+- `public/catalog.json` (tanpa duplikat), `public/best.json`, `public/schedule.json`.
 - `scripts/update-catalog.mjs`, `scripts/update-best.mjs`, `scripts/best-source.json`, `.github/workflows/update-catalog.yml`.
-- `src/App.tsx` - satu layar album hari ini: tanggal, cover, judul, artis, tahun/genre, tombol Buka Spotify + Acak lagi; redirect semua path ke `/`; banner offline.
-- `src/lib/albums.ts` - loader gabungan katalog + Rolling Stone, aturan tahun rilis asli/tersembunyi, pemilihan album harian deterministik, pemilihan acak.
-- `src/components/Brand.tsx`, `CoverArt.tsx`, `Icons.tsx`, `ErrorBoundary.tsx`.
+- `src/App.tsx` - routing `/` (Today) & `/collection`; state album harian, filter genre, koleksi, undo toast, export/import, offline banner, bottom nav.
+- `src/lib/albums.ts` - loader katalog + Rolling Stone, aturan tahun rilis asli, filter genre, pick harian/acak.
+- `src/lib/collection.ts` - penyimpanan `side-two:collection`, migrasi dari kunci lama tanpa menghapus, export/import/merge, cache similar, daily picks, genre filter.
+- `src/lib/deezer.ts` - pencarian album + similar albums via proxy `/api/deezer`.
+- `src/components/` - `Sheet`, `GenreSheet`, `AddAlbumSheet`, `SimilarSheet`, `BottomNav`, `UndoToast`, `CoverArt`, `Brand`, `Icons`, `ErrorBoundary`.
+- `src/pages/` - `TodayPage.tsx`, `CollectionPage.tsx`.
 - Proxy `netlify/functions/deezer.ts` (dipakai `api/deezer.ts` & `vite.config.ts` dev/preview) dipertahankan.
 - Tanpa Spotify API/login.
 
 ## Aturan
-- Data pengguna di `localStorage` tidak dihapus (aplikasi tidak menulis localStorage).
+- Data lama di `localStorage` tidak boleh dihapus; hanya dimigrasikan/dibaca.
 - Rahasia di `.env`; jangan commit.
 - Perubahan desain mengikuti `DESIGN.md`.
 - Setelah perubahan: build + lint + tes manual di browser + commit.
 
 ## Catatan Tes
-- Rombak v10 (31 Des 2026) - disederhanakan total menjadi satu layar "Album hari ini" berbahasa Indonesia bertema terang; Rolling Stone hanya sumber album; tahun rilis asli/tersembunyi jika ragu; tombol Buka Spotify + Acak lagi; SW `side-two-v33`. Tes lokal 14/14 lolos.
+- Rombak v11 (31 Des 2026) - Today + Collection (English, light theme): filter genre multi-select tersimpan + album harian stabil; Save/Listened + Shuffle/Previous + Undo; Collection 2 tab, search, filter genre, Add album via proxy, Find similar + cache, Export/Import JSON; migrasi data lama; tahun asli/tersembunyi; katalog dedupe; SW `side-two-v34`. Tes lokal 33/33 + 25/25 lolos.

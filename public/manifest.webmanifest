@@ -2,8 +2,8 @@
   "id": "/",
   "name": "Side Two",
   "short_name": "Side Two",
-  "description": "Satu album atau EP pilihan setiap hari. Buka di Spotify.",
-  "lang": "id",
+  "description": "Today's album pick and your personal album collection.",
+  "lang": "en",
   "dir": "ltr",
   "start_url": "/",
   "scope": "/",
@@ -41,8 +41,8 @@
   ],
   "shortcuts": [
     {
-      "name": "Album Hari Ini",
-      "short_name": "Hari Ini",
+      "name": "Side Two",
+      "short_name": "Side Two",
       "url": "/",
       "icons": [
         {
