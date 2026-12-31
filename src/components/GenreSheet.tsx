@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { normalizeText } from '../lib/albums'
+import { IconClose, IconSearch } from './Icons'
 import { Sheet } from './Sheet'
 
 type Props = {
@@ -11,6 +13,18 @@ type Props = {
 
 export function GenreSheet({ genres, selected, title = 'Filter by Genre', onApply, onClose }: Props) {
   const [draft, setDraft] = useState<string[]>(selected)
+  const [query, setQuery] = useState('')
+
+  const needle = normalizeText(query)
+  const visible = genres.filter(
+    (genre) => draft.includes(genre) || !needle || normalizeText(genre).includes(needle),
+  )
+  const ordered = [...visible].sort((left, right) => {
+    const leftSelected = draft.includes(left)
+    const rightSelected = draft.includes(right)
+    if (leftSelected === rightSelected) return 0
+    return leftSelected ? -1 : 1
+  })
 
   function toggle(genre: string) {
     setDraft((current) => (current.includes(genre) ? current.filter((item) => item !== genre) : [...current, genre]))
@@ -31,6 +45,29 @@ export function GenreSheet({ genres, selected, title = 'Filter by Genre', onAppl
         </>
       }
     >
+      <div className="search-box genre-search">
+        <IconSearch size={16} />
+        <input
+          className="search-input"
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search genres"
+          aria-label="Search genres"
+          autoComplete="off"
+        />
+        {query ? (
+          <button
+            className="clear-btn"
+            type="button"
+            onClick={() => setQuery('')}
+            aria-label="Clear genre search"
+          >
+            <IconClose size={15} />
+          </button>
+        ) : null}
+      </div>
+
       <p className="sheet-hint">Choose one or more genres. Leave all unselected to see all genres.</p>
       <div className="chip-wrap sheet-chips" role="group" aria-label="Genres">
         <button
@@ -41,7 +78,7 @@ export function GenreSheet({ genres, selected, title = 'Filter by Genre', onAppl
         >
           All genres
         </button>
-        {genres.map((genre) => {
+        {ordered.map((genre) => {
           const active = draft.includes(genre)
           return (
             <button
@@ -56,6 +93,7 @@ export function GenreSheet({ genres, selected, title = 'Filter by Genre', onAppl
           )
         })}
       </div>
+      {ordered.length === 0 && needle ? <p className="sheet-hint">No genres match your search.</p> : null}
     </Sheet>
   )
 }

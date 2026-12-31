@@ -2,7 +2,8 @@ import { useMemo, useRef, useState } from 'react'
 import { AddAlbumSheet } from '../components/AddAlbumSheet'
 import { CoverArt } from '../components/CoverArt'
 import { GenreSheet } from '../components/GenreSheet'
-import { IconArrowUpRight, IconClose, IconFilter, IconPlus, IconSearch } from '../components/Icons'
+import { IconArrowUpRight, IconClose, IconFilter, IconMore, IconPlus, IconSearch } from '../components/Icons'
+import { Sheet } from '../components/Sheet'
 import { displayYear, normalizeText, spotifyUrlFor, type Album } from '../lib/albums'
 import type { CollectionState, CollectionTarget } from '../lib/collection'
 
@@ -21,6 +22,8 @@ export function CollectionPage({ collection, onAddAlbum, onMoveAlbum, onRemoveAl
   const [genreFilter, setGenreFilter] = useState<string[]>([])
   const [genreSheetOpen, setGenreSheetOpen] = useState(false)
   const [addSheetOpen, setAddSheetOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [albumMenu, setAlbumMenu] = useState<Album | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const collectionGenres = useMemo(() => {
@@ -50,7 +53,6 @@ export function CollectionPage({ collection, onAddAlbum, onMoveAlbum, onRemoveAl
   }, [items, query, genreFilter])
 
   const otherLabel: Record<CollectionTarget, string> = { want: 'Listened', listened: 'Want to listen' }
-  const currentLabel: Record<CollectionTarget, string> = { want: 'Want to listen', listened: 'Listened' }
 
   function clearFilters() {
     setQuery('')
@@ -65,60 +67,65 @@ export function CollectionPage({ collection, onAddAlbum, onMoveAlbum, onRemoveAl
   return (
     <section className="collection-page" aria-label="Collection">
       <div className="collection-head">
-        <div>
-          <p className="eyebrow">Your library</p>
-          <h1 className="page-title">Collection</h1>
-        </div>
-        <button className="btn btn-accent add-album-btn" type="button" onClick={() => setAddSheetOpen(true)}>
-          <IconPlus size={17} />
-          Add album
-        </button>
-      </div>
-
-      <div className="search-box">
-        <IconSearch size={17} />
-        <input
-          className="search-input"
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search by title or artist"
-          aria-label="Search by title or artist"
-          autoComplete="off"
-        />
-        {query ? (
-          <button className="clear-btn" type="button" onClick={() => setQuery('')} aria-label="Clear search">
-            <IconClose size={15} />
+        <h1 className="page-title">Collection</h1>
+        <div className="head-actions">
+          <button
+            className="icon-btn"
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="More options"
+            title="More options"
+          >
+            <IconMore size={18} />
           </button>
-        ) : null}
+          <button
+            className="icon-btn add-album-btn"
+            type="button"
+            onClick={() => setAddSheetOpen(true)}
+            aria-label="Add album"
+            title="Add album"
+          >
+            <IconPlus size={18} />
+          </button>
+        </div>
       </div>
 
-      <div className="collection-toolbar">
+      <div className="collection-search-row">
+        <div className="search-box">
+          <IconSearch size={17} />
+          <input
+            className="search-input"
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search by title or artist"
+            aria-label="Search by title or artist"
+            autoComplete="off"
+          />
+          {query ? (
+            <button className="clear-btn" type="button" onClick={() => setQuery('')} aria-label="Clear search">
+              <IconClose size={15} />
+            </button>
+          ) : null}
+        </div>
         <button className="tool-btn genre-tool" type="button" onClick={() => setGenreSheetOpen(true)}>
           <IconFilter size={16} />
           <span>Genre</span>
           {genreFilter.length > 0 ? <span className="tool-count">{genreFilter.length}</span> : null}
         </button>
-        <div className="toolbar-right">
-          <button className="tool-btn" type="button" onClick={onExport}>
-            Export
-          </button>
-          <button className="tool-btn" type="button" onClick={() => fileInputRef.current?.click()}>
-            Import
-          </button>
-          <input
-            ref={fileInputRef}
-            className="sr-only"
-            type="file"
-            accept="application/json,.json"
-            aria-label="Import collection file"
-            onChange={(event) => {
-              handleFileChange(event.target.files?.[0])
-              event.target.value = ''
-            }}
-          />
-        </div>
       </div>
+
+      <input
+        ref={fileInputRef}
+        className="sr-only"
+        type="file"
+        accept="application/json,.json"
+        aria-label="Import collection file"
+        onChange={(event) => {
+          handleFileChange(event.target.files?.[0])
+          event.target.value = ''
+        }}
+      />
 
       <div className="tabs" role="tablist" aria-label="Collection tabs">
         {(['want', 'listened'] as CollectionTarget[]).map((id) => (
@@ -141,8 +148,8 @@ export function CollectionPage({ collection, onAddAlbum, onMoveAlbum, onRemoveAl
           <h2>{tab === 'want' ? 'Nothing in Want to listen yet' : 'Nothing in Listened yet'}</h2>
           <p>
             {tab === 'want'
-              ? 'Save an album from Today or add one from Deezer to listen later.'
-              : 'Mark an album as Listened from Today or move one here when you have heard it.'}
+              ? 'Save an album from For You or add one from Deezer to listen later.'
+              : 'Mark an album as Listened from For You or move one here when you have heard it.'}
           </p>
         </div>
       ) : filtered.length === 0 ? (
@@ -159,43 +166,33 @@ export function CollectionPage({ collection, onAddAlbum, onMoveAlbum, onRemoveAl
             const year = displayYear(album)
             return (
               <li className="collection-card" key={album.id}>
-                <div className="collection-top">
-                  <CoverArt src={album.coverUrl} title={album.title} className="collection-cover" iconSize={22} />
-                  <div className="collection-info">
-                    <h2 className="collection-title">{album.title}</h2>
-                    <p className="collection-artist">{album.artist}</p>
-                    {year ? <p className="collection-meta">{year}</p> : null}
-                  </div>
-                  <a
-                    className="icon-btn spotify-link"
-                    href={spotifyUrlFor(album)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Open ${album.title} in Spotify`}
-                    title="Spotify"
-                  >
-                    <IconArrowUpRight size={17} />
-                  </a>
+                <CoverArt src={album.coverUrl} title={album.title} className="collection-cover" iconSize={22} />
+                <div className="collection-info">
+                  <h2 className="collection-title">{album.title}</h2>
+                  <p className="collection-meta-line">
+                    <span className="collection-artist">{album.artist}</span>
+                    {year ? <span className="collection-meta"> · {year}</span> : null}
+                  </p>
                 </div>
-                <div className="collection-actions">
-                  <button
-                    className="mini-btn"
-                    type="button"
-                    onClick={() => onMoveAlbum(album, tab)}
-                    aria-label={`Move ${album.title} to ${otherLabel[tab]}`}
-                  >
-                    Move to {otherLabel[tab]}
-                  </button>
-                  <button
-                    className="mini-btn danger"
-                    type="button"
-                    onClick={() => onRemoveAlbum(album, tab)}
-                    aria-label={`Remove ${album.title} from ${currentLabel[tab]}`}
-                  >
-                    <IconClose size={13} />
-                    Remove
-                  </button>
-                </div>
+                <a
+                  className="icon-btn spotify-link"
+                  href={spotifyUrlFor(album)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Open ${album.title} in Spotify`}
+                  title="Spotify"
+                >
+                  <IconArrowUpRight size={17} />
+                </a>
+                <button
+                  className="icon-btn card-menu-btn"
+                  type="button"
+                  onClick={() => setAlbumMenu(album)}
+                  aria-label={`Options for ${album.title}`}
+                  title="Options"
+                >
+                  <IconMore size={18} />
+                </button>
               </li>
             )
           })}
@@ -219,6 +216,72 @@ export function CollectionPage({ collection, onAddAlbum, onMoveAlbum, onRemoveAl
         <AddAlbumSheet collection={collection} onAdd={onAddAlbum} onClose={() => setAddSheetOpen(false)} />
       )}
 
+      {menuOpen && (
+        <Sheet title="Options" onClose={() => setMenuOpen(false)}>
+          <div className="menu-list">
+            <button
+              className="btn btn-secondary menu-btn"
+              type="button"
+              onClick={() => {
+                setMenuOpen(false)
+                onExport()
+              }}
+            >
+              Export
+            </button>
+            <button
+              className="btn btn-secondary menu-btn"
+              type="button"
+              onClick={() => {
+                setMenuOpen(false)
+                fileInputRef.current?.click()
+              }}
+            >
+              Import
+            </button>
+          </div>
+        </Sheet>
+      )}
+
+      {albumMenu && (
+        <Sheet title="Options" onClose={() => setAlbumMenu(null)}>
+          <div className="menu-album">
+            <CoverArt
+              src={albumMenu.coverUrl}
+              title={albumMenu.title}
+              className="collection-cover menu-cover"
+              iconSize={20}
+            />
+            <div className="menu-album-info">
+              <span className="sheet-row-title">{albumMenu.title}</span>
+              <span className="sheet-row-artist">{albumMenu.artist}</span>
+            </div>
+          </div>
+          <div className="menu-list">
+            <button
+              className="btn btn-secondary menu-btn"
+              type="button"
+              onClick={() => {
+                onMoveAlbum(albumMenu, tab)
+                setAlbumMenu(null)
+              }}
+            >
+              Move to {otherLabel[tab]}
+            </button>
+            <button
+              className="btn btn-secondary menu-btn menu-btn-danger"
+              type="button"
+              onClick={() => {
+                onRemoveAlbum(albumMenu, tab)
+                setAlbumMenu(null)
+              }}
+            >
+              <IconClose size={15} />
+              Remove
+            </button>
+          </div>
+        </Sheet>
+      )}
     </section>
   )
 }

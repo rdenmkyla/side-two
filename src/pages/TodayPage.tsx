@@ -1,6 +1,6 @@
 import { CoverArt } from '../components/CoverArt'
 import { IconArrowLeft, IconArrowUpRight, IconBookmark, IconCheck, IconShuffle } from '../components/Icons'
-import { displayYear, genreLabel, kindLabel, spotifyUrlFor, type Album } from '../lib/albums'
+import { displayYear, genreLabel, spotifyUrlFor, type Album } from '../lib/albums'
 
 type Props = {
   album: Album | null
@@ -35,14 +35,23 @@ export function TodayPage({
 }: Props) {
   const year = album ? displayYear(album) : null
   const genre = album ? genreLabel(album) : ''
-  const kind = album ? kindLabel(album) : ''
-  const parts = [year, kind, genre].filter(Boolean)
+  const parts = [year, genre].filter(Boolean)
 
   return (
     <section className="today" aria-label="Album of the day">
       {album ? (
         <>
           <div className="cover-stage" key={album.id}>
+            <button
+              className="cover-prev-btn"
+              type="button"
+              onClick={onPrevious}
+              disabled={!canPrevious}
+              aria-label="Previous"
+              title="Previous"
+            >
+              <IconArrowLeft size={18} />
+            </button>
             <div className="cover-wrap">
               <CoverArt src={album.coverUrl} title={album.title} className="cover" iconSize={44} eager />
             </div>
@@ -50,35 +59,33 @@ export function TodayPage({
 
           <div className="album-info">
             <h1 className="album-title">{album.title}</h1>
-            <span className="title-rule" aria-hidden="true" />
             <p className="album-artist">{album.artist}</p>
             {parts.length > 0 ? <p className="album-meta">{parts.join(' \u00b7 ')}</p> : null}
           </div>
 
           <div className="actions">
-            <a
-              className="btn btn-primary"
-              href={spotifyUrlFor(album)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Open in Spotify
-              <IconArrowUpRight size={18} />
-            </a>
-            <div className="secondary-actions" role="group" aria-label="Album actions">
-              <button
-                className="btn btn-secondary sec-btn"
-                type="button"
-                onClick={onPrevious}
-                disabled={!canPrevious}
+            <div className="primary-actions">
+              <a
+                className="btn btn-primary"
+                href={spotifyUrlFor(album)}
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                <IconArrowLeft size={16} />
-                <span>Previous</span>
+                Open in Spotify
+                <IconArrowUpRight size={18} />
+              </a>
+              <button
+                className="btn btn-secondary shuffle-btn"
+                type="button"
+                onClick={onShuffle}
+                disabled={!canShuffle}
+                aria-label="Shuffle"
+                title="Shuffle"
+              >
+                <IconShuffle size={20} />
               </button>
-              <button className="btn btn-secondary sec-btn" type="button" onClick={onShuffle} disabled={!canShuffle}>
-                <IconShuffle size={16} />
-                <span>Shuffle</span>
-              </button>
+            </div>
+            <div className="secondary-actions" role="group" aria-label="Album actions">
               <button
                 className={`btn btn-secondary sec-btn${saved ? ' sec-btn-active' : ''}`}
                 type="button"

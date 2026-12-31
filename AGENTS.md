@@ -34,7 +34,7 @@
 - Perubahan desain mengikuti `DESIGN.md`; teks UI/dates English.
 - Setelah perubahan: `npm.cmd run build`, `npm.cmd run lint`, tes alur utama di browser, lalu commit.
 
-## Handoff (sesi v22 - For You tanpa shadow & tanpa scroll)
-- Selesai: shadow cover & skeleton di For You dihapus; scroll For You dihilangkan (`.today` overflow hidden, media short-height scroll dihapus, ukuran cover `min(70vw, calc(100dvh - 398px), 310px)`, offline `min(62vw, calc(100dvh - 434px), 270px)` agar konten tetap muat); garis emas di bawah judul, jarak tombol 12px/8px, notifikasi update di atas (Reload + dismiss), bottom nav For You, chip genre stabil, tanpa tanggal, Find similar sudah dihapus; SW `side-two-v43`.
+## Handoff (sesi v23 - redesign For You, Collection, Genre; spacing 16px & radius tombol seragam)
+- Selesai: For You: Previous jadi ikon di pojok cover, info bawah cover hanya judul/artis/tahun/genre, Open in Spotify + Shuffle ikon di samping, Save/Listened baris kecil, tanpa tanggal/shadow/garis emas; Collection: "Your Library" dihapus, Add album ikon + di kanan judul, Export/Import di menu ⋯, cari + Genre satu baris, kartu satu baris cover/judul/ikon Spotify/menu ⋯ (Move & Remove di sheet), tab tetap; GenreSheet: kotak cari di atas + genre terpilih tampil paling depan; spacing layar 16px (`--gap`), semua tombol radius 14px (`--radius`); SW `side-two-v44`.
 - Belum: tes di HP Android asli (instalasi PWA, tombol back perangkat, offline nyata); run manual GitHub Action.
 - Keputusan: tanggal tidak ditampilkan di UI; update tidak auto-skipWaiting agar user mendapat notifikasi dan memilih Reload; cover tanpa shadow/dekorasi latar; For You tidak boleh di-scroll/digeser.

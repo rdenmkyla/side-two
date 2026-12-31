@@ -9,7 +9,7 @@ Bersih, tenang, mobile-first: satu album besar sebagai fokus utama per layar, ak
 - [Letterboxd](https://letterboxd.com) diary/collection: tab want/listened dan daftar personal; kita ambil pola koleksi dua tab, buang rating bintang/sosial.
 
 ## Signature
-- Kartu For You: cover persegi besar di tengah tanpa shadow dan tanpa dekorasi latar, garis aksen emas tipis di bawah judul, tanpa tanggal, tombol emas/navy, dan baris aksi 4 tombol ikon+label (Previous, Shuffle, Save, Listened).
+- Kartu For You: cover persegi besar di tengah tanpa shadow, Previous ikon di pojok kiri atas cover, judul/artis/tahun/genre, tombol utama Open in Spotify + Shuffle ikon di samping, lalu baris kecil Save & Listened.
 
 ## Font
 - Nunito (lokal, weight 400-800) karena punya karakter bulat hangat dan sesuai identitas awal; satu keluarga saja.
@@ -26,32 +26,32 @@ Bersih, tenang, mobile-first: satu album besar sebagai fokus utama per layar, ak
 - Kontras teks utama >= 4.5:1; fokus keyboard outline 2px `#14233b`.
 
 ## Spacing
-- Skala 4px: 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 32; jarak antar grup terkait lebih rapat.
+- Jarak layar seragam 16px (`--gap`) untuk padding halaman, gap antar blok, dan tombol; jarak mikro internal tetap 4-8px.
 
 ## Radius & Shadow
-- Radius: 10 (chip kecil), 12-14 (tombol/input), 16-22 (kartu/sheet), 999 (pill).
+- Radius tombol seragam `14px` (`--radius`) untuk semua tombol, ikon, chip, tab, input; kartu 16-20, sheet 24, badge kecil.
 - Shadow: `card` halus (0 1px 2px), `nav` (0 6px 18px), `panel` (sheet 0 -8px 24px). Tidak semua elemen diberi shadow.
 
 ## Layout
 - Mobile-first, lebar konten maks 440px di tengah; breakpoint 560px (sheet jadi center) dan 768px.
-- For You muat di 360x640 tanpa scroll di semua tinggi layar: topbar 44px (logo kiri, Genre kanan atas), cover `min(70vw, calc(100dvh - 398px), 310px)` tanpa shadow, garis aksen emas di bawah judul, tombol utama 50px, jarak tombol utama ke baris aksi 12px, aksi sekunder 56px dengan gap 8px, bottom nav 60px (label For You & Collection); `.today` memakai `overflow: hidden` (tidak bisa di-scroll/digeser).
+- For You muat di 360x640 tanpa scroll di semua tinggi layar: topbar 44px (logo kiri, Genre kanan atas), cover `min(70vw, calc(100dvh - 405px), 310px)` tanpa shadow dengan Previous 44px di pojok, info judul/artis/tahun/genre, baris utama 50px (Open in Spotify + Shuffle 50px) berjarak 16px, baris kecil Save/Listened 44px berjarak 16px, bottom nav 60px; `.today` memakai `overflow: hidden`.
 - Notifikasi update: pill navy di atas (fixed) dengan ikon, teks Update available, tombol emas Reload, dan tombol tutup 44px.
-- Collection: scroll vertikal, header + search + toolbar + tab + kartu list.
+- Collection: scroll vertikal; header judul Collection + tombol ⋯ dan + (44px); baris cari + Genre; tabs; kartu satu baris (cover 56px, judul, artis · tahun, Spotify, ⋯).
 
 ## Ikon
 - Satu keluarga SVG inline (stroke 2, round cap/join, viewBox 24), ukuran 13-18px; tanpa emoji.
 
 ## Komponen
-- Tombol: primary (navy), secondary (putih border), accent (emas untuk Add album), ghost (reset); state default/hover/active/disabled; tinggi >= 44px.
-- Chip genre: pill 44px; aktif navy/putih; All genres mengosongkan pilihan.
-- Tabs: segmented cream; aktif navy atau emas tergantung konteks.
-- Sheet: bottom sheet radius 24 atas, handle, body scroll, footer Cancel/Confirm.
-- Kartu koleksi: cover 56px, info, tombol Spotify, baris aksi dua kolom seimbang: Move to ... dan Remove.
+- Tombol: primary (navy), secondary (putih border), accent (emas untuk Add album), ikon; semua radius 14px; tinggi >= 44px.
+- Chip genre: radius 14px; aktif navy/putih; All genres mengosongkan pilihan; kotak cari di atas; terpilih tampil paling depan.
+- Tabs: segmented cream radius 18/14; aktif navy.
+- Sheet: bottom sheet radius 24 atas, handle, body scroll, footer Cancel/Confirm; menu ⋯ berisi daftar aksi.
+- Kartu koleksi: satu baris cover 56px, info, tombol Spotify, tombol ⋯ (Move/Remove di sheet Options).
 - Toast Undo: pill navy di atas bottom nav.
 - Update banner: pill navy di atas dengan tombol emas Reload + dismiss.
 
 ## Konten
-- Semua teks UI English: For You, Collection, Genre, All genres, Open in Spotify, Shuffle, Save, Listened, Previous, Want to listen, Add album, Move to ..., Export, Import, Undo, Cancel, Apply, Update available, Reload.
+- Semua teks UI English: For You, Collection, Genre, All genres, Search genres, Open in Spotify, Shuffle, Save, Listened, Previous, Want to listen, Add album, Options, Move to ..., Remove, Export, Import, Undo, Cancel, Apply, Update available, Reload.
 
 ## Larangan & Pengecualian
 - Tanpa gradient, glassmorphism, emoji, font default tanpa alasan, shadow berlebihan, atau radius acak.
