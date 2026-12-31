@@ -2,6 +2,7 @@
 import { BootSplash } from './components/BootSplash'
 import { Navbar } from './components/Navbar'
 import { ToastHost } from './components/ToastHost'
+import { migrateLegacy } from './lib/storage'
 import { haptic, showToast } from './lib/toast'
 import { CallbackPage } from './pages/CallbackPage'
 import { CollectionPage } from './pages/CollectionPage'
@@ -51,6 +52,10 @@ export default function App() {
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null)
   const [updateReady, setUpdateReady] = useState(false)
   const [navReset, setNavReset] = useState(0)
+
+  useEffect(() => {
+    migrateLegacy()
+  }, [])
 
   useEffect(() => {
     const handlePopState = () => setPath(window.location.pathname)

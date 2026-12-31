@@ -75,10 +75,10 @@ type Store = { version: 2; entries: Record<string, Entry> }
 - Lolos: tidak ada aturan bentrok.
 
 ### Fase 2: penyimpanan
-- [ ] Buat penyimpanan `side-two:v2`.
-- [ ] Migrasi dari kunci lama. Pelajari dulu format ID (Spotify, `sp:`, Deezer). `saved` jadi `queued`. `heard` jadi `heard`. `liked` dan `disliked` jadi rating.
-- [ ] ID tanpa detail album tetap disimpan di kunci lama.
-- [ ] Jangan hapus kunci lama.
+- [x] Buat penyimpanan `side-two:v2`.
+- [x] Migrasi dari kunci lama. Pelajari dulu format ID (Spotify, `sp:`, Deezer). `saved` jadi `queued`. `heard` jadi `heard`. `liked` dan `disliked` jadi rating.
+- [x] ID tanpa detail album tetap disimpan di kunci lama.
+- [x] Jangan hapus kunci lama.
 - Lolos: data lama tampil; migrasi dua kali tidak menggandakan.
 
 ### Fase 3: navigasi dan bersih-bersih
