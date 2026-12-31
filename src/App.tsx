@@ -2,7 +2,7 @@
 import { BootSplash } from './components/BootSplash'
 import { Navbar } from './components/Navbar'
 import { ToastHost } from './components/ToastHost'
-import { showToast } from './lib/toast'
+import { haptic, showToast } from './lib/toast'
 import { CallbackPage } from './pages/CallbackPage'
 import { CollectionPage } from './pages/CollectionPage'
 import { RekomendasiPage } from './pages/RekomendasiPage'
@@ -50,6 +50,7 @@ export default function App() {
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null)
   const [updateReady, setUpdateReady] = useState(false)
+  const [navReset, setNavReset] = useState(0)
 
   useEffect(() => {
     const handlePopState = () => setPath(window.location.pathname)
@@ -177,7 +178,9 @@ export default function App() {
     const next = pathForPage(page)
     window.history.pushState({}, '', next)
     setPath(next)
+    setNavReset((value) => value + 1)
     window.scrollTo({ top: 0 })
+    haptic(6)
   }, [])
 
   const goHome = useCallback(() => {
@@ -214,11 +217,17 @@ export default function App() {
         </div>
       )}
       {active === 'home' && (
-        <HomePage canInstall={installEvent !== null} onInstall={() => void handleInstall()} />
+        <HomePage
+          key={`home-${navReset}`}
+          canInstall={installEvent !== null}
+          onInstall={() => void handleInstall()}
+        />
       )}
-      {active === 'rekomendasi' && <RekomendasiPage />}
-      {active === 'explore' && <ExplorePage />}
-      {active === 'collection' && <CollectionPage onBack={() => navigate('home')} />}
+      {active === 'rekomendasi' && <RekomendasiPage key={`rekomendasi-${navReset}`} />}
+      {active === 'explore' && <ExplorePage key={`explore-${navReset}`} />}
+      {active === 'collection' && (
+        <CollectionPage key={`collection-${navReset}`} onBack={() => navigate('home')} />
+      )}
       <Navbar page={active} onNavigate={navigate} />
       <ToastHost />
     </div>

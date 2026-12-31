@@ -47,12 +47,6 @@ export function HomePage({ canInstall = false, onInstall }: HomeProps) {
   const [dailyLoading, setDailyLoading] = useState(true)
   const [dailyError, setDailyError] = useState<string | null>(null)
   const [detailAlbum, setDetailAlbum] = useState<CatalogAlbum | null>(null)
-  const [dragX, setDragX] = useState(0)
-  const [dragging, setDragging] = useState(false)
-  const startXRef = useRef(0)
-  const dragXRef = useRef(0)
-  const draggingRef = useRef(false)
-  const movedRef = useRef(false)
   const shellRef = useRef<HTMLDivElement>(null)
   const [stretch, setStretch] = useState(0)
   const [stretching, setStretching] = useState(false)
@@ -72,9 +66,8 @@ export function HomePage({ canInstall = false, onInstall }: HomeProps) {
       setStretch(value)
       setStretching(value !== 0)
     }
-    const isCover = (target: EventTarget | null) => target instanceof Element && Boolean(target.closest('.daily-cover-wrap'))
     function onTouchStart(event: TouchEvent) {
-      if (event.touches.length !== 1 || isCover(event.target)) return
+      if (event.touches.length !== 1) return
       startY = event.touches[0].clientY
       startX = event.touches[0].clientX
       active = true
@@ -203,54 +196,6 @@ export function HomePage({ canInstall = false, onInstall }: HomeProps) {
     setDailyIndex((index) => (index + 1) % CURATED_ALBUMS.length)
   }
 
-  function handleSwipeStart(event: React.PointerEvent<HTMLButtonElement>) {
-    if (event.pointerType === 'mouse' && event.button !== 0) return
-    event.currentTarget.setPointerCapture(event.pointerId)
-    startXRef.current = event.clientX
-    draggingRef.current = true
-    movedRef.current = false
-    setDragging(true)
-  }
-
-  function handleSwipeMove(event: React.PointerEvent<HTMLButtonElement>) {
-    if (!draggingRef.current) return
-    const dx = event.clientX - startXRef.current
-    if (Math.abs(dx) > 8) movedRef.current = true
-    dragXRef.current = dx
-    setDragX(dx)
-  }
-
-  function finishSwipe(direction?: 'left' | 'right') {
-    if (!draggingRef.current) return
-    draggingRef.current = false
-    setDragging(false)
-    if (!dailyAlbum) {
-      dragXRef.current = 0
-      setDragX(0)
-      return
-    }
-    const dx = dragXRef.current
-    const dir = direction ?? (dx > 80 ? 'right' : dx < -80 ? 'left' : null)
-    if (!dir) {
-      dragXRef.current = 0
-      setDragX(0)
-      return
-    }
-    if (dir === 'right') {
-      if (!savedIds.has(dailyAlbum.id)) handleSave(dailyAlbum)
-      dragXRef.current = 420
-      setDragX(420)
-    } else {
-      dragXRef.current = -420
-      setDragX(-420)
-    }
-    window.setTimeout(() => {
-      dragXRef.current = 0
-      setDragX(0)
-      nextDaily()
-    }, 170)
-  }
-
   async function handleLogin() {
     setLoginError(null)
     try {
@@ -324,20 +269,9 @@ export function HomePage({ canInstall = false, onInstall }: HomeProps) {
           ) : dailyAlbum ? (
             <div className="daily">
               <button
-                className={`daily-cover-wrap daily-cover-btn${dragging ? ' swipe-dragging' : ''}`}
+                className="daily-cover-wrap daily-cover-btn"
                 type="button"
-                style={{ transform: `translateX(${dragX}px) rotate(${dragX * 0.025}deg)` }}
-                onPointerDown={handleSwipeStart}
-                onPointerMove={handleSwipeMove}
-                onPointerUp={() => finishSwipe()}
-                onPointerCancel={() => finishSwipe()}
-                onClick={() => {
-                  if (movedRef.current) {
-                    movedRef.current = false
-                    return
-                  }
-                  setDetailAlbum(dailyAlbum)
-                }}
+                onClick={() => setDetailAlbum(dailyAlbum)}
                 aria-label={`Lihat detail ${dailyAlbum.title} oleh ${dailyAlbum.artists.join(', ')}`}
               >
                 {dailyAlbum.coverUrl ? (
@@ -352,12 +286,6 @@ export function HomePage({ canInstall = false, onInstall }: HomeProps) {
                 ) : (
                   <div className="daily-cover daily-cover-empty" aria-hidden="true" />
                 )}
-                <span className="swipe-badge swipe-badge-save" style={{ opacity: Math.max(0, Math.min(1, dragX / 80)) }} aria-hidden="true">
-                  Simpan
-                </span>
-                <span className="swipe-badge swipe-badge-skip" style={{ opacity: Math.max(0, Math.min(1, -dragX / 80)) }} aria-hidden="true">
-                  Lewati
-                </span>
               </button>
               <div className="daily-body">
                 <h2 className="daily-title">{dailyAlbum.title}</h2>
