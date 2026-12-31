@@ -54,7 +54,7 @@ export function CallbackPage({ onDone }: Props) {
                 {error}
               </p>
               <a className="btn btn-primary" href="/">
-                Kembali ke beranda
+                Kembali ke Hari ini
               </a>
             </>
           ) : (

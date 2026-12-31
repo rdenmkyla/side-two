@@ -272,7 +272,9 @@ export function AlbumDetail({ album, queued, heard, onClose, onSave, onHeard }: 
               ))}
             </ol>
           </section>
-        ) : null}
+        ) : (
+          <p className="track-empty">Daftar lagu belum tersedia.</p>
+        )}
       </section>
     </div>
   )

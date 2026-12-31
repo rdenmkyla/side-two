@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
 import { NoteSheet } from '../components/NoteSheet'
-import { IconArrowUpRight, IconBookmark, IconCheck } from '../components/Icons'
+import { IconArrowUpRight, IconBookmark, IconCheck, IconNote } from '../components/Icons'
 import { CURATED_ALBUMS, curatedIndexForDate, type CuratedAlbum } from '../data/curated'
 import { lookupAlbum } from '../lib/deezer'
 import { deezerToCatalog, matchToSpotify, withSearchLink, type CatalogAlbum } from '../lib/catalog'
@@ -246,7 +246,9 @@ export function HomePage({ canInstall = false, onInstall, onOpenCollection }: Ho
                     height={480}
                   />
                 ) : (
-                  <span className="today-cover today-cover-empty" aria-hidden="true" />
+                  <span className="today-cover today-cover-empty" aria-hidden="true">
+                    <IconNote size={36} />
+                  </span>
                 )}
               </button>
 

@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Side Two",
   "short_name": "Side Two",
-  "description": "Temukan album dan EP, lalu dengarkan di Spotify.",
+  "description": "Temukan album, dengarkan di Spotify, dan catat kesanmu.",
   "lang": "id",
   "dir": "ltr",
   "start_url": "/",
@@ -12,7 +12,7 @@
     "standalone",
     "minimal-ui"
   ],
-  "orientation": "any",
+  "orientation": "portrait",
   "background_color": "#f7f5f0",
   "theme_color": "#f7f5f0",
   "categories": [
@@ -39,11 +39,20 @@
       "purpose": "maskable"
     }
   ],
+  "screenshots": [
+    {
+      "src": "/screenshots/home-mobile.png",
+      "sizes": "450x975",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Hari ini — album pilihan dengan alasan singkat"
+    }
+  ],
   "shortcuts": [
     {
-      "name": "Rekomendasi",
-      "short_name": "Rekomendasi",
-      "url": "/rekomendasi",
+      "name": "Hari ini",
+      "short_name": "Hari ini",
+      "url": "/",
       "icons": [
         {
           "src": "/icons/icon-192.png",
@@ -52,8 +61,8 @@
       ]
     },
     {
-      "name": "Jelajah musisi",
-      "short_name": "Jelajah",
+      "name": "Cari musisi",
+      "short_name": "Cari",
       "url": "/jelajah",
       "icons": [
         {

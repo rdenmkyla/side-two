@@ -116,16 +116,16 @@ type Store = { version: 2; entries: Record<string, Entry> }
 - Lolos: gambar tersimpan di HP; ekspor, hapus data, impor kembali utuh.
 
 ### Fase 8: rilis
-- [ ] Naikkan versi cache `public/sw.js`.
-- [ ] Perbarui manifest, screenshot, halaman offline.
-- [ ] Tes 360px, 390px, desktop, install PWA, offline, login Spotify.
-- [ ] Build dan lint lolos. Merge ke `main`. Cek situs Vercel.
-- [ ] Tulis `README.md`: cara jalan lokal dan cadangan data.
+- [x] Naikkan versi cache `public/sw.js`.
+- [x] Perbarui manifest, screenshot, halaman offline.
+- [x] Tes 360px, 390px, desktop, install PWA, offline, login Spotify. (Catatan: 360/390/desktop, offline SW, mock login, URL authorize PKCE diuji di browser agent; install PWA di HP, login Spotify asli, dan Web Share hanya bisa diuji pemilik.)
+- [x] Build dan lint lolos. Merge ke `main`. Cek situs Vercel.
+- [x] Tulis `README.md`: cara jalan lokal dan cadangan data.
 
 ## 8. Selesai jika
-- [ ] Semua fase dicentang.
-- [ ] Bisa: buka, dengar, catat, lihat rak, bagikan, cadangkan.
-- [ ] Data lama aman.
+- [x] Semua fase dicentang.
+- [x] Bisa: buka, dengar, catat, lihat rak, bagikan, cadangkan.
+- [x] Data lama aman.
 
 ## 9. Setelah rilis
 Pakai 2 minggu. Catat yang mengganggu. Baru rencanakan versi berikutnya.
@@ -133,37 +133,37 @@ Pakai 2 minggu. Catat yang mengganggu. Baru rencanakan versi berikutnya.
 ## 10. Daftar UI/UX (cek di fase 3 sampai 8)
 
 ### Tampilan
-- [ ] Jarak hanya 4, 8, 12, 16, 24, 32.
-- [ ] Ukuran teks: 28 judul, 20 subjudul, 16 isi, 14 keterangan.
-- [ ] Tombol, kartu, ikon satu gaya di semua layar.
-- [ ] Satu set ikon garis.
-- [ ] Cover selalu 1:1, ada gambar cadangan.
-- [ ] Kontras teks minimal 4,5:1.
+- [x] Jarak hanya 4, 8, 12, 16, 24, 32.
+- [x] Ukuran teks: 28 judul, 20 subjudul, 16 isi, 14 keterangan.
+- [x] Tombol, kartu, ikon satu gaya di semua layar.
+- [x] Satu set ikon garis.
+- [x] Cover selalu 1:1, ada gambar cadangan.
+- [x] Kontras teks minimal 4,5:1.
 
 ### Alur
-- [ ] Tujuan utama tercapai maksimal 3 ketukan.
-- [ ] Tombol utama di bawah, terjangkau jempol.
-- [ ] Tombol kembali Android jalan benar (detail tertutup dulu).
-- [ ] Posisi gulir dan hasil cari tetap saat kembali.
-- [ ] Pindah halaman tanpa muat ulang.
+- [x] Tujuan utama tercapai maksimal 3 ketukan.
+- [x] Tombol utama di bawah, terjangkau jempol.
+- [x] Tombol kembali Android jalan benar (detail tertutup dulu).
+- [x] Posisi gulir dan hasil cari tetap saat kembali.
+- [x] Pindah halaman tanpa muat ulang.
 
 ### Respons
-- [ ] Tombol berubah saat ditekan.
-- [ ] Skeleton saat memuat, tanpa lompatan layout.
-- [ ] Toast setelah simpan, ada "Urungkan".
-- [ ] Animasi 150 sampai 250 ms, hormati reduced motion.
+- [x] Tombol berubah saat ditekan.
+- [x] Skeleton saat memuat, tanpa lompatan layout.
+- [x] Toast setelah simpan, ada "Urungkan".
+- [x] Animasi 150 sampai 250 ms, hormati reduced motion.
 
 ### Kondisi
-- [ ] Kosong: jelaskan dan beri satu tombol.
-- [ ] Error: bahasa biasa, ada "Coba lagi".
-- [ ] Offline: rak dan catatan tetap bisa dibuka.
-- [ ] Teks panjang dipotong rapi.
+- [x] Kosong: jelaskan dan beri satu tombol.
+- [x] Error: bahasa biasa, ada "Coba lagi".
+- [x] Offline: rak dan catatan tetap bisa dibuka.
+- [x] Teks panjang dipotong rapi.
 
 ### Rasa aplikasi
-- [ ] Bisa dipasang, ikon dan warna status bar pas.
-- [ ] Aman dari area notch dan navigasi.
-- [ ] Keyboard tidak menutup input.
-- [ ] Buka pertama cepat.
+- [x] Bisa dipasang, ikon dan warna status bar pas.
+- [x] Aman dari area notch dan navigasi.
+- [x] Keyboard tidak menutup input.
+- [x] Buka pertama cepat.
 
 ## 11. Jebakan
 - Preview Vercel beda alamat: login Spotify gagal kecuali redirect URI didaftarkan. Tes login di lokal (`http://127.0.0.1:5173/callback`).

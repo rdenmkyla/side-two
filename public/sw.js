@@ -1,4 +1,4 @@
-const CACHE_NAME = 'side-two-v24'
+const CACHE_NAME = 'side-two-v25'
 const IMAGE_CACHE = 'side-two-images-v1'
 const API_CACHE = 'side-two-api-v1'
 const MAX_IMAGE_ENTRIES = 120
@@ -11,10 +11,11 @@ const APP_SHELL = [
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png',
-  '/fonts/plus-jakarta-sans-latin.woff2',
-  '/fonts/plus-jakarta-sans-latin-ext.woff2',
+  '/fonts/nunito-latin.woff2',
+  '/fonts/nunito-latin-ext.woff2',
   '/icons/icon-maskable-512.png',
   '/logo.svg',
+  '/screenshots/home-mobile.png',
 ]
 
 self.addEventListener('install', (event) => {

@@ -1,4 +1,4 @@
-﻿import { compact, isStudioAlbumTitle, normalizeArtist, normalizeTitle, pickAlbumMatch, type SpotifySearchAlbum } from './match'
+import { pickAlbumMatch, type SpotifySearchAlbum } from './match'
 import { searchAlbums } from './spotifyApi'
 import { hasStoredSession } from './spotifyAuth'
 
@@ -16,11 +16,6 @@ export type CatalogAlbum = {
   spotifyUrl: string | null
   spotifyId: string | null
   releaseDate?: string | null
-}
-
-export type AlbumSource = {
-  album: CatalogAlbum
-  reason: string
 }
 
 export type DeezerLikeAlbum = {
@@ -42,7 +37,7 @@ export function deezerToCatalog(album: DeezerLikeAlbum): CatalogAlbum {
   const artist = album.artist.trim()
   const kind = normalizeKind(album.kind)
   return {
-    id: `dz:${album.id ?? `${normalizeArtist(artist)}:${normalizeTitle(album.title)}:${kind}`}`,
+    id: `dz:${album.id ?? `${artist.toLowerCase().replace(/[^a-z0-9]+/g, '')}:${album.title.trim().toLowerCase().replace(/[^a-z0-9]+/g, '')}:${kind}`}`,
     deezerId: album.id ? String(album.id) : null,
     title: album.title.trim(),
     artists: artist ? [artist] : [],
@@ -64,16 +59,6 @@ function spotifySearchUrl(album: CatalogAlbum): string {
 export function withSearchLink(album: CatalogAlbum): CatalogAlbum {
   if (album.spotifyUrl) return album
   return { ...album, spotifyUrl: spotifySearchUrl(album) }
-}
-
-export function isSameAlbum(left: CatalogAlbum, right: CatalogAlbum): boolean {
-  if (left.spotifyId && right.spotifyId && left.spotifyId === right.spotifyId) return true
-  const artistA = normalizeArtist(left.artists[0] ?? '')
-  const artistB = normalizeArtist(right.artists[0] ?? '')
-  if (!artistA || artistA !== artistB) return false
-  const titleA = compact(normalizeTitle(left.title))
-  const titleB = compact(normalizeTitle(right.title))
-  return titleA === titleB
 }
 
 function spotifyToCatalog(item: SpotifySearchAlbum, fallback: DeezerLikeAlbum): CatalogAlbum {
@@ -113,16 +98,4 @@ export async function matchToSpotify(album: DeezerLikeAlbum): Promise<CatalogAlb
   } catch {
     return null
   }
-}
-
-export async function matchMany(albums: DeezerLikeAlbum[], limit = 8): Promise<CatalogAlbum[]> {
-  const results = await Promise.all(albums.slice(0, limit).map((album) => matchToSpotify(album)))
-  const out: CatalogAlbum[] = []
-  for (let index = 0; index < results.length; index += 1) {
-    const fallback = albums[index]
-    const matched = results[index]
-    if (matched) out.push(matched)
-    else if (isStudioAlbumTitle(fallback.title)) out.push(withSearchLink(deezerToCatalog(fallback)))
-  }
-  return out
 }
