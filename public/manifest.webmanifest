@@ -2,8 +2,8 @@
   "id": "/",
   "name": "Side Two",
   "short_name": "Side Two",
-  "description": "Rekomendasi album sesuai selera dan 500 album terbaik yang pernah ada. Buka di Spotify.",
-  "lang": "id",
+  "description": "Album recommendations tailored to your taste and the 500 greatest albums ever made. Open in Spotify.",
+  "lang": "en",
   "dir": "ltr",
   "start_url": "/",
   "scope": "/",
@@ -41,8 +41,8 @@
   ],
   "shortcuts": [
     {
-      "name": "Untukmu",
-      "short_name": "Untukmu",
+      "name": "For You",
+      "short_name": "For You",
       "url": "/",
       "icons": [
         {

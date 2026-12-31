@@ -30,6 +30,7 @@ type RawAlbum = {
   cover_medium?: string
   cover_big?: string
   release_date?: string
+  label?: string
   artist?: RawArtist
 }
 type AlbumCandidate = {
@@ -600,6 +601,7 @@ async function albumDetails(url: URL): Promise<unknown> {
         coverUrl: data.cover_big ?? data.cover_medium ?? null,
         year: releaseDate ? releaseDate.slice(0, 4) : null,
         releaseDate,
+        label: typeof data.label === 'string' ? data.label : null,
         duration: Number(data.duration) || 0,
         nbTracks: Number(data.nb_tracks) || tracks.length,
         tracks,

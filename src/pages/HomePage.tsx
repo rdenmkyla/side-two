@@ -1,172 +1,62 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Brand } from '../components/Brand'
-import { AlbumSheet } from '../components/AlbumSheet'
-import { CoverArt } from '../components/CoverArt'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { AlbumDetailPage } from './AlbumDetailPage'
+import { BestPage } from './BestPage'
+import { ForYouPage } from './ForYouPage'
+import { YouPage } from './YouPage'
+import type { AlbumAction } from '../components/AlbumActionButtons'
+import { Brand, BrandMark } from '../components/Brand'
+import { ConfirmDialog } from '../components/ConfirmDialog'
+import { IconSparkle, IconTrophy, IconUser } from '../components/Icons'
 import {
-  IconChevronRight,
-  IconHeart,
-  IconSearch,
-  IconSparkle,
-  IconThumbDown,
-  IconTrophy,
-  IconUser,
-} from '../components/Icons'
-import { formatDate } from '../lib/catalog'
-import {
-  bestMatches,
-  buildTaste,
   emptyProfile,
-  hasTaste,
   loadLibrary,
-  normalizeText,
   readProfile,
-  reasonFor,
-  recommendAlbums,
   writeProfile,
   type LibraryAlbum,
   type LibraryData,
   type Profile,
-  type ScoredAlbum,
 } from '../lib/recommend'
 import { haptic, showToast } from '../lib/toast'
-import { useOverlayBack } from '../lib/useBack'
 
-type Tab = 'for-you' | 'best' | 'profile'
-
-const TABS: { id: Tab; label: string; icon: (active: boolean) => React.ReactNode }[] = [
-  { id: 'for-you', label: 'Untukmu', icon: (active) => <IconSparkle size={18} className={active ? 'nav-active-icon' : ''} /> },
-  { id: 'best', label: 'Terbaik', icon: (active) => <IconTrophy size={18} className={active ? 'nav-active-icon' : ''} /> },
-  { id: 'profile', label: 'Selera', icon: (active) => <IconUser size={18} className={active ? 'nav-active-icon' : ''} /> },
-]
+type Tab = 'for-you' | 'best' | 'you'
 
 type Props = {
-  tab: Tab
-  onTab: (tab: Tab) => void
+  path: string
+  onNavigate: (path: string) => void
+  onBack: () => void
 }
 
-function AlbumCard({
-  item,
-  onOpen,
-  onLike,
-  onDislike,
-  onHide,
-  liked,
-  disliked,
-}: {
-  item: ScoredAlbum
-  onOpen: () => void
-  onLike: () => void
-  onDislike: () => void
-  onHide: () => void
-  liked: boolean
-  disliked: boolean
-}) {
-  const { album } = item
-  const meta = [album.year, album.kind === 'ep' ? 'EP' : 'Album', album.genres.slice(0, 2).join(', ')]
-    .filter(Boolean)
-    .join(' \u00b7 ')
-  return (
-    <li className="rec-card">
-      <button className="rec-main" type="button" onClick={onOpen} aria-label={`Buka ${album.title} oleh ${album.artist}`}>
-        <CoverArt
-          coverUrl={album.coverUrl}
-          title={album.title}
-          className="rec-cover"
-          width={96}
-          height={96}
-        />
-        <span className="rec-body">
-          {album.bestRank ? <span className="rec-rank">#{album.bestRank} Terbaik</span> : null}
-          <span className="rec-title">{album.title}</span>
-          <span className="rec-artist">{album.artist}</span>
-          <span className="rec-meta">{meta}</span>
-          <span className="rec-reason">{item.reason}</span>
-        </span>
-      </button>
-      <div className="rec-actions">
-        <button
-          className={`rec-action${liked ? ' rec-action-like' : ''}`}
-          type="button"
-          onClick={onLike}
-          aria-pressed={liked}
-          aria-label={liked ? `Batal suka ${album.title}` : `Suka ${album.title}`}
-          title="Suka"
-        >
-          <IconHeart size={18} filled={liked} />
-          <span>Suka</span>
-        </button>
-        <button
-          className={`rec-action${disliked ? ' rec-action-dislike' : ''}`}
-          type="button"
-          onClick={onDislike}
-          aria-pressed={disliked}
-          aria-label={disliked ? `Batal tidak suka ${album.title}` : `Tidak suka ${album.title}`}
-          title="Tidak suka"
-        >
-          <IconThumbDown size={18} filled={disliked} />
-          <span>Tidak</span>
-        </button>
-        <button className="rec-action" type="button" onClick={onHide} aria-label={`Sembunyikan ${album.title}`}>
-          <IconChevronRight size={18} />
-          <span>Sembunyi</span>
-        </button>
-      </div>
-    </li>
-  )
+type ConfirmState = {
+  title: string
+  message?: string
+  confirmLabel?: string
+  tone?: 'default' | 'danger'
+  onConfirm: () => void
 }
 
-function AlbumGrid({
-  items,
-  onOpen,
-  emptyTitle,
-  emptyText,
-}: {
-  items: ScoredAlbum[]
-  onOpen: (album: LibraryAlbum) => void
-  emptyTitle: string
-  emptyText: string
-}) {
-  if (items.length === 0) {
-    return (
-      <div className="empty">
-        <h2 className="empty-title">{emptyTitle}</h2>
-        <p className="empty-text">{emptyText}</p>
-      </div>
-    )
+const NAV_ITEMS: { id: Tab; path: string; label: string; icon: (active: boolean) => React.ReactNode }[] = [
+  { id: 'for-you', path: '/', label: 'For You', icon: (active) => <IconSparkle size={18} className={active ? 'nav-active-icon' : ''} /> },
+  { id: 'best', path: '/best', label: 'Best', icon: (active) => <IconTrophy size={18} className={active ? 'nav-active-icon' : ''} /> },
+  { id: 'you', path: '/you', label: 'You', icon: (active) => <IconUser size={18} className={active ? 'nav-active-icon' : ''} /> },
+]
+
+function todayLabel(date: Date): string {
+  try {
+    return new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(date)
+  } catch {
+    return ''
   }
-  return (
-    <ul className="rec-grid">
-      {items.map((item) => (
-        <li key={item.album.id}>
-          <button
-            className="rec-tile"
-            type="button"
-            onClick={() => onOpen(item.album)}
-            aria-label={`Buka ${item.album.title} oleh ${item.album.artist}`}
-          >
-            <CoverArt coverUrl={item.album.coverUrl} title={item.album.title} className="rec-tile-cover" width={160} height={160} />
-            {item.album.bestRank ? <span className="rec-tile-rank">#{item.album.bestRank}</span> : null}
-            <span className="rec-tile-title">{item.album.title}</span>
-            <span className="rec-tile-artist">{item.album.artist}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
-  )
 }
 
-export function HomePage({ tab, onTab }: Props) {
+export function HomePage({ path, onNavigate, onBack }: Props) {
   const [date] = useState(() => new Date())
   const [library, setLibrary] = useState<LibraryData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [retryTick, setRetryTick] = useState(0)
   const [profile, setProfile] = useState<Profile>(() => readProfile())
-  const [openAlbum, setOpenAlbum] = useState<LibraryAlbum | null>(null)
-  const [artistQuery, setArtistQuery] = useState('')
-  const [genreQuery, setGenreQuery] = useState('')
-  const [bestVisible, setBestVisible] = useState(60)
-  const artistInputRef = useRef<HTMLInputElement>(null)
+  const [confirm, setConfirm] = useState<ConfirmState | null>(null)
+  const [onboardingGenres, setOnboardingGenres] = useState<string[]>([])
 
   useEffect(() => {
     let cancelled = false
@@ -176,12 +66,15 @@ export function HomePage({ tab, onTab }: Props) {
       setLoading(true)
       setError(null)
       try {
-        const data = await loadLibrary()
+        const [data] = await Promise.all([
+          loadLibrary(),
+          new Promise((resolve) => window.setTimeout(resolve, 450)),
+        ])
         if (cancelled) return
         setLibrary(data)
       } catch {
         if (cancelled) return
-        setError('Katalog belum bisa dimuat. Periksa koneksi lalu coba lagi.')
+        setError('Could not load the catalog. Check your connection and try again.')
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -191,139 +84,151 @@ export function HomePage({ tab, onTab }: Props) {
     }
   }, [retryTick])
 
-  const saveProfile = useCallback((next: Profile) => {
-    setProfile(next)
-    writeProfile(next)
+  const updateProfile = useCallback((updater: (previous: Profile) => Profile) => {
+    setProfile((previous) => {
+      const next = updater(previous)
+      writeProfile(next)
+      return next
+    })
   }, [])
 
-  const forYou = useMemo(
-    () => (library ? recommendAlbums(library, profile, date, 12) : []),
-    [library, profile, date],
+  const albumId = path.startsWith('/album/') ? decodeURIComponent(path.slice('/album/'.length)) : null
+  const activeAlbum = useMemo(
+    () => (albumId && library ? library.byId.get(albumId) : undefined),
+    [albumId, library],
   )
-  const best = useMemo(
-    () => (library ? bestMatches(library, profile, date) : []),
-    [library, profile, date],
-  )
+  const activeTab: Tab = path === '/best' ? 'best' : path === '/you' ? 'you' : 'for-you'
 
   const likedSet = useMemo(() => new Set(profile.liked), [profile.liked])
-  const dislikedSet = useMemo(() => new Set(profile.disliked), [profile.disliked])
-  const chosenGenreSet = useMemo(() => new Set(profile.genres), [profile.genres])
+  const queueSet = useMemo(() => new Set(profile.queue), [profile.queue])
+  const collectionSet = useMemo(() => new Set(profile.collection), [profile.collection])
 
-  function toggleLike(album: LibraryAlbum) {
-    haptic(6)
-    const liked = likedSet.has(album.id)
-    const next: Profile = {
-      ...profile,
-      liked: liked ? profile.liked.filter((id) => id !== album.id) : [...profile.liked, album.id],
-      disliked: profile.disliked.filter((id) => id !== album.id),
-      skipped: profile.skipped.filter((id) => id !== album.id),
-    }
-    saveProfile(next)
-    if (!liked) showToast(`Disukai: ${album.title}`)
-  }
-
-  function toggleDislike(album: LibraryAlbum) {
-    haptic(6)
-    const disliked = dislikedSet.has(album.id)
-    const next: Profile = {
-      ...profile,
-      disliked: disliked ? profile.disliked.filter((id) => id !== album.id) : [...profile.disliked, album.id],
-      liked: profile.liked.filter((id) => id !== album.id),
-      skipped: profile.skipped.filter((id) => id !== album.id),
-    }
-    saveProfile(next)
-    if (!disliked) showToast(`Tidak disukai: ${album.title}`)
-  }
-
-  function hideAlbum(album: LibraryAlbum) {
-    haptic(6)
-    if (profile.skipped.includes(album.id)) return
-    saveProfile({ ...profile, skipped: [...profile.skipped, album.id] })
-    showToast('Disembunyikan dari rekomendasi')
-  }
-
-  function toggleArtist(name: string) {
-    haptic(6)
-    const key = normalizeText(name)
-    const exists = profile.artists.some((item) => normalizeText(item) === key)
-    saveProfile({
-      ...profile,
-      artists: exists ? profile.artists.filter((item) => normalizeText(item) !== key) : [...profile.artists, name],
+  function applyAction(album: LibraryAlbum, action: AlbumAction) {
+    updateProfile((previous) => {
+      if (action === 'like') {
+        const active = previous.liked.includes(album.id)
+        return {
+          ...previous,
+          liked: active ? previous.liked.filter((id) => id !== album.id) : [...previous.liked, album.id],
+          disliked: active ? previous.disliked : previous.disliked.filter((id) => id !== album.id),
+          skipped: active ? previous.skipped : previous.skipped.filter((id) => id !== album.id),
+        }
+      }
+      if (action === 'queue') {
+        const active = previous.queue.includes(album.id)
+        return {
+          ...previous,
+          queue: active ? previous.queue.filter((id) => id !== album.id) : [...previous.queue, album.id],
+          disliked: active ? previous.disliked : previous.disliked.filter((id) => id !== album.id),
+          skipped: active ? previous.skipped : previous.skipped.filter((id) => id !== album.id),
+        }
+      }
+      const active = previous.collection.includes(album.id)
+      return {
+        ...previous,
+        collection: active ? previous.collection.filter((id) => id !== album.id) : [...previous.collection, album.id],
+        queue: active ? previous.queue : previous.queue.filter((id) => id !== album.id),
+        disliked: active ? previous.disliked : previous.disliked.filter((id) => id !== album.id),
+        skipped: active ? previous.skipped : previous.skipped.filter((id) => id !== album.id),
+      }
     })
   }
 
-  function toggleGenre(name: string) {
+  function requestAction(album: LibraryAlbum, action: AlbumAction) {
     haptic(6)
-    saveProfile({
-      ...profile,
-      genres: chosenGenreSet.has(name) ? profile.genres.filter((item) => item !== name) : [...profile.genres, name],
+    const active =
+      action === 'like' ? likedSet.has(album.id) : action === 'queue' ? queueSet.has(album.id) : collectionSet.has(album.id)
+    const label = action === 'like' ? 'Liked' : action === 'queue' ? 'Queue' : 'Collection'
+    const title = active
+      ? action === 'like'
+        ? 'Remove from Liked Albums?'
+        : action === 'queue'
+          ? 'Remove from Queue?'
+          : 'Remove from Collection?'
+      : action === 'like'
+        ? 'Like This Album?'
+        : action === 'queue'
+          ? 'Add to Queue?'
+          : 'Add to Collection?'
+    const message = active
+      ? `"${album.title}" by ${album.artist} will be removed from ${label.toLowerCase()}.`
+      : action === 'collection'
+        ? `Mark "${album.title}" by ${album.artist} as listened and add it to your collection?`
+        : action === 'queue'
+          ? `Add "${album.title}" by ${album.artist} to your queue to listen later?`
+          : `Add "${album.title}" by ${album.artist} to your liked albums for better recommendations?`
+    setConfirm({
+      title,
+      message,
+      confirmLabel: 'Confirm',
+      tone: active ? 'danger' : 'default',
+      onConfirm: () => {
+        setConfirm(null)
+        applyAction(album, action)
+        haptic(6)
+        const verb = active ? 'Removed from' : action === 'collection' ? 'Added to' : 'Added to'
+        const noun = action === 'like' ? 'Liked' : action === 'queue' ? 'Queue' : 'Collection'
+        showToast(`${verb} ${noun}`)
+      },
     })
   }
 
-  function removeLiked(id: string) {
-    saveProfile({ ...profile, liked: profile.liked.filter((item) => item !== id) })
-  }
-
-  function resetProfile() {
+  function requestReset() {
     haptic(6)
-    saveProfile(emptyProfile())
-    showToast('Selera direset')
+    setConfirm({
+      title: 'Reset Taste and History?',
+      message: 'This will clear your selected genres, liked albums, queue, and collection.',
+      confirmLabel: 'Reset',
+      tone: 'danger',
+      onConfirm: () => {
+        setConfirm(null)
+        updateProfile(() => emptyProfile())
+        setOnboardingGenres([])
+        showToast('Profile reset')
+      },
+    })
   }
 
-  function finishOnboarding(target: Tab = 'for-you') {
-    saveProfile({ ...profile, onboarded: true })
-    haptic(8)
-    onTab(target)
+  function finishOnboarding(genres: string[], target: string) {
+    haptic(6)
+    updateProfile((previous) => ({ ...previous, genres, onboarded: true }))
+    setOnboardingGenres([])
+    onNavigate(target)
   }
 
-  const closeAlbum = useCallback(() => setOpenAlbum(null), [])
-  const requestAlbumBack = useOverlayBack(Boolean(openAlbum), closeAlbum)
+  function updateGenres(genres: string[]) {
+    updateProfile((previous) => ({ ...previous, genres }))
+    haptic(6)
+    showToast('Genres updated')
+  }
 
-  const onboarding = !profile.onboarded
-  const artistSuggestions = useMemo(() => {
-    if (!library) return []
-    const query = normalizeText(artistQuery)
-    const chosen = new Set(profile.artists.map((name) => normalizeText(name)))
-    const pool = library.topArtists.filter((item) => !chosen.has(normalizeText(item.name)))
-    const filtered = query
-      ? pool.filter((item) => normalizeText(item.name).includes(query))
-      : pool
-    return filtered.slice(0, 12)
-  }, [library, artistQuery, profile.artists])
-  const genreSuggestions = useMemo(() => {
-    if (!library) return []
-    const query = normalizeText(genreQuery)
-    return library.genres
-      .filter((genre) => !chosenGenreSet.has(genre))
-      .filter((genre) => (query ? normalizeText(genre).includes(query) : true))
-      .slice(0, 18)
-  }, [library, genreQuery, chosenGenreSet])
-  const sheetReason = useMemo(() => {
-    if (!openAlbum || !library) return undefined
-    return reasonFor(openAlbum, buildTaste(profile, library.byId))
-  }, [openAlbum, library, profile])
-  const likedAlbums = useMemo(
-    () => (library ? profile.liked.map((id) => library.byId.get(id)).filter((album): album is LibraryAlbum => Boolean(album)) : []),
-    [library, profile.liked],
-  )
+  function openAlbum(album: LibraryAlbum) {
+    haptic(6)
+    onNavigate(`/album/${encodeURIComponent(album.id)}`)
+  }
 
-  const todayLabel = formatDate(date)
+  const confirmDialog = confirm ? (
+    <ConfirmDialog
+      title={confirm.title}
+      message={confirm.message}
+      confirmLabel={confirm.confirmLabel}
+      tone={confirm.tone}
+      onConfirm={confirm.onConfirm}
+      onCancel={() => setConfirm(null)}
+    />
+  ) : null
 
   if (loading) {
     return (
-      <div className="shell">
-        <header className="topbar">
-          <Brand />
-        </header>
-        <main className="main scroll-main" aria-busy="true">
-          <div className="skeleton home-skeleton-hero" />
-          <div className="skeleton home-skeleton-line" />
-          <div className="rec-grid">
-            {[0, 1, 2, 3].map((item) => (
-              <div className="skeleton rec-tile-skeleton" key={item} />
-            ))}
-          </div>
-        </main>
+      <div className="boot-screen" role="status" aria-label="Loading Side Two">
+        <div className="boot-mark">
+          <BrandMark />
+        </div>
+        <div className="boot-wordmark">Side Two</div>
+        <p className="boot-tagline">Curating your next listen</p>
+        <div className="boot-bar" aria-hidden="true">
+          <span />
+        </div>
       </div>
     )
   }
@@ -334,12 +239,12 @@ export function HomePage({ tab, onTab }: Props) {
         <header className="topbar">
           <Brand />
         </header>
-        <main className="main scroll-main">
+        <main className="main">
           <div className="empty" role="alert">
-            <h1 className="empty-title">Katalog belum termuat</h1>
-            <p className="empty-text">{error ?? 'Katalog belum bisa dimuat.'}</p>
-            <button className="btn btn-primary" type="button" onClick={() => setRetryTick((n) => n + 1)}>
-              Coba lagi
+            <h1 className="empty-title">Unable to Load Catalog</h1>
+            <p className="empty-text">{error ?? 'The catalog could not be loaded.'}</p>
+            <button className="btn btn-primary" type="button" onClick={() => setRetryTick((value) => value + 1)}>
+              Try Again
             </button>
           </div>
         </main>
@@ -347,83 +252,97 @@ export function HomePage({ tab, onTab }: Props) {
     )
   }
 
-  if (onboarding) {
+  if (albumId) {
+    if (!activeAlbum) {
+      return (
+        <div className="shell">
+          <header className="topbar">
+            <button className="icon-btn" type="button" onClick={onBack} aria-label="Back">
+              Back
+            </button>
+            <Brand />
+          </header>
+          <main className="main">
+            <div className="empty">
+              <h1 className="empty-title">Album Not Found</h1>
+              <p className="empty-text">This album is no longer available in the catalog.</p>
+              <button className="btn btn-primary" type="button" onClick={onBack}>
+                Go Back
+              </button>
+            </div>
+          </main>
+          {confirmDialog}
+        </div>
+      )
+    }
+    return (
+      <>
+        <AlbumDetailPage
+          album={activeAlbum}
+          liked={likedSet.has(activeAlbum.id)}
+          queued={queueSet.has(activeAlbum.id)}
+          collected={collectionSet.has(activeAlbum.id)}
+          onAction={(action) => requestAction(activeAlbum, action)}
+          onBack={onBack}
+        />
+        {confirmDialog}
+      </>
+    )
+  }
+
+  if (!profile.onboarded) {
+    const selectedGenres = onboardingGenres
     return (
       <div className="shell">
         <header className="topbar">
           <Brand />
         </header>
-        <main className="main scroll-main">
-          <section className="onboarding" aria-labelledby="onboarding-title">
-            <p className="eyebrow">Mulai dari sini</p>
-            <h1 className="page-title" id="onboarding-title">
-              Musik apa yang kamu dengar?
-            </h1>
+        <main className="main onboarding-main">
+          <section className="page-section onboarding" aria-labelledby="onboarding-title">
+            <div className="page-head">
+              <div>
+                <p className="eyebrow">Welcome to Side Two</p>
+                <h1 className="page-title" id="onboarding-title">
+                  What music do you listen to?
+                </h1>
+              </div>
+            </div>
             <p className="muted">
-              Pilih genre atau artis yang kamu suka. Rekomendasi dan 500 album terbaik akan disesuaikan dengan seleramu.
+              Choose the genres you enjoy most. Your recommendations will adapt as you like, queue, and collect albums.
             </p>
-
-            <div className="pick-section">
-              <h2 className="section-title">Genre</h2>
-              <div className="chip-wrap">
-                {library.genres.map((genre) => {
-                  const active = chosenGenreSet.has(genre)
-                  return (
-                    <button
-                      key={genre}
-                      className={`chip${active ? ' chip-active' : ''}`}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => toggleGenre(genre)}
-                    >
-                      {genre}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-
-            <div className="pick-section">
-              <h2 className="section-title">Artis</h2>
-              <div className="search-box">
-                <IconUser size={18} />
-                <input
-                  ref={artistInputRef}
-                  className="search-input"
-                  type="search"
-                  value={artistQuery}
-                  onChange={(event) => setArtistQuery(event.target.value)}
-                  placeholder="Cari artis yang kamu dengar"
-                  aria-label="Cari artis"
-                  autoComplete="off"
-                  spellCheck={false}
-                />
-              </div>
-              {profile.artists.length > 0 && (
-                <div className="chip-wrap">
-                  {profile.artists.map((artist) => (
-                    <button key={artist} className="chip chip-active" type="button" onClick={() => toggleArtist(artist)}>
-                      {artist} &times;
-                    </button>
-                  ))}
-                </div>
-              )}
-              <div className="chip-wrap">
-                {artistSuggestions.map((item) => (
-                  <button key={item.name} className="chip" type="button" onClick={() => toggleArtist(item.name)}>
-                    {item.name}
+            <div className="chip-wrap onboarding-chips">
+              {library.genres.map((genre) => {
+                const active = selectedGenres.includes(genre)
+                return (
+                  <button
+                    key={genre}
+                    className={`chip${active ? ' chip-active' : ''}`}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      haptic(4)
+                      setOnboardingGenres((current) =>
+                        current.includes(genre) ? current.filter((item) => item !== genre) : [...current, genre],
+                      )
+                    }}
+                  >
+                    {genre}
                   </button>
-                ))}
-                {artistSuggestions.length === 0 && <p className="muted">Artis tidak ditemukan. Coba nama lain.</p>}
-              </div>
+                )
+              })}
             </div>
-
-            <button className="btn btn-primary btn-block onboarding-go" type="button" onClick={() => finishOnboarding('for-you')}>
-              Lihat rekomendasi
-            </button>
-            <button className="btn btn-secondary btn-block" type="button" onClick={() => finishOnboarding('best')}>
-              Lewati dulu, lihat album terbaik
-            </button>
+            <div className="onboarding-actions">
+              <button
+                className="btn btn-primary btn-block"
+                type="button"
+                onClick={() => finishOnboarding(selectedGenres, '/')}
+              >
+                Confirm and Continue
+              </button>
+              <button className="btn btn-secondary btn-block" type="button" onClick={() => finishOnboarding([], '/best')}>
+                Skip for Now
+              </button>
+            </div>
           </section>
         </main>
       </div>
@@ -434,200 +353,44 @@ export function HomePage({ tab, onTab }: Props) {
     <div className="shell">
       <header className="topbar">
         <Brand />
-        <span className="today-date">{todayLabel}</span>
+        <span className="today-date">{todayLabel(date)}</span>
       </header>
 
-      <main className="main scroll-main">
-        {tab === 'for-you' && (
-          <section className="home-section" aria-labelledby="for-you-title">
-            <div className="today-head">
-              <p className="eyebrow">Berdasarkan musik yang kamu dengar</p>
-              <h1 className="page-title" id="for-you-title">
-                Untukmu
-              </h1>
-              {hasTaste(profile) ? (
-                <p className="muted">
-                  {profile.genres.length + profile.artists.length > 0
-                    ? [profile.genres.slice(0, 3).join(', '), profile.artists.slice(0, 3).join(', ')].filter(Boolean).join(' \u00b7 ')
-                    : `${profile.liked.length} album disukai`}
-                </p>
-              ) : (
-                <p className="muted">Pilih genre dan artis di tab Selera supaya rekomendasi makin pas.</p>
-              )}
-            </div>
-            {forYou.length === 0 ? (
-              <div className="empty">
-                <h2 className="empty-title">Belum ada rekomendasi baru</h2>
-                <p className="empty-text">Semua kandidat sudah kamu tandai. Reset selera atau pilih album lain di tab Terbaik.</p>
-              </div>
-            ) : (
-              <ul className="rec-list">
-                {forYou.map((item) => (
-                  <AlbumCard
-                    key={item.album.id}
-                    item={item}
-                    liked={likedSet.has(item.album.id)}
-                    disliked={dislikedSet.has(item.album.id)}
-                    onOpen={() => setOpenAlbum(item.album)}
-                    onLike={() => toggleLike(item.album)}
-                    onDislike={() => toggleDislike(item.album)}
-                    onHide={() => hideAlbum(item.album)}
-                  />
-                ))}
-              </ul>
-            )}
-          </section>
+      <main className="main page-main">
+        {activeTab === 'for-you' && (
+          <ForYouPage
+            library={library}
+            profile={profile}
+            date={date}
+            onOpenAlbum={openAlbum}
+            onAction={requestAction}
+          />
         )}
-
-        {tab === 'best' && (
-          <section className="home-section" aria-labelledby="best-title">
-            <div className="today-head">
-              <p className="eyebrow">500 album terbaik</p>
-              <h1 className="page-title" id="best-title">
-                Terbaik yang pernah ada
-              </h1>
-              <p className="muted">
-                {hasTaste(profile)
-                  ? 'Diurutkan sesuai seleramu dari daftar 500 album terbaik.'
-                  : `${library.bestSource}. Pilih genre dan artis di tab Selera untuk urutan yang lebih personal.`}
-              </p>
-            </div>
-            <AlbumGrid
-              items={best.slice(0, bestVisible)}
-              onOpen={setOpenAlbum}
-              emptyTitle="Belum ada album terbaik"
-              emptyText="Data daftar terbaik belum termuat."
-            />
-            {best.length > bestVisible && (
-              <button className="btn btn-secondary btn-block" type="button" onClick={() => setBestVisible((value) => value + 60)}>
-                Tampilkan 60 lagi
-              </button>
-            )}
-          </section>
+        {activeTab === 'best' && (
+          <BestPage library={library} profile={profile} date={date} onOpenAlbum={openAlbum} />
         )}
-
-        {tab === 'profile' && (
-          <section className="home-section" aria-labelledby="profile-title">
-            <div className="today-head">
-              <p className="eyebrow">Selera kamu</p>
-              <h1 className="page-title" id="profile-title">
-                Selera
-              </h1>
-              <p className="muted">Makin sering kamu suka atau tidak suka, makin pas rekomendasinya.</p>
-            </div>
-
-            <div className="pick-section">
-              <h2 className="section-title">Genre yang kamu suka</h2>
-              {profile.genres.length > 0 && (
-                <div className="chip-wrap">
-                  {profile.genres.map((genre) => (
-                    <button key={genre} className="chip chip-active" type="button" onClick={() => toggleGenre(genre)}>
-                      {genre} &times;
-                    </button>
-                  ))}
-                </div>
-              )}
-              <div className="search-box">
-                <IconSearch size={18} />
-                <input
-                  className="search-input"
-                  type="search"
-                  value={genreQuery}
-                  onChange={(event) => setGenreQuery(event.target.value)}
-                  placeholder="Cari genre"
-                  aria-label="Cari genre"
-                  autoComplete="off"
-                />
-              </div>
-              <div className="chip-wrap">
-                {genreSuggestions.map((genre) => (
-                  <button key={genre} className="chip" type="button" onClick={() => toggleGenre(genre)}>
-                    {genre}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="pick-section">
-              <h2 className="section-title">Artis yang kamu dengar</h2>
-              {profile.artists.length > 0 && (
-                <div className="chip-wrap">
-                  {profile.artists.map((artist) => (
-                    <button key={artist} className="chip chip-active" type="button" onClick={() => toggleArtist(artist)}>
-                      {artist} &times;
-                    </button>
-                  ))}
-                </div>
-              )}
-              <div className="search-box">
-                <IconUser size={18} />
-                <input
-                  className="search-input"
-                  type="search"
-                  value={artistQuery}
-                  onChange={(event) => setArtistQuery(event.target.value)}
-                  placeholder="Cari artis"
-                  aria-label="Cari artis"
-                  autoComplete="off"
-                  spellCheck={false}
-                />
-              </div>
-              <div className="chip-wrap">
-                {artistSuggestions.map((item) => (
-                  <button key={item.name} className="chip" type="button" onClick={() => toggleArtist(item.name)}>
-                    {item.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="pick-section">
-              <h2 className="section-title">Album yang kamu suka ({likedAlbums.length})</h2>
-              {likedAlbums.length === 0 ? (
-                <p className="muted">Tandai Suka pada album di tab Untukmu atau Terbaik.</p>
-              ) : (
-                <ul className="liked-list">
-                  {likedAlbums.map((album) => (
-                    <li className="liked-row" key={album.id}>
-                      <CoverArt coverUrl={album.coverUrl} title={album.title} className="liked-cover" width={48} height={48} />
-                      <span className="liked-body">
-                        <span className="liked-title">{album.title}</span>
-                        <span className="liked-artist">{album.artist}</span>
-                      </span>
-                      <button
-                        className="liked-remove"
-                        type="button"
-                        onClick={() => removeLiked(album.id)}
-                        aria-label={`Hapus ${album.title} dari album disukai`}
-                      >
-                        &times;
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            <button className="btn btn-secondary btn-block" type="button" onClick={resetProfile}>
-              Reset selera
-            </button>
-          </section>
+        {activeTab === 'you' && (
+          <YouPage
+            library={library}
+            profile={profile}
+            onUpdateGenres={updateGenres}
+            onAction={requestAction}
+            onRequestReset={requestReset}
+            onOpenAlbum={openAlbum}
+          />
         )}
       </main>
 
-      <nav className="bottom-nav" aria-label="Navigasi utama">
-        {TABS.map((item) => {
-          const active = tab === item.id
+      <nav className="bottom-nav" aria-label="Main navigation">
+        {NAV_ITEMS.map((item) => {
+          const active = activeTab === item.id
           return (
             <button
               key={item.id}
               className={`nav-item${active ? ' nav-item-active' : ''}`}
               type="button"
               aria-current={active ? 'page' : undefined}
-              onClick={() => {
-                haptic(6)
-                onTab(item.id)
-              }}
+              onClick={() => onNavigate(item.path)}
             >
               {item.icon(active)}
               <span>{item.label}</span>
@@ -636,18 +399,7 @@ export function HomePage({ tab, onTab }: Props) {
         })}
       </nav>
 
-      {openAlbum && (
-        <AlbumSheet
-          album={openAlbum}
-          reason={sheetReason}
-          liked={likedSet.has(openAlbum.id)}
-          disliked={dislikedSet.has(openAlbum.id)}
-          onClose={requestAlbumBack}
-          onLike={() => toggleLike(openAlbum)}
-          onDislike={() => toggleDislike(openAlbum)}
-        />
-      )}
+      {confirmDialog}
     </div>
   )
 }
-

@@ -1,23 +1,24 @@
-# Side Two — DESIGN.md
+# Side Two - DESIGN.md
 
 ## Arah
-Simpel, hangat, dan editorial. Latar krem `#f7f5f0`, navy `#14233b`, biru `#27446b`, emas `#e3b866`, teks redup `#565f70`, garis `#dcd6c8`. Font Nunito lokal (400-800). Tanpa gradient, glassmorphism, atau emoji.
+Simpel, hangat, profesional. Latar krem `#f7f5f0`, navy `#14233b`, biru `#27446b`, emas `#e3b866`, teks redup `#565f70`, garis `#dcd6c8`. Font Nunito lokal (400-800). Tanpa gradient, glassmorphism, atau emoji. Seluruh UI berbahasa Inggris.
 
 ## Layout
-- Mobile-first; lebar 360px tanpa geser samping; desktop di tengah (maks 480px). Halaman bisa digulir dengan nyaman.
-- **Navigasi bawah**: pill putih fixed dengan tiga tab: Untukmu, Terbaik, Selera.
-- **Untukmu**: header logo + tanggal, judul, daftar kartu rekomendasi (cover kiri, info + alasan, tombol Suka/Tidak/Sembunyi), bisa buka bottom sheet detail album.
-- **Terbaik**: grid 2 kolom cover persegi dengan badge peringkat `#N`, judul 2 baris, artis 1 baris.
-- **Selera & onboarding**: chip genre/artis minimal 44px, kolom cari artis/genre, daftar album disukai, tombol reset.
-- **Overlay detail album**: bottom sheet radius atas 24px, cover, peringkat terbaik bila ada, info, alasan, Buka Spotify, Suka/Tidak suka.
+- Mobile-first 360px tanpa geser samping; desktop di tengah maks 480px.
+- **For You**: muat di 360x640 tanpa gulir vertikal; kartu hero + 3 tombol aksi + strip Up Next horizontal.
+- **Best**: heading, tombol filter genre, grid 2 kolom, tombol Show More.
+- **You**: chip genre terpilih, tab Queue/Collection/Liked, daftar koleksi ringkas, tombol reset.
+- **Album detail**: halaman penuh dengan tombol Back, cover, aksi, grid metadata, tombol Spotify, tracklist.
+- **Confirm**: dialog konfirmasi untuk semua keputusan user.
+- **Boot screen**: logo animasi + progress bar sebelum aplikasi siap.
 
 ## Ukuran & jarak
-- Ukuran teks: 28 judul halaman, 24 judul sheet, 18 subjudul, 16 isi, 13-14 keterangan.
-- Jarak skala 4/8/12/16/24; tombol/area sentuh minimal 44px; radius kartu 14-18, tombol 12-14.
-- Kontras teks minimal 4,5:1; cover 1:1 dengan fallback ikon.
+- Judul halaman 26px, judul hero 20px, judul detail 24px, isi 13-15px, keterangan 11-12px.
+- Area sentuh minimal 44px; radius kartu 16-20, tombol 12-14.
+- Kontras teks minimal 4,5:1; cover fallback ikon.
 
 ## Gerak
-- Transisi 150-200ms, hormati `prefers-reduced-motion`; tombol mengecil saat ditekan; skeleton saat memuat.
+- Semua interaksi memakai transisi 150-280ms dengan easing halus; boot screen beranimasi; konten masuk bertahap; bottom sheet dan dialog slide/scale; tombol mengecil saat ditekan; hormati `prefers-reduced-motion`.
 
 ## PWA
-- `theme_color` `#f7f5f0`; manifest mulai di `/`; service worker `side-two-v28`; halaman offline `public/offline.html`; network-first untuk `catalog.json`, `schedule.json`, dan `best.json` dengan cache cadangan.
+- `theme_color` `#f7f5f0`; manifest bahasa Inggris; service worker `side-two-v29`; halaman offline `public/offline.html`; network-first `catalog.json`, `schedule.json`, `best.json`.

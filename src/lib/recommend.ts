@@ -7,6 +7,8 @@ export type Profile = {
   genres: string[]
   artists: string[]
   liked: string[]
+  queue: string[]
+  collection: string[]
   disliked: string[]
   skipped: string[]
 }
@@ -28,13 +30,21 @@ export type LibraryData = {
 export type ScoredAlbum = {
   album: LibraryAlbum
   score: number
-  reason: string
 }
 
 export const PROFILE_KEY = 'side-two:profile'
 
 export function emptyProfile(): Profile {
-  return { onboarded: false, genres: [], artists: [], liked: [], disliked: [], skipped: [] }
+  return {
+    onboarded: false,
+    genres: [],
+    artists: [],
+    liked: [],
+    queue: [],
+    collection: [],
+    disliked: [],
+    skipped: [],
+  }
 }
 
 function stringArray(value: unknown): string[] {
@@ -53,6 +63,8 @@ export function readProfile(): Profile {
       genres: stringArray(parsed.genres),
       artists: stringArray(parsed.artists),
       liked: stringArray(parsed.liked),
+      queue: stringArray(parsed.queue),
+      collection: stringArray(parsed.collection),
       disliked: stringArray(parsed.disliked),
       skipped: stringArray(parsed.skipped),
     }
@@ -65,7 +77,7 @@ export function writeProfile(profile: Profile): void {
   try {
     localStorage.setItem(PROFILE_KEY, JSON.stringify(profile))
   } catch {
-    // abaikan
+    // ignore storage errors
   }
 }
 
@@ -172,89 +184,61 @@ export async function loadLibrary(): Promise<LibraryData> {
 }
 
 export function hasTaste(profile: Profile): boolean {
-  return profile.genres.length > 0 || profile.artists.length > 0 || profile.liked.length > 0
+  return (
+    profile.genres.length > 0 ||
+    profile.artists.length > 0 ||
+    profile.liked.length > 0 ||
+    profile.queue.length > 0 ||
+    profile.collection.length > 0
+  )
 }
 
 export type Taste = {
   genreWeights: Map<string, number>
   artistWeights: Map<string, number>
-  artistNames: Map<string, string>
 }
 
 export function buildTaste(profile: Profile, byId: Map<string, LibraryAlbum>): Taste {
   const genreWeights = new Map<string, number>()
   const artistWeights = new Map<string, number>()
-  const artistNames = new Map<string, string>()
   const add = (map: Map<string, number>, key: string, value: number) => {
     if (!key) return
     map.set(key, (map.get(key) ?? 0) + value)
   }
 
   for (const genre of profile.genres) add(genreWeights, genre, 3)
-  for (const artist of profile.artists) {
-    const key = normalizeText(artist)
-    if (!key) continue
-    add(artistWeights, key, 4)
-    artistNames.set(key, artist)
-  }
-  for (const id of profile.liked) {
-    const album = byId.get(id)
-    if (!album) continue
-    for (const genre of album.genres) add(genreWeights, genre, 2)
-    const key = normalizeText(album.artist)
-    add(artistWeights, key, 3)
-    artistNames.set(key, album.artist)
+  for (const artist of profile.artists) add(artistWeights, normalizeText(artist), 4)
+  for (const [ids, genreWeight, artistWeight] of [
+    [profile.liked, 2, 3],
+    [profile.collection, 1, 1.5],
+    [profile.queue, 0.8, 1],
+  ] as [string[], number, number][]) {
+    for (const id of ids) {
+      const album = byId.get(id)
+      if (!album) continue
+      for (const genre of album.genres) add(genreWeights, genre, genreWeight)
+      add(artistWeights, normalizeText(album.artist), artistWeight)
+    }
   }
   for (const id of profile.disliked) {
     const album = byId.get(id)
     if (!album) continue
     for (const genre of album.genres) add(genreWeights, genre, -1)
-    const key = normalizeText(album.artist)
-    add(artistWeights, key, -1.5)
+    add(artistWeights, normalizeText(album.artist), -1.5)
   }
-
-  return { genreWeights, artistWeights, artistNames }
-}
-
-export function reasonFor(album: LibraryAlbum, taste: Taste): string {
-  const artistKey = normalizeText(album.artist)
-  const artistWeight = taste.artistWeights.get(artistKey) ?? 0
-  let firstPart = ''
-  if (artistWeight > 0) {
-    firstPart = `Karena kamu suka ${taste.artistNames.get(artistKey) ?? album.artist}`
-  } else {
-    let bestGenre = ''
-    let bestWeight = 0
-    for (const genre of album.genres) {
-      const weight = taste.genreWeights.get(genre) ?? 0
-      if (weight > bestWeight) {
-        bestWeight = weight
-        bestGenre = genre
-      }
-    }
-    if (bestGenre) firstPart = `Karena kamu suka ${bestGenre}`
-  }
-
-  const bestPart = album.bestRank
-    ? `peringkat #${album.bestRank} di 500 Album Terbaik Rolling Stone (2020)`
-    : ''
-
-  if (firstPart && bestPart) return `${firstPart}, dan album ini ${bestPart}.`
-  if (firstPart) return `${firstPart}.`
-  if (bestPart) return `Album ini ${bestPart}.`
-  return 'Pilihan dari katalog Side Two.'
+  return { genreWeights, artistWeights }
 }
 
 function tasteScore(album: LibraryAlbum, taste: Taste): number {
   let score = 0
   const artistWeight = taste.artistWeights.get(normalizeText(album.artist)) ?? 0
   if (artistWeight > 0) score += artistWeight * 2
+  if (artistWeight < 0) score += artistWeight * 0.8
   for (const genre of album.genres) {
     const weight = taste.genreWeights.get(genre) ?? 0
     if (weight > 0) score += weight * 1.2
     else if (weight < 0) score += weight * 0.6
   }
-  if (artistWeight < 0) score += artistWeight * 0.8
   return score
 }
 
@@ -265,10 +249,16 @@ function bestBoost(rank: number): number {
   return 3.6
 }
 
-export function recommendAlbums(library: LibraryData, profile: Profile, date: Date, limit = 12): ScoredAlbum[] {
+export function recommendAlbums(library: LibraryData, profile: Profile, date: Date, limit = 10): ScoredAlbum[] {
   const todayKey = dateKey(date)
   const taste = buildTaste(profile, library.byId)
-  const excluded = new Set([...profile.liked, ...profile.disliked, ...profile.skipped])
+  const excluded = new Set([
+    ...profile.liked,
+    ...profile.queue,
+    ...profile.collection,
+    ...profile.disliked,
+    ...profile.skipped,
+  ])
   const scored: ScoredAlbum[] = []
 
   for (const album of library.albums) {
@@ -276,7 +266,7 @@ export function recommendAlbums(library: LibraryData, profile: Profile, date: Da
     let score = tasteScore(album, taste)
     if (album.bestRank) score += bestBoost(album.bestRank)
     score += ((hashString(`${album.id}|${todayKey}`) % 10000) / 10000) * 0.9
-    scored.push({ album, score, reason: reasonFor(album, taste) })
+    scored.push({ album, score })
   }
 
   scored.sort(
@@ -288,14 +278,20 @@ export function recommendAlbums(library: LibraryData, profile: Profile, date: Da
   return scored.slice(0, limit)
 }
 
-export function bestMatches(library: LibraryData, profile: Profile, date: Date): ScoredAlbum[] {
+export function bestMatches(
+  library: LibraryData,
+  profile: Profile,
+  date: Date,
+  genre: string | null = null,
+): ScoredAlbum[] {
   const todayKey = dateKey(date)
   const taste = buildTaste(profile, library.byId)
   const withTaste = hasTaste(profile)
-  const scored = library.bestAlbums.map((album) => {
+  const pool = genre ? library.bestAlbums.filter((album) => album.genres.includes(genre)) : library.bestAlbums
+  const scored = pool.map((album) => {
     let score = tasteScore(album, taste)
     if (withTaste) score += ((hashString(`${album.id}|${todayKey}`) % 10000) / 10000) * 0.4
-    return { album, score, reason: reasonFor(album, taste) }
+    return { album, score }
   })
   if (!withTaste) {
     return scored

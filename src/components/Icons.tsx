@@ -74,11 +74,26 @@ export function IconHeart({ size = 20, filled = false, className }: IconProps & 
   )
 }
 
-export function IconThumbDown({ size = 20, filled = false, className }: IconProps & { filled?: boolean }) {
+export function IconBookmark({ size = 20, filled = false, className }: IconProps & { filled?: boolean }) {
   return (
     <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...base} fill={filled ? 'currentColor' : 'none'}>
-      <path d="M7 4h10.2a2 2 0 0 1 1.9 1.4l1.7 5.4a2 2 0 0 1-1.9 2.6H14l.8 4.3a1.7 1.7 0 0 1-3.2 1L7.5 11" />
-      <path d="M3 4.5h4V14H3z" />
+      <path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.5L6 21V4.5Z" />
+    </svg>
+  )
+}
+
+export function IconCheck({ size = 20, className }: IconProps) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...base}>
+      <path d="m5 12.5 4.5 4.5L19 7" />
+    </svg>
+  )
+}
+
+export function IconFilter({ size = 18, className }: IconProps) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...base}>
+      <path d="M4 6h16M7 12h10M10 18h4" />
     </svg>
   )
 }

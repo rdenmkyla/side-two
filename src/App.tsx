@@ -1,39 +1,32 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ToastHost } from './components/ToastHost'
 import { migrateLegacy } from './lib/storage'
-import { showToast } from './lib/toast'
+import { haptic, showToast } from './lib/toast'
 import { HomePage } from './pages/HomePage'
-import { haptic } from './lib/toast'
 
-type Tab = 'for-you' | 'best' | 'profile'
-
-const PATH_FOR_TAB: Record<Tab, string> = {
-  'for-you': '/',
-  best: '/terbaik',
-  profile: '/kamu',
+const LEGACY_REDIRECTS: Record<string, string> = {
+  '/terbaik': '/best',
+  '/kamu': '/you',
 }
 
-const TAB_FOR_PATH: Record<string, Tab> = {
-  '/': 'for-you',
-  '/terbaik': 'best',
-  '/kamu': 'profile',
+function normalizePath(rawPath: string, replace = false): string {
+  let path = rawPath || '/'
+  if (LEGACY_REDIRECTS[path]) path = LEGACY_REDIRECTS[path]
+  const valid = path === '/' || path === '/best' || path === '/you' || path.startsWith('/album/')
+  if (!valid) path = '/'
+  if (replace && path !== rawPath) window.history.replaceState({}, '', path)
+  return path
 }
 
-const PAGE_TITLES: Record<Tab, string> = {
-  'for-you': 'Untukmu — Side Two',
-  best: '500 Album Terbaik — Side Two',
-  profile: 'Selera — Side Two',
-}
-
-function currentPath(): string {
-  const path = window.location.pathname
-  if (TAB_FOR_PATH[path]) return path
-  window.history.replaceState({}, '', '/')
-  return '/'
+function titleForPath(path: string): string {
+  if (path.startsWith('/album/')) return 'Album - Side Two'
+  if (path === '/best') return 'Best Albums - Side Two'
+  if (path === '/you') return 'You - Side Two'
+  return 'For You - Side Two'
 }
 
 export default function App() {
-  const [path, setPath] = useState(() => currentPath())
+  const [path, setPath] = useState(() => normalizePath(window.location.pathname, true))
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
   const [updateReady, setUpdateReady] = useState(false)
 
@@ -43,13 +36,8 @@ export default function App() {
 
   useEffect(() => {
     const handlePopState = () => {
-      const next = window.location.pathname
-      if (TAB_FOR_PATH[next]) {
-        setPath(next)
-      } else {
-        window.history.replaceState({}, '', '/')
-        setPath('/')
-      }
+      setPath(normalizePath(window.location.pathname, true))
+      window.scrollTo({ top: 0 })
     }
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
@@ -58,7 +46,7 @@ export default function App() {
   useEffect(() => {
     const handleOnline = () => {
       setOnline(true)
-      showToast('Kembali online')
+      showToast('Back online')
     }
     const handleOffline = () => setOnline(false)
     window.addEventListener('online', handleOnline)
@@ -141,38 +129,51 @@ export default function App() {
       .catch(reload)
   }, [])
 
-  const active = TAB_FOR_PATH[path] ?? 'for-you'
-
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]')
     if (meta) meta.setAttribute('content', '#f7f5f0')
-    document.title = PAGE_TITLES[active]
-  }, [active])
+    document.title = titleForPath(path)
+  }, [path])
 
-  const navigate = useCallback((tab: Tab) => {
-    const next = PATH_FOR_TAB[tab]
-    if (window.location.pathname !== next) window.history.pushState({}, '', next)
-    setPath(next)
-    window.scrollTo({ top: 0 })
-    haptic(6)
+  const navigate = useCallback(
+    (nextPath: string) => {
+      const next = normalizePath(nextPath)
+      if (next === path) return
+      haptic(6)
+      window.history.pushState({ sideTwoFrom: path }, '', next)
+      setPath(next)
+      window.scrollTo({ top: 0 })
+    },
+    [path],
+  )
+
+  const goBack = useCallback(() => {
+    const state = window.history.state as { sideTwoFrom?: string } | null
+    if (state?.sideTwoFrom) {
+      window.history.back()
+    } else {
+      window.history.replaceState({}, '', '/')
+      setPath('/')
+      window.scrollTo({ top: 0 })
+    }
   }, [])
 
   return (
-    <div className="app-shell" data-page={active}>
+    <div className="app-shell" data-page={path}>
       {updateReady && (
         <div className="update-banner" role="status">
-          <span>Versi baru tersedia</span>
+          <span>A new version is available</span>
           <button type="button" onClick={() => void handleUpdate()}>
-            Muat ulang
+            Reload
           </button>
         </div>
       )}
       {!online && (
         <div className="offline-banner" role="status">
-          Kamu sedang offline. Katalog tersimpan tetap bisa dibuka.
+          You are offline. Saved catalog data is still available.
         </div>
       )}
-      <HomePage tab={active} onTab={navigate} />
+      <HomePage path={path} onNavigate={navigate} onBack={goBack} />
       <ToastHost />
     </div>
   )
