@@ -620,16 +620,29 @@ async function albumLookup(url: URL): Promise<unknown> {
     })
     const match = matches[0]
     if (!match) throw new ProxyError(404, 'ALBUM_NOT_FOUND', 'Album tidak ditemukan di Deezer.')
+    let releaseDate = match.release_date ?? null
+    let genreId = match.genre_id
+    let coverUrl = match.cover_medium ?? match.cover_big ?? null
+    if (!releaseDate && match.id) {
+      try {
+        const detail = await deezerGet<RawAlbum>(`/album/${match.id}`)
+        releaseDate = detail.release_date ?? releaseDate
+        genreId = detail.genre_id ?? genreId
+        coverUrl = detail.cover_big ?? detail.cover_medium ?? coverUrl
+      } catch {
+        // tahun tetap kosong jika detail gagal diambil
+      }
+    }
     return {
       album: {
         id: String(match.id ?? ''),
         title: (match.title ?? '').trim(),
         artist: (match.artist?.name ?? artist).trim(),
-        genre: typeof match.genre_id === 'number' ? (GENRE_NAMES[match.genre_id] ?? null) : null,
+        genre: typeof genreId === 'number' ? (GENRE_NAMES[genreId] ?? null) : null,
         kind: albumKind(match.record_type) ?? 'album',
-        coverUrl: match.cover_medium ?? match.cover_big ?? null,
-        year: match.release_date ? match.release_date.slice(0, 4) : null,
-        releaseDate: match.release_date ?? null,
+        coverUrl,
+        year: releaseDate ? releaseDate.slice(0, 4) : null,
+        releaseDate,
       },
     }
   })

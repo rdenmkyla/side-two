@@ -1,9 +1,10 @@
-﻿import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { CatalogAlbum } from '../lib/catalog'
 import { getAlbumDetails } from '../lib/deezer'
 import { getSpotifyAlbumDetails } from '../lib/spotifyApi'
 import { hasStoredSession } from '../lib/spotifyAuth'
-import { IconArrowLeft, IconArrowUpRight, IconBookmark, IconNote, IconShare } from './Icons'
+import { useOverlayBack } from '../lib/useBack'
+import { IconArrowLeft, IconArrowUpRight, IconBookmark, IconCheck, IconNote } from './Icons'
 
 type DetailData = {
   releaseDate: string | null
@@ -13,9 +14,11 @@ type DetailData = {
 
 type Props = {
   album: CatalogAlbum
-  saved: boolean
+  queued: boolean
+  heard: boolean
   onClose: () => void
   onSave: () => void
+  onHeard: () => void
 }
 
 function formatRelease(value: string | null | undefined, year?: string | null): string {
@@ -48,12 +51,13 @@ function formatTrackTime(seconds: number): string {
   return `${minutes}:${String(rest).padStart(2, '0')}`
 }
 
-export function AlbumDetail({ album, saved, onClose, onSave }: Props) {
+export function AlbumDetail({ album, queued, heard, onClose, onSave, onHeard }: Props) {
   const [details, setDetails] = useState<DetailData | null>(null)
   const [loading, setLoading] = useState(true)
   const [dragY, setDragY] = useState(0)
   const dialogRef = useRef<HTMLElement>(null)
   const restoreFocusRef = useRef<HTMLElement | null>(null)
+  const requestClose = useOverlayBack(true, onClose)
 
   useEffect(() => {
     let cancelled = false
@@ -112,7 +116,7 @@ export function AlbumDetail({ album, saved, onClose, onSave }: Props) {
       if (!pulling) return
       pulling = false
       if (current > 110) {
-        onClose()
+        requestClose()
       } else {
         current = 0
         setDragY(0)
@@ -128,7 +132,7 @@ export function AlbumDetail({ album, saved, onClose, onSave }: Props) {
       el.removeEventListener('touchend', onTouchEnd)
       el.removeEventListener('touchcancel', onTouchEnd)
     }
-  }, [onClose])
+  }, [requestClose])
 
   useEffect(() => {
     restoreFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -138,7 +142,7 @@ export function AlbumDetail({ album, saved, onClose, onSave }: Props) {
 
     function handleKey(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        onClose()
+        requestClose()
         return
       }
       if (event.key !== 'Tab' || !dialogRef.current) return
@@ -162,7 +166,7 @@ export function AlbumDetail({ album, saved, onClose, onSave }: Props) {
       document.body.style.overflow = previousOverflow
       restoreFocusRef.current?.focus()
     }
-  }, [onClose])
+  }, [requestClose])
 
   const artistLine = album.artists.join(', ')
   const kindLabel = album.kind === 'ep' ? 'EP' : 'Album'
@@ -171,18 +175,9 @@ export function AlbumDetail({ album, saved, onClose, onSave }: Props) {
   const durationLabel = loading ? 'Memuat durasi…' : formatDuration(details?.duration ?? 0)
   const trackCount = details?.tracks.length ?? 0
   const spotifyHref = album.spotifyUrl ?? `https://open.spotify.com/search/${encodeURIComponent(`${album.title} ${artistLine}`)}`
-  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
-  const shareAlbum = async () => {
-    if (!canShare) return
-    try {
-      await navigator.share({ title: `${album.title} — ${artistLine}`, text: `${album.title} oleh ${artistLine}`, url: spotifyHref })
-    } catch {
-      // dibatalkan
-    }
-  }
 
   return (
-    <div className="album-detail-backdrop" role="presentation" onClick={onClose}>
+    <div className="album-detail-backdrop" role="presentation" onClick={requestClose}>
       <section
         className={`album-detail${dragY > 0 ? ' album-detail-dragging' : ''}`}
         style={dragY > 0 ? { transform: `translateY(${dragY}px)` } : undefined}
@@ -194,17 +189,11 @@ export function AlbumDetail({ album, saved, onClose, onSave }: Props) {
         onClick={(event) => event.stopPropagation()}
       >
         <div className="album-detail-top">
-          <button className="icon-btn" type="button" onClick={onClose} aria-label="Kembali" title="Kembali">
+          <button className="icon-btn" type="button" onClick={requestClose} aria-label="Kembali" title="Kembali">
             <IconArrowLeft size={18} />
           </button>
           <p className="album-detail-label">{kindLabel}</p>
-          {canShare ? (
-            <button className="icon-btn" type="button" onClick={() => void shareAlbum()} aria-label="Bagikan album" title="Bagikan">
-              <IconShare size={17} />
-            </button>
-          ) : (
-            <span className="album-detail-spacer" aria-hidden="true" />
-          )}
+          <span className="album-detail-spacer" aria-hidden="true" />
         </div>
 
         <div className="album-detail-cover-wrap">
@@ -224,11 +213,11 @@ export function AlbumDetail({ album, saved, onClose, onSave }: Props) {
 
         <div className="album-detail-meta">
           <span>{releaseLabel}</span>
-          <span className="album-detail-dot" aria-hidden="true">·</span>
+          <span aria-hidden="true">·</span>
           <span>{durationLabel}</span>
           {trackCount > 0 && (
             <>
-              <span className="album-detail-dot" aria-hidden="true">·</span>
+              <span aria-hidden="true">·</span>
               <span>{trackCount} lagu</span>
             </>
           )}
@@ -244,21 +233,29 @@ export function AlbumDetail({ album, saved, onClose, onSave }: Props) {
             Buka Spotify
             <IconArrowUpRight size={16} />
           </a>
-          <button
-            className={`btn btn-secondary${saved ? ' album-detail-active' : ''}`}
-            type="button"
-            onClick={onSave}
-            aria-pressed={saved}
-          >
-            <IconBookmark size={16} filled={saved} />
-            {saved ? 'Tersimpan' : 'Simpan'}
-          </button>
+          <div className="album-detail-secondary">
+            <button
+              className={`btn btn-secondary btn-small${queued ? ' btn-active' : ''}`}
+              type="button"
+              onClick={onSave}
+              aria-pressed={queued}
+              disabled={heard}
+            >
+              <IconBookmark size={16} filled={queued} />
+              {heard ? 'Sudah di rak' : queued ? 'Tersimpan' : 'Simpan'}
+            </button>
+            <button className="btn btn-secondary btn-small" type="button" onClick={onHeard}>
+              <IconCheck size={16} />
+              {heard ? 'Ubah catatan' : 'Aku sudah dengar'}
+            </button>
+          </div>
         </div>
 
         {loading ? (
           <div className="album-detail-loading" aria-busy="true">
             <div className="skeleton album-detail-skeleton-line" />
             <div className="skeleton album-detail-skeleton-line" />
+            <div className="skeleton album-detail-skeleton-line album-detail-skeleton-line-short" />
           </div>
         ) : details && details.tracks.length > 0 ? (
           <section className="track-list-section" aria-labelledby="track-list-title">

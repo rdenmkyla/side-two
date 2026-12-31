@@ -1,199 +1,149 @@
-﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
-import { IconArrowRight, IconArrowUpRight, IconBookmark } from '../components/Icons'
-import { CURATED_ALBUMS } from '../data/curated'
+import { IconArrowUpRight, IconBookmark, IconCheck } from '../components/Icons'
+import { CURATED_ALBUMS, curatedIndexForDate, type CuratedAlbum } from '../data/curated'
 import { lookupAlbum } from '../lib/deezer'
 import { deezerToCatalog, matchToSpotify, withSearchLink, type CatalogAlbum } from '../lib/catalog'
+import { compact, normalizeArtist, normalizeTitle } from '../lib/match'
 import { AuthError, hasStoredSession, startLogin } from '../lib/spotifyAuth'
+import {
+  listEntries,
+  markHeard,
+  readStore,
+  removeEntry,
+  restoreEntry,
+  toggleQueued,
+  type Entry,
+  type Store,
+} from '../lib/storage'
 import { haptic, showToast } from '../lib/toast'
-import { forgetSavedAlbum, readSavedItems, rememberSavedAlbum, toggleSaved } from '../lib/storage'
 
 function describeError(err: unknown): string {
   if (err instanceof AuthError) return err.message
   return 'Terjadi kesalahan. Coba lagi.'
 }
 
-function pickInitialCuratedIndex(): number {
-  const total = CURATED_ALBUMS.length
-  try {
-    const last = Number(sessionStorage.getItem('side-two:last-curated') ?? -1)
-    let index = Math.floor(Math.random() * total)
-    if (total > 1 && index === last) index = (index + 1) % total
-    return index
-  } catch {
-    return Math.floor(Math.random() * total)
-  }
+function titleArtistKey(title: string, artist: string): string {
+  return `${normalizeArtist(artist)}|${compact(normalizeTitle(title))}`
 }
 
-function isIosSafari(): boolean {
-  if (typeof navigator === 'undefined') return false
-  const ua = navigator.userAgent
-  const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true
-  return /iPad|iPhone|iPod/.test(ua) && /Safari/.test(ua) && !standalone
+function albumKey(album: CatalogAlbum): string {
+  return titleArtistKey(album.title, album.artists[0] ?? '')
+}
+
+export function pickTodayAlbum(store: Store, date: Date = new Date()): CuratedAlbum | null {
+  const heard = new Set(
+    listEntries(store, 'heard').map((entry) => albumKey(entry.album)),
+  )
+  const start = curatedIndexForDate(date)
+  for (let offset = 0; offset < CURATED_ALBUMS.length; offset += 1) {
+    const candidate = CURATED_ALBUMS[(start + offset) % CURATED_ALBUMS.length]
+    if (!heard.has(titleArtistKey(candidate.title, candidate.artist))) return candidate
+  }
+  return null
+}
+
+function formatDate(date: Date): string {
+  try {
+    return new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }).format(date)
+  } catch {
+    return ''
+  }
 }
 
 type HomeProps = {
   canInstall?: boolean
   onInstall?: () => void
+  onOpenCollection?: () => void
 }
 
-export function HomePage({ canInstall = false, onInstall }: HomeProps) {
+export function HomePage({ canInstall = false, onInstall, onOpenCollection }: HomeProps) {
   const [loggedIn] = useState(() => hasStoredSession())
-  const [savedItems, setSavedItems] = useState<CatalogAlbum[]>(() => readSavedItems())
   const [loginError, setLoginError] = useState<string | null>(null)
-  const [dailyIndex, setDailyIndex] = useState(pickInitialCuratedIndex)
-  const [dailyAlbum, setDailyAlbum] = useState<CatalogAlbum | null>(null)
-  const [dailyLoading, setDailyLoading] = useState(true)
-  const [dailyError, setDailyError] = useState<string | null>(null)
-  const [detailAlbum, setDetailAlbum] = useState<CatalogAlbum | null>(null)
-  const shellRef = useRef<HTMLDivElement>(null)
-  const [stretch, setStretch] = useState(0)
-  const [stretching, setStretching] = useState(false)
-  const stretchValueRef = useRef(0)
-  const stretchTimerRef = useRef<number | null>(null)
-  const dailyCacheRef = useRef<Map<number, CatalogAlbum>>(new Map())
+  const [store, setStore] = useState<Store>(() => readStore())
+  const [startDate] = useState(() => new Date())
+  const [curated, setCurated] = useState<CuratedAlbum | null>(() => pickTodayAlbum(readStore(), new Date()))
+  const [album, setAlbum] = useState<CatalogAlbum | null>(null)
+  const [loading, setLoading] = useState(Boolean(curated))
+  const [error, setError] = useState<string | null>(null)
+  const [detailOpen, setDetailOpen] = useState(false)
+  const [retryTick, setRetryTick] = useState(0)
+
+  const dateLabel = useMemo(() => formatDate(startDate), [startDate])
+
+  const selectToday = useCallback((nextStore: Store) => {
+    const next = pickTodayAlbum(nextStore, new Date())
+    setCurated(next)
+    if (!next) {
+      setAlbum(null)
+      setLoading(false)
+      setError(null)
+    }
+  }, [])
 
   useEffect(() => {
-    const el = shellRef.current
-    if (!el) return
-    if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let startY = 0
-    let startX = 0
-    let active = false
-    const setValue = (value: number) => {
-      stretchValueRef.current = value
-      setStretch(value)
-      setStretching(value !== 0)
-    }
-    function onTouchStart(event: TouchEvent) {
-      if (event.touches.length !== 1) return
-      startY = event.touches[0].clientY
-      startX = event.touches[0].clientX
-      active = true
-    }
-    function onTouchMove(event: TouchEvent) {
-      if (!active || event.touches.length !== 1) return
-      const dy = event.touches[0].clientY - startY
-      const dx = event.touches[0].clientX - startX
-      if (Math.abs(dy) < Math.abs(dx)) return
-      if (event.cancelable) event.preventDefault()
-      setValue(dy > 0 ? Math.min(0.06, dy / 1300) : Math.max(-0.025, dy / 3000))
-    }
-    function onTouchEnd() {
-      if (!active) return
-      active = false
-      setValue(0)
-    }
-    function onWheel(event: WheelEvent) {
-      if (event.cancelable) event.preventDefault()
-      const value = event.deltaY > 0 ? Math.max(-0.03, -event.deltaY / 5000) : Math.min(0.06, -event.deltaY / 3000)
-      setValue(value)
-      if (stretchTimerRef.current) window.clearTimeout(stretchTimerRef.current)
-      stretchTimerRef.current = window.setTimeout(() => setValue(0), 140)
-    }
-    el.addEventListener('touchstart', onTouchStart, { passive: true })
-    el.addEventListener('touchmove', onTouchMove, { passive: false })
-    el.addEventListener('touchend', onTouchEnd)
-    el.addEventListener('touchcancel', onTouchEnd)
-    el.addEventListener('wheel', onWheel, { passive: false })
-    return () => {
-      el.removeEventListener('touchstart', onTouchStart)
-      el.removeEventListener('touchmove', onTouchMove)
-      el.removeEventListener('touchend', onTouchEnd)
-      el.removeEventListener('touchcancel', onTouchEnd)
-      el.removeEventListener('wheel', onWheel)
-      if (stretchTimerRef.current) window.clearTimeout(stretchTimerRef.current)
-    }
-  }, [])
-
-  const dateLabel = useMemo(() => {
-    try {
-      return new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
-    } catch {
-      return ''
-    }
-  }, [])
-
-  const refreshSaved = useCallback(() => {
-    setSavedItems(readSavedItems())
-  }, [])
-
-  const loadDaily = useCallback(async (index: number) => {
-    const cached = dailyCacheRef.current.get(index)
-    if (cached) {
-      setDailyError(null)
-      setDailyAlbum(cached)
-      setDailyLoading(false)
-      return
-    }
-    setDailyLoading(true)
-    setDailyError(null)
-    const curated = CURATED_ALBUMS[index]
-    try {
-      const found = await lookupAlbum(curated.title, curated.artist)
-      const matched = await matchToSpotify(found)
-      const album = matched ?? withSearchLink(deezerToCatalog(found))
-      dailyCacheRef.current.set(index, album)
-      setDailyAlbum(album)
-      const nextIndex = (index + 1) % CURATED_ALBUMS.length
-      if (!dailyCacheRef.current.has(nextIndex)) {
-        void (async () => {
-          try {
-            const nextCurated = CURATED_ALBUMS[nextIndex]
-            const nextFound = await lookupAlbum(nextCurated.title, nextCurated.artist)
-            const nextMatched = await matchToSpotify(nextFound)
-            const nextAlbum = nextMatched ?? withSearchLink(deezerToCatalog(nextFound))
-            dailyCacheRef.current.set(nextIndex, nextAlbum)
-            if (nextAlbum.coverUrl) {
-              const img = new Image()
-              img.src = nextAlbum.coverUrl
-            }
-          } catch {
-            // prefetch opsional
-          }
-        })()
+    if (!curated) return
+    let cancelled = false
+    ;(async () => {
+      await Promise.resolve()
+      if (cancelled) return
+      setLoading(true)
+      setError(null)
+      setAlbum(null)
+      try {
+        const found = await lookupAlbum(curated.title, curated.artist)
+        const matched = await matchToSpotify(found)
+        const catalog = matched ?? withSearchLink(deezerToCatalog(found))
+        if (cancelled) return
+        setAlbum(catalog)
+      } catch {
+        if (cancelled) return
+        setError('Album hari ini belum bisa dimuat. Periksa koneksi lalu coba lagi.')
+        setAlbum(null)
+      } finally {
+        if (!cancelled) setLoading(false)
       }
-    } catch {
-      setDailyError('Best Album of All Time belum bisa dimuat. Coba lagi.')
-      setDailyAlbum(null)
-    } finally {
-      setDailyLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    let active = true
-    void Promise.resolve().then(() => {
-      if (active) return loadDaily(dailyIndex)
-    })
+    })()
     return () => {
-      active = false
+      cancelled = true
     }
-  }, [dailyIndex, loadDaily])
+  }, [curated, retryTick])
 
-  useEffect(() => {
-    try {
-      sessionStorage.setItem('side-two:last-curated', String(dailyIndex))
-    } catch {
-      // abaikan
-    }
-  }, [dailyIndex])
+  const entry: Entry | undefined = album ? store.entries[album.id] : undefined
+  const queued = entry?.status === 'queued'
+  const heard = entry?.status === 'heard'
 
-  const savedIds = useMemo(() => new Set(savedItems.map((item) => item.id)), [savedItems])
-
-  function handleSave(album: CatalogAlbum) {
-    const wasSaved = savedIds.has(album.id)
-    toggleSaved(album.id)
-    if (wasSaved) forgetSavedAlbum(album.id)
-    else rememberSavedAlbum(album)
-    refreshSaved()
+  function handleQueue() {
+    if (!album) return
+    const before = store.entries[album.id]
+    const nextStore = toggleQueued(album)
+    setStore(nextStore)
     haptic(8)
-    showToast(wasSaved ? 'Dihapus dari koleksi' : 'Disimpan ke koleksi')
+    if (before?.status === 'queued') {
+      showToast('Dihapus dari Antrean', {
+        actionLabel: 'Urungkan',
+        onAction: () => setStore(restoreEntry(before)),
+      })
+    } else {
+      showToast('Disimpan ke Antrean', {
+        actionLabel: 'Urungkan',
+        onAction: () => setStore(removeEntry(album.id)),
+      })
+    }
   }
 
-  function nextDaily() {
-    setDailyIndex((index) => (index + 1) % CURATED_ALBUMS.length)
+  function handleHeard(target?: CatalogAlbum) {
+    const current = target ?? album
+    if (!current) return
+    const nextStore = markHeard(current)
+    setStore(nextStore)
+    haptic(8)
+    showToast('Masuk ke Rak')
+    if (current.id === album?.id) {
+      setDetailOpen(false)
+      selectToday(nextStore)
+    }
   }
 
   async function handleLogin() {
@@ -205,13 +155,13 @@ export function HomePage({ canInstall = false, onInstall }: HomeProps) {
     }
   }
 
-  const dailyHref = dailyAlbum
-    ? dailyAlbum.spotifyUrl ??
-      `https://open.spotify.com/search/${encodeURIComponent(`${dailyAlbum.title} ${dailyAlbum.artists.join(', ')}`)}`
+  const spotifyHref = album
+    ? album.spotifyUrl ?? `https://open.spotify.com/search/${encodeURIComponent(`${album.title} ${album.artists.join(', ')}`)}`
     : '#'
+  const totalHeard = listEntries(store, 'heard').length
 
   return (
-    <div className="shell shell-home" ref={shellRef}>
+    <div className="shell">
       <header className="topbar">
         <Brand />
         <div className="topbar-actions">
@@ -228,111 +178,123 @@ export function HomePage({ canInstall = false, onInstall }: HomeProps) {
         </div>
       </header>
 
-      <main
-        className={`main feed${stretching ? ' home-stretching' : ''}`}
-        style={stretch !== 0 ? { transform: `scaleY(${1 + stretch})` } : undefined}
-      >
-        {isIosSafari() && <p className="ios-hint">Pasang: Bagikan → Tambah ke Layar Utama.</p>}
+      <main className="main">
         {loginError && (
           <p className="notice" role="alert">
             {loginError}
           </p>
         )}
-        <section className="feed-section" aria-labelledby="daily-title">
-          <div className="section-head">
-            <div>
-              <div className="section-meta">
-                <p className="eyebrow">Rolling Stone 500</p>
-                <p className="section-date">{dateLabel}</p>
-              </div>
-              <h1 className="section-title section-title-lg" id="daily-title">
-                Best Album of All Time
-              </h1>
-            </div>
+
+        <section className="today" aria-labelledby="today-title">
+          <div className="today-head">
+            <p className="eyebrow">Hari ini · {dateLabel}</p>
+            <h1 className="page-title" id="today-title">Album hari ini</h1>
           </div>
 
-          {dailyLoading ? (
-            <div className="daily-skeleton" aria-busy="true">
-              <div className="skeleton daily-skeleton-cover" />
-              <div className="skeleton daily-skeleton-line" />
-              <div className="skeleton daily-skeleton-line daily-skeleton-line-short" />
-              <div className="skeleton daily-skeleton-button" />
-              <div className="skeleton daily-skeleton-button" />
+          {!curated ? (
+            <div className="empty">
+              <h2 className="empty-title">Daftar hari ini sudah habis</h2>
+              <p className="empty-text">
+                Kamu sudah mendengarkan semua {CURATED_ALBUMS.length} album kurasi. Lihat catatanmu di Rak.
+              </p>
+              {onOpenCollection && (
+                <button className="btn btn-primary" type="button" onClick={onOpenCollection}>
+                  Buka Koleksi
+                </button>
+              )}
             </div>
-          ) : dailyError ? (
-            <div className="notice-row" role="alert">
-              <p className="notice">{dailyError}</p>
-              <button className="btn btn-secondary btn-small" type="button" onClick={() => void loadDaily(dailyIndex)}>
+          ) : loading ? (
+            <div className="today-card today-skeleton" aria-busy="true">
+              <div className="skeleton today-skeleton-cover" />
+              <div className="skeleton today-skeleton-line" />
+              <div className="skeleton today-skeleton-line today-skeleton-line-short" />
+              <div className="skeleton today-skeleton-reason" />
+              <div className="skeleton today-skeleton-button" />
+              <div className="today-skeleton-row">
+                <div className="skeleton today-skeleton-button" />
+                <div className="skeleton today-skeleton-button" />
+              </div>
+            </div>
+          ) : error ? (
+            <div className="empty" role="alert">
+              <h2 className="empty-title">Belum bisa memuat album</h2>
+              <p className="empty-text">{error}</p>
+              <button className="btn btn-primary" type="button" onClick={() => setRetryTick((tick) => tick + 1)}>
                 Coba lagi
               </button>
             </div>
-          ) : dailyAlbum ? (
-            <div className="daily">
+          ) : album ? (
+            <article className="today-card">
               <button
-                className="daily-cover-wrap daily-cover-btn"
+                className="today-cover-btn"
                 type="button"
-                onClick={() => setDetailAlbum(dailyAlbum)}
-                aria-label={`Lihat detail ${dailyAlbum.title} oleh ${dailyAlbum.artists.join(', ')}`}
+                onClick={() => setDetailOpen(true)}
+                aria-label={`Lihat detail ${album.title} oleh ${album.artists.join(', ')}`}
               >
-                {dailyAlbum.coverUrl ? (
+                {album.coverUrl ? (
                   <img
-                    className="daily-cover"
-                    src={dailyAlbum.coverUrl}
-                    alt={`Sampul ${dailyAlbum.title} oleh ${dailyAlbum.artists.join(', ')}`}
+                    className="today-cover"
+                    src={album.coverUrl}
+                    alt={`Sampul ${album.title} oleh ${album.artists.join(', ')}`}
                     width={480}
                     height={480}
-                    draggable={false}
                   />
                 ) : (
-                  <div className="daily-cover daily-cover-empty" aria-hidden="true" />
+                  <span className="today-cover today-cover-empty" aria-hidden="true" />
                 )}
               </button>
-              <div className="daily-body">
-                <h2 className="daily-title">{dailyAlbum.title}</h2>
-                <p className="daily-artist">{dailyAlbum.artists.join(', ')}</p>
-                <p className="daily-meta">
-                  {[dailyAlbum.year, dailyAlbum.kind === 'ep' ? 'EP' : 'Album', dailyAlbum.genre].filter(Boolean).join(' · ')}
-                </p>
-                <div className="daily-actions">
-                  <a
-                    className="btn btn-primary daily-primary"
-                    href={dailyHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
+
+              <div className="today-body">
+                <h2 className="today-title">{album.title}</h2>
+                <p className="today-artist">{album.artists.join(', ')}</p>
+                <p className="today-year">{album.year ?? 'Tahun belum tersedia'}</p>
+                {curated.reason && <p className="today-reason">{curated.reason}</p>}
+              </div>
+
+              <div className="today-actions">
+                <a
+                  className="btn btn-primary btn-block"
+                  href={spotifyHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Buka Spotify
+                  <IconArrowUpRight size={18} />
+                </a>
+                <div className="today-secondary">
+                  <button className="btn btn-secondary btn-small" type="button" onClick={() => handleHeard()}>
+                    <IconCheck size={16} />
+                    Aku sudah dengar
+                  </button>
+                  <button
+                    className={`btn btn-secondary btn-small${queued ? ' btn-active' : ''}`}
+                    type="button"
+                    onClick={handleQueue}
+                    aria-pressed={queued}
+                    disabled={heard}
                   >
-                    Buka Spotify
-                    <IconArrowUpRight size={16} />
-                  </a>
-                  <div className="daily-tools">
-                    <button
-                      className={`tool-btn${savedIds.has(dailyAlbum.id) ? ' tool-btn-active' : ''}`}
-                      type="button"
-                      onClick={() => handleSave(dailyAlbum)}
-                      aria-pressed={savedIds.has(dailyAlbum.id)}
-                      aria-label={savedIds.has(dailyAlbum.id) ? `Hapus ${dailyAlbum.title} dari koleksi` : `Simpan ${dailyAlbum.title}`}
-                    >
-                      <IconBookmark size={16} filled={savedIds.has(dailyAlbum.id)} />
-                      <span>{savedIds.has(dailyAlbum.id) ? 'Tersimpan' : 'Simpan'}</span>
-                    </button>
-                    <button className="tool-btn" type="button" onClick={nextDaily}>
-                      <IconArrowRight size={16} />
-                      <span>Selanjutnya</span>
-                    </button>
-                  </div>
+                    <IconBookmark size={16} filled={queued} />
+                    {queued ? 'Tersimpan' : 'Simpan'}
+                  </button>
                 </div>
               </div>
-            </div>
+            </article>
           ) : null}
-        </section>
 
+          {totalHeard > 0 && (
+            <p className="today-progress">Sudah {totalHeard} album kamu dengarkan.</p>
+          )}
+        </section>
       </main>
 
-      {detailAlbum && (
+      {detailOpen && album && (
         <AlbumDetail
-          album={detailAlbum}
-          saved={savedIds.has(detailAlbum.id)}
-          onClose={() => setDetailAlbum(null)}
-          onSave={() => handleSave(detailAlbum)}
+          album={album}
+          queued={queued}
+          heard={heard}
+          onClose={() => setDetailOpen(false)}
+          onSave={handleQueue}
+          onHeard={() => handleHeard(album)}
         />
       )}
     </div>

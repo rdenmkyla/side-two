@@ -217,9 +217,11 @@ export function CollectionPage({ onBack }: Props) {
       {detailAlbum && (
         <AlbumDetail
           album={detailAlbum}
-          saved={ids.includes(detailAlbum.id)}
+          queued={ids.includes(detailAlbum.id)}
+          heard={false}
           onClose={() => setDetailAlbum(null)}
           onSave={() => handleDetailSave(detailAlbum)}
+          onHeard={() => handleDetailSave(detailAlbum)}
         />
       )}
     </div>

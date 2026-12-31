@@ -539,9 +539,11 @@ export function ExplorePage() {
       {detailAlbum && (
         <AlbumDetail
           album={detailAlbum}
-          saved={savedIds.has(detailAlbum.id)}
+          queued={savedIds.has(detailAlbum.id)}
+          heard={false}
           onClose={() => setDetailAlbum(null)}
           onSave={() => handleSave(detailAlbum)}
+          onHeard={() => handleSave(detailAlbum)}
         />
       )}
     </div>

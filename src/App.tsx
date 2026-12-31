@@ -231,6 +231,7 @@ export default function App() {
           key={`home-${navReset}`}
           canInstall={installEvent !== null}
           onInstall={() => void handleInstall()}
+          onOpenCollection={() => navigate('collection')}
         />
       )}
       {active === 'explore' && <ExplorePage key={`explore-${navReset}`} />}

@@ -89,9 +89,9 @@ type Store = { version: 2; entries: Record<string, Entry> }
 - Lolos: tidak ada tautan rusak.
 
 ### Fase 4: Hari ini
-- [ ] Album dipilih dari tanggal lokal. Sama sepanjang hari.
-- [ ] Lewati album yang sudah didengar. Jika habis, tampilkan pesan.
-- [ ] Tambah `reason` untuk 50 album di `curated.ts`. Satu kalimat, fakta yang bisa dicek. Ragu berarti kosong. Buat daftar untuk dicek pemilik.
+- [x] Album dipilih dari tanggal lokal. Sama sepanjang hari.
+- [x] Lewati album yang sudah didengar. Jika habis, tampilkan pesan.
+- [x] Tambah `reason` untuk 50 album di `curated.ts`. Satu kalimat, fakta yang bisa dicek. Ragu berarti kosong. Buat daftar untuk dicek pemilik.
 - Lolos: muat ulang tidak mengganti album; ganti tanggal mengganti album.
 
 ### Fase 5: Cari
