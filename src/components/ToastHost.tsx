@@ -13,7 +13,7 @@ export function ToastHost() {
       if (!detail?.message) return
       if (timerRef.current) window.clearTimeout(timerRef.current)
       setToast({ id: Date.now(), message: detail.message, actionLabel: detail.actionLabel, onAction: detail.onAction })
-      timerRef.current = window.setTimeout(() => setToast(null), detail.actionLabel ? 5000 : 2200)
+      timerRef.current = window.setTimeout(() => setToast(null), detail.actionLabel ? 5000 : 2000)
     }
     window.addEventListener('side-two:toast', handleToast)
     return () => {

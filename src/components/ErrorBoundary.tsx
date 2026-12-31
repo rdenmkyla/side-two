@@ -15,13 +15,8 @@ export class ErrorBoundary extends Component<Props, State> {
     console.error('Side Two render error', error, info.componentStack)
   }
 
-  private reload = () => {
-    window.location.href = '/'
-  }
-
   render() {
     if (!this.state.error) return this.props.children
-
     return (
       <div className="shell">
         <header className="topbar">
@@ -31,7 +26,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <div className="empty" role="alert">
             <h1 className="empty-title">Something Went Wrong</h1>
             <p className="empty-text">Side Two could not open this page. Please reload the application.</p>
-            <button className="btn btn-primary" type="button" onClick={this.reload}>
+            <button className="btn btn-primary" type="button" onClick={() => (window.location.href = '/')}>
               Reload
             </button>
           </div>

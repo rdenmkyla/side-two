@@ -12,15 +12,6 @@ const base = {
   'aria-hidden': true,
 }
 
-export function IconArrowUpRight({ size = 18, className }: IconProps) {
-  return (
-    <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...base}>
-      <path d="M7 17 17 7" />
-      <path d="M8 7h9v9" />
-    </svg>
-  )
-}
-
 export function IconArrowLeft({ size = 18, className }: IconProps) {
   return (
     <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...base}>
@@ -39,10 +30,11 @@ export function IconArrowRight({ size = 18, className }: IconProps) {
   )
 }
 
-export function IconChevronRight({ size = 18, className }: IconProps) {
+export function IconArrowUpRight({ size = 18, className }: IconProps) {
   return (
     <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...base}>
-      <path d="m9 6 6 6-6 6" />
+      <path d="M7 17 17 7" />
+      <path d="M8 7h9v9" />
     </svg>
   )
 }
@@ -122,15 +114,6 @@ export function IconUser({ size = 20, className }: IconProps) {
     <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...base}>
       <circle cx="12" cy="8" r="3.6" />
       <path d="M4.5 20c.8-3.5 3.8-5.5 7.5-5.5s6.7 2 7.5 5.5" />
-    </svg>
-  )
-}
-
-export function IconSearch({ size = 18, className }: IconProps) {
-  return (
-    <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...base}>
-      <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-3.6-3.6" />
     </svg>
   )
 }

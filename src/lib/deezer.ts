@@ -15,34 +15,24 @@ export type DeezerAlbumDetails = {
   tracks: DeezerTrack[]
 }
 
-export class DeezerError extends Error {
-  code: string
-
-  constructor(message: string, code: string) {
-    super(message)
-    this.name = 'DeezerError'
-    this.code = code
-  }
-}
-
 export async function getAlbumDetails(albumId: string): Promise<DeezerAlbumDetails> {
   let response: Response
   try {
     response = await fetch(`/api/deezer?${new URLSearchParams({ action: 'album-details', albumId }).toString()}`)
   } catch {
-    throw new DeezerError('You are offline. Connect to the internet and try again.', 'NETWORK')
+    throw new Error('You are offline. Connect to the internet and try again.')
   }
   let body: unknown
   try {
     body = await response.json()
   } catch {
-    throw new DeezerError('Invalid response from the service.', 'BAD_RESPONSE')
+    throw new Error('Invalid response from the service.')
   }
   if (!response.ok) {
-    const failure = body as { error?: string; message?: string }
-    throw new DeezerError(failure.message || 'The service is unavailable. Please try again.', failure.error || 'DEEZER_ERROR')
+    const failure = body as { message?: string }
+    throw new Error(failure.message || 'The service is unavailable. Please try again.')
   }
   const album = (body as { album?: DeezerAlbumDetails }).album
-  if (!album) throw new DeezerError('Album details are unavailable.', 'BAD_RESPONSE')
+  if (!album) throw new Error('Album details are unavailable.')
   return album
 }

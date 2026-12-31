@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import type { AlbumAction } from '../components/AlbumActionButtons'
+import type { AlbumAction } from '../components/AlbumActions'
 import { CoverArt } from '../components/CoverArt'
 import { IconClose, IconFilter } from '../components/Icons'
-import { type LibraryAlbum, type LibraryData, type Profile } from '../lib/recommend'
+import type { LibraryAlbum, LibraryData } from '../lib/library'
+import type { Profile } from '../lib/recommend'
 import { haptic } from '../lib/toast'
 import { useOverlayBack } from '../lib/useBack'
 
@@ -17,59 +18,54 @@ type Props = {
 
 type CollectionTab = 'queue' | 'collection' | 'liked'
 
-const TABS: { id: CollectionTab; label: string }[] = [
-  { id: 'queue', label: 'Queue' },
-  { id: 'collection', label: 'Collection' },
-  { id: 'liked', label: 'Liked' },
+const TABS: { id: CollectionTab; label: string; action: AlbumAction }[] = [
+  { id: 'queue', label: 'Queue', action: 'queue' },
+  { id: 'collection', label: 'Collection', action: 'collection' },
+  { id: 'liked', label: 'Liked', action: 'like' },
 ]
 
-const EMPTY_COPY: Record<CollectionTab, { title: string; text: string }> = {
-  queue: { title: 'Your queue is empty', text: 'Add albums you want to listen to from For You, Best Albums, or an album page.' },
+const EMPTY: Record<CollectionTab, { title: string; text: string }> = {
+  queue: { title: 'Your queue is empty', text: 'Add albums you want to listen to from For You or Best Albums.' },
   collection: { title: 'Your collection is empty', text: 'Mark albums you have listened to with Add to Collection.' },
   liked: { title: 'No liked albums yet', text: 'Like albums you enjoy to refine your recommendations.' },
 }
 
 export function YouPage({ library, profile, onUpdateGenres, onAction, onRequestReset, onOpenAlbum }: Props) {
-  const [genreSheetOpen, setGenreSheetOpen] = useState(false)
-  const [draftGenres, setDraftGenres] = useState<string[]>([])
   const [tab, setTab] = useState<CollectionTab>('queue')
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [draft, setDraft] = useState<string[]>([])
+  const closeSheet = () => setSheetOpen(false)
+  const requestSheetBack = useOverlayBack(sheetOpen, closeSheet)
 
-  const closeGenreSheet = () => setGenreSheetOpen(false)
-  const requestGenreBack = useOverlayBack(genreSheetOpen, closeGenreSheet)
-
-  function openGenreSheet() {
-    haptic(6)
-    setDraftGenres(profile.genres)
-    setGenreSheetOpen(true)
-  }
-
-  function toggleDraftGenre(genre: string) {
-    haptic(4)
-    setDraftGenres((current) => (current.includes(genre) ? current.filter((item) => item !== genre) : [...current, genre]))
-  }
-
-  function confirmGenres() {
-    haptic(6)
-    onUpdateGenres(draftGenres)
-    setGenreSheetOpen(false)
-  }
-
-  const tabIds: Record<CollectionTab, string[]> = {
+  const ids: Record<CollectionTab, string[]> = {
     queue: profile.queue,
     collection: profile.collection,
     liked: profile.liked,
   }
-  const actionForTab: Record<CollectionTab, AlbumAction> = {
-    queue: 'queue',
-    collection: 'collection',
-    liked: 'like',
-  }
-  const items = tabIds[tab]
+  const activeTab = TABS.find((item) => item.id === tab) ?? TABS[0]
+  const items = ids[tab]
     .map((id) => library.byId.get(id))
     .filter((album): album is LibraryAlbum => Boolean(album))
 
+  function openSheet() {
+    haptic(6)
+    setDraft(profile.genres)
+    setSheetOpen(true)
+  }
+
+  function toggleDraft(genre: string) {
+    haptic(4)
+    setDraft((current) => (current.includes(genre) ? current.filter((item) => item !== genre) : [...current, genre]))
+  }
+
+  function confirmGenres() {
+    haptic(6)
+    onUpdateGenres(draft)
+    setSheetOpen(false)
+  }
+
   return (
-    <section className="page-section" key="you" aria-labelledby="you-title">
+    <section className="page-section" aria-labelledby="you-title">
       <div className="page-head">
         <div>
           <p className="eyebrow">Your profile</p>
@@ -82,13 +78,13 @@ export function YouPage({ library, profile, onUpdateGenres, onAction, onRequestR
       <div className="you-section">
         <div className="section-row">
           <h2 className="section-title">Genres You Listen To</h2>
-          <button className="link-button" type="button" onClick={openGenreSheet}>
-            <IconFilter size={15} />
+          <button className="link-button" type="button" onClick={openSheet}>
+            <IconFilter size={13} />
             Edit Genres
           </button>
         </div>
         {profile.genres.length > 0 ? (
-          <div className="chip-wrap selected-chips">
+          <div className="chip-wrap">
             {profile.genres.map((genre) => (
               <span className="chip chip-selected" key={genre}>
                 {genre}
@@ -96,16 +92,16 @@ export function YouPage({ library, profile, onUpdateGenres, onAction, onRequestR
             ))}
           </div>
         ) : (
-          <p className="muted">No genres selected yet. Choose genres to personalize your recommendations.</p>
+          <p className="muted">No genres selected yet. Choose genres to personalize your picks.</p>
         )}
       </div>
 
       <div className="you-section">
-        <div className="collection-tabs" role="tablist" aria-label="Your albums">
+        <div className="tabs" role="tablist" aria-label="Your albums">
           {TABS.map((item) => (
             <button
               key={item.id}
-              className={`collection-tab${tab === item.id ? ' collection-tab-active' : ''}`}
+              className={`tab${tab === item.id ? ' tab-active' : ''}`}
               type="button"
               role="tab"
               aria-selected={tab === item.id}
@@ -115,31 +111,27 @@ export function YouPage({ library, profile, onUpdateGenres, onAction, onRequestR
               }}
             >
               {item.label}
-              <span className="tab-count">{tabIds[item.id].length}</span>
+              <span className="tab-count">{ids[item.id].length}</span>
             </button>
           ))}
         </div>
 
         {items.length === 0 ? (
-          <div className="empty compact-empty">
-            <h3 className="empty-title">{EMPTY_COPY[tab].title}</h3>
-            <p className="empty-text">{EMPTY_COPY[tab].text}</p>
+          <div className="empty compact">
+            <h3 className="empty-title">{EMPTY[tab].title}</h3>
+            <p className="empty-text">{EMPTY[tab].text}</p>
           </div>
         ) : (
           <ul className="collection-list" role="tabpanel">
             {items.map((album, index) => (
-              <li
-                className="collection-row"
-                key={album.id}
-                style={{ animationDelay: `${Math.min(index, 7) * 30}ms` }}
-              >
+              <li className="collection-row" key={album.id} style={{ animationDelay: `${Math.min(index, 7) * 26}ms` }}>
                 <button
                   className="collection-main"
                   type="button"
                   onClick={() => onOpenAlbum(album)}
-                  aria-label={`View details for ${album.title} by ${album.artist}`}
+                  aria-label={`Open ${album.title} by ${album.artist}`}
                 >
-                  <CoverArt coverUrl={album.coverUrl} title={album.title} className="collection-cover" width={48} height={48} />
+                  <CoverArt src={album.coverUrl} title={album.title} className="collection-cover" iconSize={16} />
                   <span className="collection-body">
                     <span className="collection-title">{album.title}</span>
                     <span className="collection-artist">{album.artist}</span>
@@ -148,10 +140,10 @@ export function YouPage({ library, profile, onUpdateGenres, onAction, onRequestR
                 <button
                   className="collection-remove"
                   type="button"
-                  onClick={() => onAction(album, actionForTab[tab])}
-                  aria-label={`Remove ${album.title} from ${TABS.find((item) => item.id === tab)?.label ?? tab}`}
+                  onClick={() => onAction(album, activeTab.action)}
+                  aria-label={`Remove ${album.title} from ${activeTab.label}`}
                 >
-                  <IconClose size={16} />
+                  <IconClose size={13} />
                 </button>
               </li>
             ))}
@@ -163,8 +155,8 @@ export function YouPage({ library, profile, onUpdateGenres, onAction, onRequestR
         Reset Taste and History
       </button>
 
-      {genreSheetOpen && (
-        <div className="sheet-backdrop" role="presentation" onClick={requestGenreBack}>
+      {sheetOpen && (
+        <div className="sheet-backdrop" role="presentation" onClick={requestSheetBack}>
           <section
             className="sheet"
             role="dialog"
@@ -176,21 +168,20 @@ export function YouPage({ library, profile, onUpdateGenres, onAction, onRequestR
               <h2 className="section-title" id="genre-picker-title">
                 Choose Genres
               </h2>
-              <button className="icon-btn" type="button" onClick={requestGenreBack} aria-label="Close genre picker">
-                <IconClose size={18} />
+              <button className="icon-btn" type="button" onClick={requestSheetBack} aria-label="Close genre picker">
+                <IconClose size={16} />
               </button>
             </div>
-            <p className="muted">Select the genres you listen to most. Your recommendations will adapt automatically.</p>
-            <div className="chip-wrap genre-filter-list">
+            <div className="chip-wrap chips-scroll">
               {library.genres.map((genre) => {
-                const active = draftGenres.includes(genre)
+                const active = draft.includes(genre)
                 return (
                   <button
                     key={genre}
                     className={`chip${active ? ' chip-active' : ''}`}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => toggleDraftGenre(genre)}
+                    onClick={() => toggleDraft(genre)}
                   >
                     {genre}
                   </button>
@@ -198,7 +189,7 @@ export function YouPage({ library, profile, onUpdateGenres, onAction, onRequestR
               })}
             </div>
             <div className="sheet-confirm-row">
-              <button className="btn btn-secondary" type="button" onClick={requestGenreBack}>
+              <button className="btn btn-secondary" type="button" onClick={requestSheetBack}>
                 Cancel
               </button>
               <button className="btn btn-primary" type="button" onClick={confirmGenres}>

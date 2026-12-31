@@ -7,14 +7,13 @@ type Props = {
   queued: boolean
   collected: boolean
   onAction: (action: AlbumAction) => void
-  compact?: boolean
 }
 
-export function AlbumActionButtons({ liked, queued, collected, onAction, compact = false }: Props) {
+export function AlbumActions({ liked, queued, collected, onAction }: Props) {
   return (
-    <div className={`action-row${compact ? ' action-row-compact' : ''}`} role="group" aria-label="Album actions">
+    <div className="action-row" role="group" aria-label="Album actions">
       <button
-        className={`action-btn${liked ? ' action-btn-like' : ''}`}
+        className={`action-btn${liked ? ' action-like' : ''}`}
         type="button"
         aria-pressed={liked}
         onClick={() => onAction('like')}
@@ -23,7 +22,7 @@ export function AlbumActionButtons({ liked, queued, collected, onAction, compact
         <span>{liked ? 'Liked' : 'Like'}</span>
       </button>
       <button
-        className={`action-btn${queued ? ' action-btn-queue' : ''}`}
+        className={`action-btn${queued ? ' action-queue' : ''}`}
         type="button"
         aria-pressed={queued}
         onClick={() => onAction('queue')}
@@ -32,7 +31,7 @@ export function AlbumActionButtons({ liked, queued, collected, onAction, compact
         <span>{queued ? 'Queued' : 'Queue'}</span>
       </button>
       <button
-        className={`action-btn action-btn-wide${collected ? ' action-btn-collection' : ''}`}
+        className={`action-btn action-wide${collected ? ' action-collection' : ''}`}
         type="button"
         aria-pressed={collected}
         onClick={() => onAction('collection')}

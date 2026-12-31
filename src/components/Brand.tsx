@@ -1,6 +1,6 @@
 export function BrandMark() {
   return (
-    <svg className="brand-mark" width="34" height="34" viewBox="0 0 512 512" aria-hidden="true">
+    <svg className="brand-mark" width="26" height="26" viewBox="0 0 512 512" aria-hidden="true">
       <circle cx="256" cy="276" r="176" fill="#14233b" />
       <circle cx="256" cy="256" r="176" fill="#27446b" />
       <circle cx="256" cy="256" r="132" fill="none" stroke="#41618c" strokeWidth="12" />
@@ -21,7 +21,7 @@ export function Brand() {
       <span className="wordmark" aria-label="Side Two">
         <span aria-hidden="true">Side</span>
         <span className="wordmark-dot" aria-hidden="true">
-          ·
+          &middot;
         </span>
         <span className="wordmark-two" aria-hidden="true">
           Two

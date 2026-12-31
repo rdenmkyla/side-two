@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AlbumActionButtons, type AlbumAction } from '../components/AlbumActionButtons'
+import { AlbumActions, type AlbumAction } from '../components/AlbumActions'
 import { Brand } from '../components/Brand'
 import { CoverArt } from '../components/CoverArt'
 import { IconArrowLeft, IconArrowUpRight } from '../components/Icons'
-import { catalogToAlbum } from '../lib/catalog'
 import { getAlbumDetails, type DeezerAlbumDetails } from '../lib/deezer'
 import { formatDuration, formatReleaseDate, formatTrackTime } from '../lib/format'
-import type { LibraryAlbum } from '../lib/recommend'
+import type { LibraryAlbum } from '../lib/library'
 
 type Props = {
   album: LibraryAlbum
@@ -17,12 +16,15 @@ type Props = {
   onBack: () => void
 }
 
-export function AlbumDetailPage({ album, liked, queued, collected, onAction, onBack }: Props) {
+export function AlbumPage({ album, liked, queued, collected, onAction, onBack }: Props) {
   const [details, setDetails] = useState<DeezerAlbumDetails | null>(null)
   const [loading, setLoading] = useState(Boolean(album.deezerId))
   const [error, setError] = useState<string | null>(null)
   const [retryTick, setRetryTick] = useState(0)
-  const spotifyUrl = useMemo(() => catalogToAlbum(album).spotifyUrl ?? '#', [album])
+  const spotifyUrl = useMemo(() => {
+    if (album.spotifyUrl) return album.spotifyUrl
+    return `https://open.spotify.com/search/${encodeURIComponent(`${album.title} ${album.artist}`)}`
+  }, [album])
 
   useEffect(() => {
     let cancelled = false
@@ -33,11 +35,9 @@ export function AlbumDetailPage({ album, liked, queued, collected, onAction, onB
       setError(null)
       try {
         const data = await getAlbumDetails(album.deezerId)
-        if (cancelled) return
-        setDetails(data)
+        if (!cancelled) setDetails(data)
       } catch {
-        if (cancelled) return
-        setError('Could not load the tracklist. Check your connection and try again.')
+        if (!cancelled) setError('Could not load the tracklist. Check your connection and try again.')
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -54,24 +54,16 @@ export function AlbumDetailPage({ album, liked, queued, collected, onAction, onB
 
   return (
     <div className="shell detail-shell">
-      <header className="topbar detail-topbar">
+      <header className="topbar">
         <button className="icon-btn" type="button" onClick={onBack} aria-label="Back" title="Back">
-          <IconArrowLeft size={18} />
+          <IconArrowLeft size={17} />
         </button>
         <Brand />
       </header>
 
       <main className="main detail-main">
         <div className="detail-cover-wrap">
-          <CoverArt
-            coverUrl={album.coverUrl}
-            title={album.title}
-            className="detail-cover"
-            width={320}
-            height={320}
-            iconSize={44}
-            eager
-          />
+          <CoverArt src={album.coverUrl} title={album.title} className="detail-cover" iconSize={36} eager />
         </div>
 
         <div className="detail-head">
@@ -82,7 +74,7 @@ export function AlbumDetailPage({ album, liked, queued, collected, onAction, onB
           <p className="detail-artist">{album.artist}</p>
         </div>
 
-        <AlbumActionButtons liked={liked} queued={queued} collected={collected} onAction={onAction} />
+        <AlbumActions liked={liked} queued={queued} collected={collected} onAction={onAction} />
 
         <dl className="meta-grid">
           <div className="meta-item">
@@ -110,7 +102,7 @@ export function AlbumDetailPage({ album, liked, queued, collected, onAction, onB
             <dd>{durationLabel}</dd>
           </div>
           {details?.label ? (
-            <div className="meta-item meta-item-wide">
+            <div className="meta-item meta-wide">
               <dt>Label</dt>
               <dd>{details.label}</dd>
             </div>
@@ -119,7 +111,7 @@ export function AlbumDetailPage({ album, liked, queued, collected, onAction, onB
 
         <a className="btn btn-primary btn-block" href={spotifyUrl} target="_blank" rel="noopener noreferrer">
           Open in Spotify
-          <IconArrowUpRight size={18} />
+          <IconArrowUpRight size={16} />
         </a>
 
         <section className="tracklist-section" aria-labelledby="tracklist-title">
@@ -131,7 +123,7 @@ export function AlbumDetailPage({ album, liked, queued, collected, onAction, onB
           </div>
 
           {loading ? (
-            <div className="track-skeleton-list" aria-busy="true">
+            <div className="track-skeletons" aria-busy="true">
               {[0, 1, 2, 3, 4].map((item) => (
                 <div className="skeleton track-skeleton" key={item} />
               ))}

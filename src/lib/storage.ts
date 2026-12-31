@@ -1,5 +1,16 @@
-import type { CatalogAlbum } from './catalog'
-
+type CatalogAlbum = {
+  id: string
+  deezerId: string | null
+  title: string
+  artists: string[]
+  year: string | null
+  genre: string | null
+  kind: 'album' | 'ep'
+  coverUrl: string | null
+  spotifyUrl: string | null
+  spotifyId: string | null
+  releaseDate?: string | null
+}
 type Rating = 'like' | 'ok' | 'dislike'
 type EntryStatus = 'queued' | 'heard'
 

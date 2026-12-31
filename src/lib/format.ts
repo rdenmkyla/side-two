@@ -1,4 +1,4 @@
-import type { AlbumKind } from './catalog'
+import type { AlbumKind } from './library'
 
 export function albumMeta(album: { year: string | null; kind: AlbumKind; genres: string[] }): string {
   return [album.year, album.kind === 'ep' ? 'EP' : 'Album', album.genres.slice(0, 2).join(', ')]
@@ -34,4 +34,12 @@ export function formatReleaseDate(value: string | null | undefined, fallbackYear
     }
   }
   return fallbackYear || 'Not available'
+}
+
+export function formatToday(date: Date): string {
+  try {
+    return new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(date)
+  } catch {
+    return ''
+  }
 }

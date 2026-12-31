@@ -2,18 +2,16 @@ import { useState } from 'react'
 import { IconNote } from './Icons'
 
 type Props = {
-  coverUrl: string | null | undefined
+  src: string | null | undefined
   title: string
   className?: string
-  width?: number
-  height?: number
   iconSize?: number
   eager?: boolean
 }
 
-export function CoverArt({ coverUrl, title, className = '', width = 96, height = 96, iconSize = 24, eager = false }: Props) {
-  const [failedUrl, setFailedUrl] = useState<string | null>(null)
-  if (!coverUrl || failedUrl === coverUrl) {
+export function CoverArt({ src, title, className = '', iconSize = 22, eager = false }: Props) {
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null)
+  if (!src || brokenSrc === src) {
     return (
       <span className={`${className} cover-fallback`.trim()} aria-hidden="true">
         <IconNote size={iconSize} />
@@ -23,12 +21,10 @@ export function CoverArt({ coverUrl, title, className = '', width = 96, height =
   return (
     <img
       className={className}
-      src={coverUrl}
-      alt={`Sampul ${title}`}
-      width={width}
-      height={height}
+      src={src}
+      alt={`Cover of ${title}`}
       loading={eager ? 'eager' : 'lazy'}
-      onError={() => setFailedUrl(coverUrl)}
+      onError={() => setBrokenSrc(src)}
     />
   )
 }

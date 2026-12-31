@@ -1,13 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { CoverArt } from '../components/CoverArt'
 import { IconClose, IconFilter } from '../components/Icons'
-import {
-  bestMatches,
-  hasTaste,
-  type LibraryAlbum,
-  type LibraryData,
-  type Profile,
-} from '../lib/recommend'
+import type { LibraryAlbum, LibraryData } from '../lib/library'
+import { hasTaste, rankBestAlbums, type Profile } from '../lib/recommend'
 import { haptic } from '../lib/toast'
 import { useOverlayBack } from '../lib/useBack'
 
@@ -21,41 +16,36 @@ type Props = {
 const PAGE_SIZE = 30
 
 export function BestPage({ library, profile, date, onOpenAlbum }: Props) {
-  const [appliedGenre, setAppliedGenre] = useState<string | null>(null)
-  const [filterOpen, setFilterOpen] = useState(false)
+  const [genre, setGenre] = useState<string | null>(null)
+  const [sheetOpen, setSheetOpen] = useState(false)
   const [draftGenre, setDraftGenre] = useState<string | null>(null)
   const [visible, setVisible] = useState(PAGE_SIZE)
 
-  const list = useMemo(
-    () => bestMatches(library, profile, date, appliedGenre),
-    [library, profile, date, appliedGenre],
-  )
-  const closeFilter = () => setFilterOpen(false)
-  const requestFilterBack = useOverlayBack(filterOpen, closeFilter)
+  const list = rankBestAlbums(library, profile, date, genre)
+  const closeSheet = () => setSheetOpen(false)
+  const requestSheetBack = useOverlayBack(sheetOpen, closeSheet)
 
-  function openFilter() {
+  function openSheet() {
     haptic(6)
-    setDraftGenre(appliedGenre)
-    setFilterOpen(true)
+    setDraftGenre(genre)
+    setSheetOpen(true)
   }
 
-  function confirmFilter() {
+  function applyFilter() {
     haptic(6)
-    setAppliedGenre(draftGenre)
+    setGenre(draftGenre)
     setVisible(PAGE_SIZE)
-    setFilterOpen(false)
+    setSheetOpen(false)
   }
 
-  function clearFilter() {
+  function resetFilter() {
     haptic(6)
-    setAppliedGenre(null)
+    setGenre(null)
     setVisible(PAGE_SIZE)
   }
-
-  const sortedLabel = hasTaste(profile) ? 'Sorted for your taste' : 'Sorted by our ranking'
 
   return (
-    <section className="page-section" key="best" aria-labelledby="best-title">
+    <section className="page-section" aria-labelledby="best-title">
       <div className="page-head">
         <div>
           <p className="eyebrow">Rolling Stone 500</p>
@@ -64,21 +54,21 @@ export function BestPage({ library, profile, date, onOpenAlbum }: Props) {
           </h1>
         </div>
       </div>
-      <p className="muted source-line">{library.bestSource}</p>
+      <p className="muted small">{library.bestSource}</p>
 
       <div className="toolbar">
-        <button className="filter-button" type="button" onClick={openFilter}>
-          <IconFilter size={16} />
-          <span>Genre: {appliedGenre ?? 'All Genres'}</span>
+        <button className="filter-button" type="button" onClick={openSheet}>
+          <IconFilter size={14} />
+          <span>Genre: {genre ?? 'All Genres'}</span>
         </button>
-        <span className="sort-label">{sortedLabel}</span>
+        <span className="sort-label">{hasTaste(profile) ? 'Sorted for you' : 'Sorted by our ranking'}</span>
       </div>
 
       {list.length === 0 ? (
         <div className="empty">
           <h2 className="empty-title">No albums found</h2>
-          <p className="empty-text">No album in the 500 list matches the selected genre.</p>
-          <button className="btn btn-primary" type="button" onClick={clearFilter}>
+          <p className="empty-text">No album in the 500 list matches this genre.</p>
+          <button className="btn btn-primary" type="button" onClick={resetFilter}>
             Show All Genres
           </button>
         </div>
@@ -86,21 +76,15 @@ export function BestPage({ library, profile, date, onOpenAlbum }: Props) {
         <>
           <ul className="album-grid">
             {list.slice(0, visible).map((item, index) => (
-              <li key={item.album.id} className="grid-item" style={{ animationDelay: `${Math.min(index, 9) * 25}ms` }}>
+              <li key={item.album.id} className="grid-item" style={{ animationDelay: `${Math.min(index, 11) * 20}ms` }}>
                 <button
                   className="tile"
                   type="button"
                   onClick={() => onOpenAlbum(item.album)}
-                  aria-label={`View details for ${item.album.title} by ${item.album.artist}`}
+                  aria-label={`Open ${item.album.title} by ${item.album.artist}`}
                 >
                   <span className="tile-cover-wrap">
-                    <CoverArt
-                      coverUrl={item.album.coverUrl}
-                      title={item.album.title}
-                      className="tile-cover"
-                      width={160}
-                      height={160}
-                    />
+                    <CoverArt src={item.album.coverUrl} title={item.album.title} className="tile-cover" iconSize={22} />
                     {item.album.bestRank ? <span className="tile-rank">#{item.album.bestRank}</span> : null}
                   </span>
                   <span className="tile-title">{item.album.title}</span>
@@ -111,14 +95,14 @@ export function BestPage({ library, profile, date, onOpenAlbum }: Props) {
           </ul>
           {list.length > visible && (
             <button className="btn btn-secondary btn-block" type="button" onClick={() => setVisible((value) => value + PAGE_SIZE)}>
-              Show {PAGE_SIZE} More
+              Show More
             </button>
           )}
         </>
       )}
 
-      {filterOpen && (
-        <div className="sheet-backdrop" role="presentation" onClick={requestFilterBack}>
+      {sheetOpen && (
+        <div className="sheet-backdrop" role="presentation" onClick={requestSheetBack}>
           <section
             className="sheet"
             role="dialog"
@@ -130,11 +114,11 @@ export function BestPage({ library, profile, date, onOpenAlbum }: Props) {
               <h2 className="section-title" id="genre-filter-title">
                 Filter by Genre
               </h2>
-              <button className="icon-btn" type="button" onClick={requestFilterBack} aria-label="Close filter">
-                <IconClose size={18} />
+              <button className="icon-btn" type="button" onClick={requestSheetBack} aria-label="Close filter">
+                <IconClose size={16} />
               </button>
             </div>
-            <div className="chip-wrap genre-filter-list">
+            <div className="chip-wrap chips-scroll">
               <button
                 className={`chip${draftGenre === null ? ' chip-active' : ''}`}
                 type="button"
@@ -143,23 +127,23 @@ export function BestPage({ library, profile, date, onOpenAlbum }: Props) {
               >
                 All Genres
               </button>
-              {library.genres.map((genre) => (
+              {library.genres.map((item) => (
                 <button
-                  key={genre}
-                  className={`chip${draftGenre === genre ? ' chip-active' : ''}`}
+                  key={item}
+                  className={`chip${draftGenre === item ? ' chip-active' : ''}`}
                   type="button"
-                  aria-pressed={draftGenre === genre}
-                  onClick={() => setDraftGenre(genre)}
+                  aria-pressed={draftGenre === item}
+                  onClick={() => setDraftGenre(item)}
                 >
-                  {genre}
+                  {item}
                 </button>
               ))}
             </div>
             <div className="sheet-confirm-row">
-              <button className="btn btn-secondary" type="button" onClick={requestFilterBack}>
+              <button className="btn btn-secondary" type="button" onClick={requestSheetBack}>
                 Cancel
               </button>
-              <button className="btn btn-primary" type="button" onClick={confirmFilter}>
+              <button className="btn btn-primary" type="button" onClick={applyFilter}>
                 Confirm
               </button>
             </div>
