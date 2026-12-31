@@ -26,14 +26,16 @@ jobs:
           node-version: 22
       - name: Update catalog and schedule
         run: node scripts/update-catalog.mjs
+      - name: Update best albums metadata
+        run: node scripts/update-best.mjs
       - name: Commit changes if any
         run: |
-          if git diff --quiet -- public/catalog.json public/schedule.json; then
-            echo "Tidak ada perubahan katalog atau jadwal."
+          if git diff --quiet -- public/catalog.json public/schedule.json public/best.json; then
+            echo "Tidak ada perubahan data."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/catalog.json public/schedule.json
-          git commit -m "chore: perbarui katalog dan jadwal album"
+          git add public/catalog.json public/schedule.json public/best.json
+          git commit -m "chore: perbarui katalog, jadwal, dan album terbaik"
           git push

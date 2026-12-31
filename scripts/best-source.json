@@ -1,0 +1,4002 @@
+[
+  {
+    "rank": 1,
+    "title": "What's Going On",
+    "artist": "Marvin Gaye",
+    "year": "1971",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "2v6ANhWhZBUKkg6pJJBs3B"
+  },
+  {
+    "rank": 2,
+    "title": "Pet Sounds",
+    "artist": "The Beach Boys",
+    "year": "1966",
+    "genre": "",
+    "spotifyId": "2CNEkSE8TADXRT2AzcEt1b"
+  },
+  {
+    "rank": 3,
+    "title": "Blue",
+    "artist": "Joni Mitchell",
+    "year": "1971",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": null
+  },
+  {
+    "rank": 4,
+    "title": "Songs in the Key of Life",
+    "artist": "Stevie Wonder",
+    "year": "1976",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "6YUCc2RiXcEKS9ibuZxjt0"
+  },
+  {
+    "rank": 5,
+    "title": "Abbey Road",
+    "artist": "The Beatles",
+    "year": "1969",
+    "genre": "",
+    "spotifyId": "0ETFjACtuP2ADo6LFhL6HN"
+  },
+  {
+    "rank": 6,
+    "title": "Nevermind",
+    "artist": "Nirvana",
+    "year": "1991",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "2guirTSEqLizK7j9i1MTTZ"
+  },
+  {
+    "rank": 7,
+    "title": "Rumours",
+    "artist": "Fleetwood Mac",
+    "year": "1977",
+    "genre": "Singer-Songwriter/Heartland Rock",
+    "spotifyId": "1bt6q2SruMsBtcerNVtpZB"
+  },
+  {
+    "rank": 8,
+    "title": "Purple Rain",
+    "artist": "Prince",
+    "year": "1984",
+    "genre": "",
+    "spotifyId": "7nXJ5k4XgRj5OLg9m8V3zc"
+  },
+  {
+    "rank": 9,
+    "title": "Blood on the Tracks",
+    "artist": "Bob Dylan",
+    "year": "1975",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "4WD4pslu83FF6oMa1e19mF"
+  },
+  {
+    "rank": 10,
+    "title": "The Miseducation of Lauryn Hill",
+    "artist": "Lauryn Hill",
+    "year": "1998",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "1BZoqf8Zje5nGdwZhOjAtD"
+  },
+  {
+    "rank": 11,
+    "title": "Revolver",
+    "artist": "The Beatles",
+    "year": "1966",
+    "genre": "",
+    "spotifyId": "3PRoXYsngSwjEQWR5PsHWR"
+  },
+  {
+    "rank": 12,
+    "title": "Thriller",
+    "artist": "Michael Jackson",
+    "year": "1982",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "2ANVost0y2y52ema1E9xAZ"
+  },
+  {
+    "rank": 13,
+    "title": "I Never Loved a Man the Way I Love You",
+    "artist": "Aretha Franklin",
+    "year": "1967",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "5WndWfzGwCkHzAbQXVkg2V"
+  },
+  {
+    "rank": 14,
+    "title": "Exile on Main St.",
+    "artist": "Rolling Stones",
+    "year": "1972",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "5U4dnRZsfW8NmwBBkELFPh"
+  },
+  {
+    "rank": 15,
+    "title": "It Takes a Nation of Millions to Hold Us Back",
+    "artist": "Public Enemy",
+    "year": "1988",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "1Rj1daFzMlYzLv7lJl14hz"
+  },
+  {
+    "rank": 16,
+    "title": "London Calling",
+    "artist": "The Clash",
+    "year": "1979",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "6FCzvataOZh68j8OKzOt9a"
+  },
+  {
+    "rank": 17,
+    "title": "My Beautiful Dark Twisted Fantasy",
+    "artist": "Kanye West",
+    "year": "2010",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "20r762YmB5HeofjMCiPMLv"
+  },
+  {
+    "rank": 18,
+    "title": "Highway 61 Revisited",
+    "artist": "Bob Dylan",
+    "year": "1965",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "6YabPKtZAjxwyWbuO9p4ZD"
+  },
+  {
+    "rank": 19,
+    "title": "To Pimp a Butterfly",
+    "artist": "Kendrick Lamar",
+    "year": "2015",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "7ycBtnsMtyVbbwTfJwRjSP"
+  },
+  {
+    "rank": 20,
+    "title": "Kid A",
+    "artist": "Radiohead",
+    "year": "2000",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "6GjwtEZcfenmOf6l18N7T7"
+  },
+  {
+    "rank": 21,
+    "title": "Born to Run",
+    "artist": "Bruce Springsteen",
+    "year": "1975",
+    "genre": "Singer-Songwriter/Heartland Rock",
+    "spotifyId": "43YIoHKSrEw2GJsWmhZIpu"
+  },
+  {
+    "rank": 22,
+    "title": "Ready to Die",
+    "artist": "The Notorious B.I.G.",
+    "year": "1994",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "2HTbQ0RHwukKVXAlTmCZP2"
+  },
+  {
+    "rank": 23,
+    "title": "The Velvet Underground & Nico",
+    "artist": "The Velvet Underground",
+    "year": "1967",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "4xwx0x7k6c5VuThz5qVqmV"
+  },
+  {
+    "rank": 24,
+    "title": "Sgt. Pepper's Lonely Hearts Club Band",
+    "artist": "The Beatles",
+    "year": "1967",
+    "genre": "",
+    "spotifyId": "6QaVfG1pHYl1z15ZxkvVDW"
+  },
+  {
+    "rank": 25,
+    "title": "Tapestry",
+    "artist": "Carole King",
+    "year": "1971",
+    "genre": "Singer-Songwriter/Heartland Rock",
+    "spotifyId": "12n11cgnpjXKLeqrnIERoS"
+  },
+  {
+    "rank": 26,
+    "title": "Horses",
+    "artist": "Patti Smith",
+    "year": "1975",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "0OeuSeP8wp8n8OuTqYb61C"
+  },
+  {
+    "rank": 27,
+    "title": "Enter the Wu-Tang: 36 Chambers",
+    "artist": "Wu-Tang Clan",
+    "year": "1993",
+    "genre": "",
+    "spotifyId": "6acGx168JViE5LLFR1rGRE"
+  },
+  {
+    "rank": 28,
+    "title": "Voodoo",
+    "artist": "D'Angelo",
+    "year": "2000",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "2lO9yuuIDgBpSJzxTh3ai8"
+  },
+  {
+    "rank": 29,
+    "title": "The Beatles",
+    "artist": "The Beatles",
+    "year": "1968",
+    "genre": "",
+    "spotifyId": "1klALx0u4AavZNEvC4LrTL"
+  },
+  {
+    "rank": 30,
+    "title": "Are You Experienced",
+    "artist": "Jimi Hendrix Experience",
+    "year": "1967",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "7rSZXXHHvIhF4yUFdaOCy9"
+  },
+  {
+    "rank": 31,
+    "title": "Kind of Blue",
+    "artist": "Miles Davis",
+    "year": "1959",
+    "genre": "Big Band/Jazz",
+    "spotifyId": "1weenld61qoidwYuZ1GESA"
+  },
+  {
+    "rank": 32,
+    "title": "Lemonade",
+    "artist": "Beyonce",
+    "year": "2016",
+    "genre": "",
+    "spotifyId": "7dK54iZuOxXFarGhXwEXfF"
+  },
+  {
+    "rank": 33,
+    "title": "Back to Black",
+    "artist": "Amy Winehouse",
+    "year": "2006",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "097eYvf9NKjFnv4xA9s2oV"
+  },
+  {
+    "rank": 34,
+    "title": "Innervisions",
+    "artist": "Stevie Wonder",
+    "year": "1973",
+    "genre": "Funk/Disco",
+    "spotifyId": "5jgI8Eminx9MmLBontDWq8"
+  },
+  {
+    "rank": 35,
+    "title": "Rubber Soul",
+    "artist": "The Beatles",
+    "year": "1965",
+    "genre": "",
+    "spotifyId": "50o7kf2wLwVmOTVYJOTplm"
+  },
+  {
+    "rank": 36,
+    "title": "Off the Wall",
+    "artist": "Michael Jackson",
+    "year": "1979",
+    "genre": "Funk/Disco",
+    "spotifyId": "2ZytN2cY4Zjrr9ukb2rqTP"
+  },
+  {
+    "rank": 37,
+    "title": "The Chronic",
+    "artist": "Dr. Dre",
+    "year": "1992",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "2V5rhszUpCudPcb01zevOt"
+  },
+  {
+    "rank": 38,
+    "title": "Blonde on Blonde",
+    "artist": "Bob Dylan",
+    "year": "1966",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "4NP1rhnsPdYpnyJP0p0k0L"
+  },
+  {
+    "rank": 39,
+    "title": "Remain in Light",
+    "artist": "Talking Heads",
+    "year": "1980",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "1JvXxLsm0PxlGH4LXzqMGq"
+  },
+  {
+    "rank": 40,
+    "title": "The Rise and Fall of Ziggy Stardust and the Spiders From Mars",
+    "artist": "David Bowie",
+    "year": "1972",
+    "genre": "",
+    "spotifyId": "48D1hRORqJq52qsnUYZX56"
+  },
+  {
+    "rank": 41,
+    "title": "Let It Bleed",
+    "artist": "Rolling Stones",
+    "year": "1969",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "47hOpZQfXVIRzTiv0Ef8pO"
+  },
+  {
+    "rank": 42,
+    "title": "OK Computer",
+    "artist": "Radiohead",
+    "year": "1997",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "6dVIqQ8qmQ5GBnJ9shOYGE"
+  },
+  {
+    "rank": 43,
+    "title": "The Low End Theory",
+    "artist": "A Tribe Called Quest",
+    "year": "1991",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "1p12OAWwudgMqfMzjMvl2a"
+  },
+  {
+    "rank": 44,
+    "title": "Illmatic",
+    "artist": "Nas",
+    "year": "1994",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "3kEtdS2pH6hKcMU9Wioob1"
+  },
+  {
+    "rank": 45,
+    "title": "Sign O' The Times",
+    "artist": "Prince",
+    "year": "1987",
+    "genre": "",
+    "spotifyId": "2QuHyvguNhl5kfdoE17RRe"
+  },
+  {
+    "rank": 46,
+    "title": "Graceland",
+    "artist": "Paul Simon",
+    "year": "1986",
+    "genre": "",
+    "spotifyId": "4WoQ94qzwQj28n3nlSOVLB"
+  },
+  {
+    "rank": 47,
+    "title": "Ramones",
+    "artist": "Ramones",
+    "year": "1976",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "3ToX9inehiXTv17hpaOyie"
+  },
+  {
+    "rank": 48,
+    "title": "Legend: The Best of Bob Marley and The Wailers",
+    "artist": "Bob Marley",
+    "year": "1984",
+    "genre": "Reggae",
+    "spotifyId": "04VRfesff9bgDA2Q8J2oDo"
+  },
+  {
+    "rank": 49,
+    "title": "Aquemini",
+    "artist": "OutKast",
+    "year": "1998",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "5ceB3rxgXqIRpsOvVzTG28"
+  },
+  {
+    "rank": 50,
+    "title": "The Blueprint",
+    "artist": "Jay-Z",
+    "year": "2001",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "69CmkikTHkGKdkrUZTtyWl"
+  },
+  {
+    "rank": 51,
+    "title": "The Great Twenty-Eight",
+    "artist": "Chuck Berry",
+    "year": "1982",
+    "genre": "Rock n' Roll/Rhythm & Blues",
+    "spotifyId": "4hQtcgvaybCqBsTrfiL1jC"
+  },
+  {
+    "rank": 52,
+    "title": "Station to Station",
+    "artist": "David Bowie",
+    "year": "1976",
+    "genre": "",
+    "spotifyId": "0MWrKayUshRuT8maG4ZAOU"
+  },
+  {
+    "rank": 53,
+    "title": "Electric Ladyland",
+    "artist": "Jimi Hendrix Experience",
+    "year": "1968",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "5z090LQztiqh13wYspQvKQ"
+  },
+  {
+    "rank": 54,
+    "title": "Star Time",
+    "artist": "James Brown",
+    "year": "1991",
+    "genre": "Funk/Disco",
+    "spotifyId": "2yuTyv0L51qvYuI5RIktlA"
+  },
+  {
+    "rank": 55,
+    "title": "The Dark Side of the Moon",
+    "artist": "Pink Floyd",
+    "year": "1973",
+    "genre": "",
+    "spotifyId": "4LH4d3cOWNNsVw41Gqt2kv"
+  },
+  {
+    "rank": 56,
+    "title": "Exile in Guyville",
+    "artist": "Liz Phair",
+    "year": "1993",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "7sCpW2cLGcRk1zf9zi0Yqd"
+  },
+  {
+    "rank": 57,
+    "title": "The Band",
+    "artist": "The Band",
+    "year": "1969",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "4vXFiaDS8zuEl5bOUbW53x"
+  },
+  {
+    "rank": 58,
+    "title": "Led Zeppelin IV",
+    "artist": "Led Zeppelin",
+    "year": "1971",
+    "genre": "Hard Rock/Metal",
+    "spotifyId": "5EyIDBAqhnlkAHqvPRwdbX"
+  },
+  {
+    "rank": 59,
+    "title": "Talking Book",
+    "artist": "Stevie Wonder",
+    "year": "1972",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "3PResMqFgQYBfzTnqTKwQw"
+  },
+  {
+    "rank": 60,
+    "title": "Astral Weeks",
+    "artist": "Van Morrison",
+    "year": "1968",
+    "genre": "",
+    "spotifyId": "4pG3bKkbmReDt5QTDn3JDz"
+  },
+  {
+    "rank": 61,
+    "title": "Paid in Full",
+    "artist": "Eric B. & Rakim",
+    "year": "1987",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "3miZDfDnP7SmOXAJXWdFmz"
+  },
+  {
+    "rank": 62,
+    "title": "Appetite for Destruction",
+    "artist": "Guns N' Roses",
+    "year": "1987",
+    "genre": "Hard Rock/Metal",
+    "spotifyId": "28yHV3Gdg30AiB8h8em1eW"
+  },
+  {
+    "rank": 63,
+    "title": "Aja",
+    "artist": "Steely Dan",
+    "year": "1977",
+    "genre": "",
+    "spotifyId": "1hOK2ey9W76x9GnftSRgrw"
+  },
+  {
+    "rank": 64,
+    "title": "Stankonia",
+    "artist": "OutKast",
+    "year": "2000",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "2tm3Ht61kqqRZtIYsBjxEj"
+  },
+  {
+    "rank": 65,
+    "title": "Live at the Apollo, 1962",
+    "artist": "James Brown",
+    "year": "1963",
+    "genre": "Funk/Disco",
+    "spotifyId": "0B6BbyElOe4bwziJrunOTe"
+  },
+  {
+    "rank": 66,
+    "title": "A Love Supreme",
+    "artist": "John Coltrane",
+    "year": "1965",
+    "genre": "Big Band/Jazz",
+    "spotifyId": "7Eoz7hJvaX1eFkbpQxC5PA"
+  },
+  {
+    "rank": 67,
+    "title": "Reasonable Doubt",
+    "artist": "Jay-Z",
+    "year": "1996",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "3YPK0bNOuayhmSrs0sIIBR"
+  },
+  {
+    "rank": 68,
+    "title": "Hounds of Love",
+    "artist": "Kate Bush",
+    "year": "1985",
+    "genre": "",
+    "spotifyId": "5G5UwqPsxDKpxJLX4xsyuh"
+  },
+  {
+    "rank": 69,
+    "title": "Jagged Little Pill",
+    "artist": "Alanis Morissette",
+    "year": "1995",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "09AwlP99cHfKVNKv4FC8VW"
+  },
+  {
+    "rank": 70,
+    "title": "Straight Outta Compton",
+    "artist": "N.W.A",
+    "year": "1988",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "0Y7qkJVZ06tS2GUCDptzyW"
+  },
+  {
+    "rank": 71,
+    "title": "Exodus",
+    "artist": "Bob Marley",
+    "year": "1977",
+    "genre": "Reggae",
+    "spotifyId": "2mBbV0Ad6B4ydHMZlzAY7S"
+  },
+  {
+    "rank": 72,
+    "title": "Harvest",
+    "artist": "Neil Young",
+    "year": "1972",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": null
+  },
+  {
+    "rank": 73,
+    "title": "Loveless",
+    "artist": "My Bloody Valentine",
+    "year": "1991",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "3GH4IiI6jQAIvnHVdb5FB6"
+  },
+  {
+    "rank": 74,
+    "title": "The College Dropout",
+    "artist": "Kanye West",
+    "year": "2004",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "4Uv86qWpGTxf7fU7lG5X6F"
+  },
+  {
+    "rank": 75,
+    "title": "Lady Soul",
+    "artist": "Aretha Franklin",
+    "year": "1968",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "7lEOKZaOpqP70UYqdLPejG"
+  },
+  {
+    "rank": 76,
+    "title": "Superfly",
+    "artist": "Curtis Mayfield",
+    "year": "1972",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "5ljIGCRRvS48V4ADzPGav2"
+  },
+  {
+    "rank": 77,
+    "title": "Who's Next",
+    "artist": "The Who",
+    "year": "1971",
+    "genre": "",
+    "spotifyId": "5mQnSrc0cFV6greyhJJIR6"
+  },
+  {
+    "rank": 78,
+    "title": "The Sun Sessions",
+    "artist": "Elvis Presley",
+    "year": "1976",
+    "genre": "Rock n' Roll/Rhythm & Blues",
+    "spotifyId": null
+  },
+  {
+    "rank": 79,
+    "title": "Blonde",
+    "artist": "Frank Ocean",
+    "year": "2016",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "3mH6qwIy9crq0I9YQbOuDf"
+  },
+  {
+    "rank": 80,
+    "title": "Never Mind the Bollocks Here's the Sex Pistols",
+    "artist": "Sex Pistols",
+    "year": "1977",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "5fxYu3rqjCNTSPKN8mtEl2"
+  },
+  {
+    "rank": 81,
+    "title": "Beyonce",
+    "artist": "Beyonce",
+    "year": "2013",
+    "genre": "",
+    "spotifyId": "2UJwKSBUz6rtW4QLK74kQu"
+  },
+  {
+    "rank": 82,
+    "title": "There's a Riot Goin' On",
+    "artist": "Sly & The Family Stone",
+    "year": "1971",
+    "genre": "Funk/Disco",
+    "spotifyId": "29f2cOueckYE8Nc1pkJjrU"
+  },
+  {
+    "rank": 83,
+    "title": "Dusty in Memphis",
+    "artist": "Dusty Springfield",
+    "year": "1969",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "14UrtAcLym4a6f7IgXVGjF"
+  },
+  {
+    "rank": 84,
+    "title": "Back in Black",
+    "artist": "AC/DC",
+    "year": "1980",
+    "genre": "Hard Rock/Metal",
+    "spotifyId": "6mUdeDZCsExyJLMdAfDuwh"
+  },
+  {
+    "rank": 85,
+    "title": "Plastic Ono Band",
+    "artist": "John Lennon",
+    "year": "1970",
+    "genre": "",
+    "spotifyId": "0DFYbYCcHCEJPcN1hODG6K"
+  },
+  {
+    "rank": 86,
+    "title": "The Doors",
+    "artist": "The Doors",
+    "year": "1967",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "1jWmEhn3ggaL6isoyLfwBn"
+  },
+  {
+    "rank": 87,
+    "title": "Bitches Brew",
+    "artist": "Miles Davis",
+    "year": "1970",
+    "genre": "Big Band/Jazz",
+    "spotifyId": "3Q0zkOZEOC855ErOOJ1AdO"
+  },
+  {
+    "rank": 88,
+    "title": "Hunky Dory",
+    "artist": "David Bowie",
+    "year": "1971",
+    "genre": "",
+    "spotifyId": "6fQElzBNTiEMGdIeY0hy5l"
+  },
+  {
+    "rank": 89,
+    "title": "Baduizm",
+    "artist": "Erykah Badu",
+    "year": "1997",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "3qr4pTBWEU1SVf01j6RAx3"
+  },
+  {
+    "rank": 90,
+    "title": "After the Gold Rush",
+    "artist": "Neil Young",
+    "year": "1970",
+    "genre": "",
+    "spotifyId": null
+  },
+  {
+    "rank": 91,
+    "title": "Darkness on the Edge of Town",
+    "artist": "Bruce Springsteen",
+    "year": "1978",
+    "genre": "Singer-Songwriter/Heartland Rock",
+    "spotifyId": "4KT6G8fj8EEIfsyr75hbgc"
+  },
+  {
+    "rank": 92,
+    "title": "Axis: Bold as Love",
+    "artist": "Jimi Hendrix Experience",
+    "year": "1967",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "3uFZf8rykoHo7XMIQVYW6r"
+  },
+  {
+    "rank": 93,
+    "title": "Supa Dupa Fly",
+    "artist": "Missy Elliott",
+    "year": "1997",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "6UkdyvPElK6JDkyeRClbI2"
+  },
+  {
+    "rank": 94,
+    "title": "Fun House",
+    "artist": "The Stooges",
+    "year": "1970",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "5qhXaVIC5BdE4a5Kq1FMZG"
+  },
+  {
+    "rank": 95,
+    "title": "Take Care",
+    "artist": "Drake",
+    "year": "2011",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "6X1x82kppWZmDzlXXK3y3q"
+  },
+  {
+    "rank": 96,
+    "title": "Automatic for the People",
+    "artist": "R.E.M.",
+    "year": "1992",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "0BiNb8HYR4JvuxUa31Z58Q"
+  },
+  {
+    "rank": 97,
+    "title": "Master of Puppets",
+    "artist": "Metallica",
+    "year": "1986",
+    "genre": "Hard Rock/Metal",
+    "spotifyId": "5gzLOflH95LkKYE6XSXE9k"
+  },
+  {
+    "rank": 98,
+    "title": "Car Wheels on a Gravel Road",
+    "artist": "Lucinda Williams",
+    "year": "1998",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "3iC6dJobZulVXp0F4Bojig"
+  },
+  {
+    "rank": 99,
+    "title": "Red",
+    "artist": "Taylor Swift",
+    "year": "2012",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "1EoDsNmgTLtmwe1BDAVxV5"
+  },
+  {
+    "rank": 100,
+    "title": "Music From Big Pink",
+    "artist": "The Band",
+    "year": "1968",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "0ky5kdvfPxSmSpj03hpSAE"
+  },
+  {
+    "rank": 101,
+    "title": "Led Zeppelin",
+    "artist": "Led Zeppelin",
+    "year": "1969",
+    "genre": "Hard Rock/Metal",
+    "spotifyId": "1J8QW9qsMLx3staWaHpQmU"
+  },
+  {
+    "rank": 102,
+    "title": "The Clash",
+    "artist": "The Clash",
+    "year": "1977",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "49kzgMsxHU5CTeb2XmFHjo"
+  },
+  {
+    "rank": 103,
+    "title": "3 Feet High and Rising",
+    "artist": "De La Soul",
+    "year": "1989",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "34LxHI9x14qXUOS8AWRrYD"
+  },
+  {
+    "rank": 104,
+    "title": "Sticky Fingers",
+    "artist": "Rolling Stones",
+    "year": "1971",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "29m6DinzdaD0OPqWKGyMdz"
+  },
+  {
+    "rank": 105,
+    "title": "At Fillmore East",
+    "artist": "The Allman Brothers Band",
+    "year": "1971",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "0Y5Wlv2OJKaW0uDJ5HnUfy"
+  },
+  {
+    "rank": 106,
+    "title": "Live Through This",
+    "artist": "Hole",
+    "year": "1994",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "2Rwf2nPYZQ9aIe4QXACTC7"
+  },
+  {
+    "rank": 107,
+    "title": "Marquee Moon",
+    "artist": "Television",
+    "year": "1977",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "630o1rKTDsLeIPreOY1jqP"
+  },
+  {
+    "rank": 108,
+    "title": "When the Pawn...",
+    "artist": "Fiona Apple",
+    "year": "1999",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "3o5EnVZNJXtfPV8tCoagjI"
+  },
+  {
+    "rank": 109,
+    "title": "Transformer",
+    "artist": "Lou Reed",
+    "year": "1972",
+    "genre": "",
+    "spotifyId": "5SqbMEyAt8332ISGiLX0St"
+  },
+  {
+    "rank": 110,
+    "title": "Court and Spark",
+    "artist": "Joni Mitchell",
+    "year": "1974",
+    "genre": "",
+    "spotifyId": null
+  },
+  {
+    "rank": 111,
+    "title": "Control",
+    "artist": "Janet Jackson",
+    "year": "1986",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "7GWkceE5McMVfffd1RGL6Y"
+  },
+  {
+    "rank": 112,
+    "title": "Goodbye Yellow Brick Road",
+    "artist": "Elton John",
+    "year": "1973",
+    "genre": "Singer-Songwriter/Heartland Rock",
+    "spotifyId": "5WupqgR68HfuHt3BMJtgun"
+  },
+  {
+    "rank": 113,
+    "title": "The Queen Is Dead",
+    "artist": "The Smiths",
+    "year": "1986",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "5Y0p2XCgRRIjna91aQE8q7"
+  },
+  {
+    "rank": 114,
+    "title": "Is This It",
+    "artist": "The Strokes",
+    "year": "2001",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "2k8KgmDp9oHrmu0MIj4XDE"
+  },
+  {
+    "rank": 115,
+    "title": "good kid, m.A.A.d city",
+    "artist": "Kendrick Lamar",
+    "year": "2012",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "6PBZN8cbwkqm1ERj2BGXJ1"
+  },
+  {
+    "rank": 116,
+    "title": "Disintegration",
+    "artist": "The Cure",
+    "year": "1989",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "0A13JySVHzBoRZFk2o89Wl"
+  },
+  {
+    "rank": 117,
+    "title": "Late Registration",
+    "artist": "Kanye West",
+    "year": "2005",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "5ll74bqtkcXlKE7wwkMq4g"
+  },
+  {
+    "rank": 118,
+    "title": "Hotel California",
+    "artist": "Eagles",
+    "year": "1976",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "2widuo17g5CEC66IbzveRu"
+  },
+  {
+    "rank": 119,
+    "title": "Stand!",
+    "artist": "Sly & The Family Stone",
+    "year": "1969",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "7iwS1r6JHYJe9xpPjzmWqD"
+  },
+  {
+    "rank": 120,
+    "title": "Moondance",
+    "artist": "Van Morrison",
+    "year": "1970",
+    "genre": "",
+    "spotifyId": "5PfnCqRbdfIDMb1x3MPQam"
+  },
+  {
+    "rank": 121,
+    "title": "This Year's Model",
+    "artist": "Elvis Costello",
+    "year": "1978",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "4RLIesiAVONV4fOUlOSmr4"
+  },
+  {
+    "rank": 122,
+    "title": "The Downward Spiral",
+    "artist": "Nine Inch Nails",
+    "year": "1994",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "3nJnyDV8fwFpffo0EyHQto"
+  },
+  {
+    "rank": 123,
+    "title": "Led Zeppelin II",
+    "artist": "Led Zeppelin",
+    "year": "1969",
+    "genre": "Hard Rock/Metal",
+    "spotifyId": "58MQ0PLijVHePUonQlK76Y"
+  },
+  {
+    "rank": 124,
+    "title": "Achtung Baby",
+    "artist": "U2",
+    "year": "1991",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "0ta5VdkJcpdVnNrn7g4cZe"
+  },
+  {
+    "rank": 125,
+    "title": "Paul's Boutique",
+    "artist": "Beastie Boys",
+    "year": "1989",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "1kmyirVya5fRxdjsPFDM05"
+  },
+  {
+    "rank": 126,
+    "title": "My Life",
+    "artist": "Mary J. Blige",
+    "year": "1994",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "1OQ5l5rHKqUumPpn559zJC"
+  },
+  {
+    "rank": 127,
+    "title": "Modern Sounds in Country and Western Music",
+    "artist": "Ray Charles",
+    "year": "1962",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "4j4w5DDWMKD7ePStAl19OF"
+  },
+  {
+    "rank": 128,
+    "title": "A Night at the Opera",
+    "artist": "Queen",
+    "year": "1975",
+    "genre": "",
+    "spotifyId": "7HVoV2lgVsmuiHsjbbUJB4"
+  },
+  {
+    "rank": 129,
+    "title": "The Wall",
+    "artist": "Pink Floyd",
+    "year": "1979",
+    "genre": "",
+    "spotifyId": "5Dbax7G8SWrP9xyzkOvy2F"
+  },
+  {
+    "rank": 130,
+    "title": "1999",
+    "artist": "Prince",
+    "year": "1982",
+    "genre": "",
+    "spotifyId": "34MHuXONazzgSxI0cThpAg"
+  },
+  {
+    "rank": 131,
+    "title": "Dummy",
+    "artist": "Portishead",
+    "year": "1994",
+    "genre": "Electronic",
+    "spotifyId": "3539EbNgIdEDGBKkUf4wno"
+  },
+  {
+    "rank": 132,
+    "title": "40 Greatest Hits",
+    "artist": "Hank Williams",
+    "year": "1984",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "6zIYEv6soMoaZiypsHB5dd"
+  },
+  {
+    "rank": 133,
+    "title": "Hejira",
+    "artist": "Joni Mitchell",
+    "year": "1976",
+    "genre": "",
+    "spotifyId": null
+  },
+  {
+    "rank": 134,
+    "title": "The Score",
+    "artist": "Fugees",
+    "year": "1996",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "4z6F5s3RVaOsekuaegbLfD"
+  },
+  {
+    "rank": 135,
+    "title": "The Joshua Tree",
+    "artist": "U2",
+    "year": "1987",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "5vBZRYu2GLA65nfxBvG1a7"
+  },
+  {
+    "rank": 136,
+    "title": "Maggot Brain",
+    "artist": "Funkadelic",
+    "year": "1971",
+    "genre": "Funk/Disco",
+    "spotifyId": "3ywVzrwMQ3Kq43N9zBdBQm"
+  },
+  {
+    "rank": 137,
+    "title": "21",
+    "artist": "Adele",
+    "year": "2011",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "0Lg1uZvI312TPqxNWShFXL"
+  },
+  {
+    "rank": 138,
+    "title": "The Immaculate Collection",
+    "artist": "Madonna",
+    "year": "1990",
+    "genre": "",
+    "spotifyId": "5MzwGwnO9gkh0z6Nl4FF8h"
+  },
+  {
+    "rank": 139,
+    "title": "Paranoid",
+    "artist": "Black Sabbath",
+    "year": "1970",
+    "genre": "Hard Rock/Metal",
+    "spotifyId": "6r7LZXAVueS5DqdrvXJJK7"
+  },
+  {
+    "rank": 140,
+    "title": "Catch a Fire",
+    "artist": "Bob Marley",
+    "year": "1973",
+    "genre": "Reggae",
+    "spotifyId": "39kLAVdcgW7jbMcTEaY2qy"
+  },
+  {
+    "rank": 141,
+    "title": "Doolittle",
+    "artist": "Pixies",
+    "year": "1989",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "0DQyTVcDhK9wm0f6RaErWO"
+  },
+  {
+    "rank": 142,
+    "title": "Born in the U.S.A.",
+    "artist": "Bruce Springsteen",
+    "year": "1984",
+    "genre": "Singer-Songwriter/Heartland Rock",
+    "spotifyId": "0PMasrHdpaoIRuHuhHp72O"
+  },
+  {
+    "rank": 143,
+    "title": "The Velvet Underground",
+    "artist": "The Velvet Underground",
+    "year": "1969",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "2Cdd4W17oumNihEt2aPNJB"
+  },
+  {
+    "rank": 144,
+    "title": "Physical Graffiti",
+    "artist": "Led Zeppelin",
+    "year": "1975",
+    "genre": "Hard Rock/Metal",
+    "spotifyId": "4Q7cPyiP8cMIlUEHAqeYfd"
+  },
+  {
+    "rank": 145,
+    "title": "The Marshall Mathers LP",
+    "artist": "Eminem",
+    "year": "2000",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "6t7956yu5zYf5A829XRiHC"
+  },
+  {
+    "rank": 146,
+    "title": "Parallel Lines",
+    "artist": "Blondie",
+    "year": "1978",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "4M6s2jbhKWEcOdXZ8WiHts"
+  },
+  {
+    "rank": 147,
+    "title": "Grace",
+    "artist": "Jeff Buckley",
+    "year": "1994",
+    "genre": "",
+    "spotifyId": "7yQtjAjhtNi76KRu05XWFS"
+  },
+  {
+    "rank": 148,
+    "title": "Channel Orange",
+    "artist": "Frank Ocean",
+    "year": "2012",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "392p3shh2jkxUxY2VHvlH8"
+  },
+  {
+    "rank": 149,
+    "title": "John Prine",
+    "artist": "John Prince",
+    "year": "1971",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "5t4FHrIAHI8nolSAOBRgPp"
+  },
+  {
+    "rank": 150,
+    "title": "Nebraska",
+    "artist": "Bruce Springsteen",
+    "year": "1982",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "6yskFQZNlLYhkchAxELHi6"
+  },
+  {
+    "rank": 151,
+    "title": "Faith",
+    "artist": "George Michael",
+    "year": "1987",
+    "genre": "",
+    "spotifyId": "34K1Kvskt9arWy8E1Gz3Lw"
+  },
+  {
+    "rank": 152,
+    "title": "Pretenders",
+    "artist": "Pretenders",
+    "year": "1980",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "6AFFu3ilmlEDz1I9ZaNOZw"
+  },
+  {
+    "rank": 153,
+    "title": "Rid of Me",
+    "artist": "PJ Harvey",
+    "year": "1993",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "2fDJpBJhtloxzUENHlU9JB"
+  },
+  {
+    "rank": 154,
+    "title": "Amazing Grace",
+    "artist": "Aretha Franklin",
+    "year": "1972",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "5pIUimaQ6XePPXbMUi3te0"
+  },
+  {
+    "rank": 155,
+    "title": "The Black Album",
+    "artist": "Jay-Z",
+    "year": "2003",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "4FWvo9oS4gRgHtAwDwUjiO"
+  },
+  {
+    "rank": 156,
+    "title": "Let It Be",
+    "artist": "The Replacements",
+    "year": "1984",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "2sOLW5TSgXiLZBacdHxO6m"
+  },
+  {
+    "rank": 157,
+    "title": "(What's the Story) Morning Glory?",
+    "artist": "Oasis",
+    "year": "1995",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "2u30gztZTylY4RG7IvfXs8"
+  },
+  {
+    "rank": 158,
+    "title": "Mama's Gun",
+    "artist": "Erykah Badu",
+    "year": "2000",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "3cADvHRdKniF9ELCn1zbGH"
+  },
+  {
+    "rank": 159,
+    "title": "Synchronicity",
+    "artist": "The Police",
+    "year": "1983",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "5W9OT0a5iZlBr83a9WMKFY"
+  },
+  {
+    "rank": 160,
+    "title": "Ten",
+    "artist": "Pearl Jam",
+    "year": "1991",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "5B4PYA7wNN4WdEXdIJu58a"
+  },
+  {
+    "rank": 161,
+    "title": "Crosby, Stills & Nash",
+    "artist": "Crosby, Stills & Nash",
+    "year": "1969",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": null
+  },
+  {
+    "rank": 162,
+    "title": "Different Class",
+    "artist": "Pulp",
+    "year": "1995",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "3ly9T2L4pqTZijFgQssd3x"
+  },
+  {
+    "rank": 163,
+    "title": "Saturday Night Fever: The Original Movie Sound Track",
+    "artist": "Bee Gees",
+    "year": "1977",
+    "genre": "Funk/Disco",
+    "spotifyId": "3xaCKtqadm4KnviPFKEjs7"
+  },
+  {
+    "rank": 164,
+    "title": "At Folsom Prison",
+    "artist": "Johnny Cash",
+    "year": "1968",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "4TJIdlY9hGSSTO1kUs1neh"
+  },
+  {
+    "rank": 165,
+    "title": "Murmur",
+    "artist": "R.E.M.",
+    "year": "1983",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "4Mw9Gcu1LT7JaipXdwrq1Q"
+  },
+  {
+    "rank": 166,
+    "title": "20 Golden Greats",
+    "artist": "Buddy Holly",
+    "year": "1978",
+    "genre": "Rock n' Roll/Rhythm & Blues",
+    "spotifyId": "2MwhKwYfaGXfCMNKJQr6VA"
+  },
+  {
+    "rank": 167,
+    "title": "Violator",
+    "artist": "Depeche Mode",
+    "year": "1990",
+    "genre": "",
+    "spotifyId": "5g3Yi15plTSMaq6tYiuw8p"
+  },
+  {
+    "rank": 168,
+    "title": "Can't Buy a Thrill",
+    "artist": "Steely Dan",
+    "year": "1972",
+    "genre": "",
+    "spotifyId": "6DlSUW5gmq6Byc3osKDJ2p"
+  },
+  {
+    "rank": 169,
+    "title": "The Stranger",
+    "artist": "Billy Joel",
+    "year": "1977",
+    "genre": "Singer-Songwriter/Heartland Rock",
+    "spotifyId": "3IILMjMMnoN2sKzgesX8KV"
+  },
+  {
+    "rank": 170,
+    "title": "Disraeli Gears",
+    "artist": "Cream",
+    "year": "1967",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "6fRqzJT070Kp9RWlSXmKcY"
+  },
+  {
+    "rank": 171,
+    "title": "Daydream Nation",
+    "artist": "Sonic Youth",
+    "year": "1988",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "3BYlBcND6PeKoW6ZODjZO3"
+  },
+  {
+    "rank": 172,
+    "title": "Bridge Over Troubled Water",
+    "artist": "Simon & Garfunkel",
+    "year": "1970",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "0JwHz5SSvpYWuuCNbtYZoV"
+  },
+  {
+    "rank": 173,
+    "title": "In Utero",
+    "artist": "Nirvana",
+    "year": "1993",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "7wOOA7l306K8HfBKfPoafr"
+  },
+  {
+    "rank": 174,
+    "title": "The Harder They Come",
+    "artist": "Jimmy Cliff",
+    "year": "1972",
+    "genre": "Reggae",
+    "spotifyId": "4oxdKcC9epGo9viy1j8fN7"
+  },
+  {
+    "rank": 175,
+    "title": "DAMN",
+    "artist": "Kendrick Lamar",
+    "year": "2017",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "4eLPsYPBmXABThSJ821sqY"
+  },
+  {
+    "rank": 176,
+    "title": "Fear of a Black Planet",
+    "artist": "Public Enemy",
+    "year": "1990",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "0aFNb4RDk2hmKKLa0bzXNz"
+  },
+  {
+    "rank": 177,
+    "title": "Every Picture Tells a Story",
+    "artist": "Rod Stewart",
+    "year": "1971",
+    "genre": "",
+    "spotifyId": "4VykjLwkyfKMZVLrJJVrYh"
+  },
+  {
+    "rank": 178,
+    "title": "Otis Blue: Otis Redding Sings Soul",
+    "artist": "Otis Redding",
+    "year": "1965",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "68BCjMsHX4Gf11BJSkjwGz"
+  },
+  {
+    "rank": 179,
+    "title": "Life After Death",
+    "artist": "The Notorious B.I.G.",
+    "year": "1997",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "7dRdaGSxgcBdJnrOviQRuB"
+  },
+  {
+    "rank": 180,
+    "title": "Forever Changes",
+    "artist": "Love",
+    "year": "1967",
+    "genre": "",
+    "spotifyId": "2amHBpP8C0EUy6yBNy6nN6"
+  },
+  {
+    "rank": 181,
+    "title": "Bringing It All Back Home",
+    "artist": "Bob Dylan",
+    "year": "1965",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "1lPoRKSgZHQAYXxzBsOQ7v"
+  },
+  {
+    "rank": 182,
+    "title": "Sweet Baby James",
+    "artist": "James Taylor",
+    "year": "1970",
+    "genre": "",
+    "spotifyId": "1HiG0ukRmFPN13EVcf98Jx"
+  },
+  {
+    "rank": 183,
+    "title": "Brown Sugar",
+    "artist": "D'Angelo",
+    "year": "1995",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "4HTVABUq8amDUxBv3zJbX4"
+  },
+  {
+    "rank": 184,
+    "title": "She's So Unusual",
+    "artist": "Cyndi Lauper",
+    "year": "1983",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "1FvdZ1oizXwF9bxogujoF0"
+  },
+  {
+    "rank": 185,
+    "title": "Beggars Banquet",
+    "artist": "Rolling Stones",
+    "year": "1968",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "6OHri5qNxwCdVSdyCslspd"
+  },
+  {
+    "rank": 186,
+    "title": "Blood Sugar Sex Magik",
+    "artist": "Red Hot Chili Peppers",
+    "year": "1991",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "1DCI2yWmV4UI7Aga71yx9B"
+  },
+  {
+    "rank": 187,
+    "title": "AmeriKKKa's Most Wanted",
+    "artist": "Ice Cube",
+    "year": "1990",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "3AI5kAUjgNtZBwFRi6opDc"
+  },
+  {
+    "rank": 188,
+    "title": "Electric Warrior",
+    "artist": "T. Rex",
+    "year": "1971",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "4Yw5uS8at8GkWmH2gZmLY0"
+  },
+  {
+    "rank": 189,
+    "title": "Dig Me Out",
+    "artist": "Sleater-Kinney",
+    "year": "1997",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "3tshnNFNhHrO6NUQ0BHw42"
+  },
+  {
+    "rank": 190,
+    "title": "Tommy",
+    "artist": "The Who",
+    "year": "1969",
+    "genre": "",
+    "spotifyId": "2srjzxgFaYLNh8UlJPAJ8b"
+  },
+  {
+    "rank": 191,
+    "title": "At Last!",
+    "artist": "Etta James",
+    "year": "1960",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "7rd4PorIOPjPTy7qdUeeCt"
+  },
+  {
+    "rank": 192,
+    "title": "Licensed to Ill",
+    "artist": "Beastie Boys",
+    "year": "1986",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "11oR0ZuqB3ucZwb5TGbZxb"
+  },
+  {
+    "rank": 193,
+    "title": "Willy and the Poor Boys",
+    "artist": "Creedence Clearwater Revival",
+    "year": "1969",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "5hW8vgOySUKEglHdGmNALK"
+  },
+  {
+    "rank": 194,
+    "title": "Bad",
+    "artist": "Michael Jackson",
+    "year": "1987",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "3Us57CjssWnHjTUIXBuIeH"
+  },
+  {
+    "rank": 195,
+    "title": "Songs of Love and Hate",
+    "artist": "Leonard Cohen",
+    "year": "1970",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "2Om4oR7plGGub1aYe5uB7B"
+  },
+  {
+    "rank": 196,
+    "title": "Body Talk",
+    "artist": "Robyn",
+    "year": "2010",
+    "genre": "Electronic",
+    "spotifyId": "0Rzg7fqyWE39G6wKipxrns"
+  },
+  {
+    "rank": 197,
+    "title": "Meet The Beatles!",
+    "artist": "The Beatles",
+    "year": "1964",
+    "genre": "Rock n' Roll/Rhythm & Blues",
+    "spotifyId": null
+  },
+  {
+    "rank": 198,
+    "title": "The B 52's / Play Loud",
+    "artist": "The B-52s",
+    "year": "1979",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "3eXETk1esvZPRluDCWH3GN"
+  },
+  {
+    "rank": 199,
+    "title": "Slanted and Enchanted",
+    "artist": "Pavement",
+    "year": "1992",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "7o14zVcXSRk7clV6QCEdOD"
+  },
+  {
+    "rank": 200,
+    "title": "Diamond Life",
+    "artist": "Sade",
+    "year": "1984",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "3JcNnjMVSKiNpqhErZarW0"
+  },
+  {
+    "rank": 201,
+    "title": "Midnight Marauders",
+    "artist": "A Tribe Called Quest",
+    "year": "1993",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "4v5x3Oo3UjQ9YmF3hRAip5"
+  },
+  {
+    "rank": 202,
+    "title": "Homogenic",
+    "artist": "Bjork",
+    "year": "1997",
+    "genre": "",
+    "spotifyId": "0HMsmYvoT1h2x1C4di5faf"
+  },
+  {
+    "rank": 203,
+    "title": "Pink Moon",
+    "artist": "Nick Drake",
+    "year": "1972",
+    "genre": "",
+    "spotifyId": "5mwOo1zikswhmfHvtqVSXg"
+  },
+  {
+    "rank": 204,
+    "title": "Graduation",
+    "artist": "Kanye West",
+    "year": "2007",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "4SZko61aMnmgvNhfhgTuD3"
+  },
+  {
+    "rank": 205,
+    "title": "Tea for the Tillerman",
+    "artist": "Cat Stevens",
+    "year": "1970",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "44VxbAytHpVi3Rq8hRhild"
+  },
+  {
+    "rank": 206,
+    "title": "Low",
+    "artist": "David Bowie",
+    "year": "1977",
+    "genre": "",
+    "spotifyId": "2de6LD7eOW8zrlorbS28na"
+  },
+  {
+    "rank": 207,
+    "title": "Eagles",
+    "artist": "Eagles",
+    "year": "1972",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "51B7LbLWgYLKBVSpkan8Z7"
+  },
+  {
+    "rank": 208,
+    "title": "Tha Carter III",
+    "artist": "Lil Wayne",
+    "year": "2008",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "5BGzOpea6At0Nd7tYtYZOP"
+  },
+  {
+    "rank": 209,
+    "title": "Raising Hell",
+    "artist": "Run-DMC",
+    "year": "1986",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "7AFsTiojVaB2I58oZ1tMRg"
+  },
+  {
+    "rank": 210,
+    "title": "The Birth of Soul",
+    "artist": "Ray Charles",
+    "year": "1991",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "3RPMCDSd1yj37hlqbizmeT"
+  },
+  {
+    "rank": 211,
+    "title": "Unknown Pleasures",
+    "artist": "Joy Division",
+    "year": "1980",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "5Dgqy4bBg09Rdw7CQM545s"
+  },
+  {
+    "rank": 212,
+    "title": "Wild is the Wind",
+    "artist": "Nina Simone",
+    "year": "1966",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "2EYVXfypcucR62WMKJl6Mr"
+  },
+  {
+    "rank": 213,
+    "title": "The Idler Wheel",
+    "artist": "Fiona Apple",
+    "year": "2012",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "6B5favhKTShFTjRLsKIUfa"
+  },
+  {
+    "rank": 214,
+    "title": "Wildflowers",
+    "artist": "Tom Petty",
+    "year": "1994",
+    "genre": "",
+    "spotifyId": "3ZGUBwDiY5HPOcWv4SBPQg"
+  },
+  {
+    "rank": 215,
+    "title": "American Beauty",
+    "artist": "Grateful Dead",
+    "year": "1970",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "7rqgm1BnAZ8I4d6hukpkdg"
+  },
+  {
+    "rank": 216,
+    "title": "Either/Or",
+    "artist": "Elliott Smith",
+    "year": "1997",
+    "genre": "",
+    "spotifyId": "5bmpvyP7UGqB4VuXmrJUMy"
+  },
+  {
+    "rank": 217,
+    "title": "Definitely Maybe",
+    "artist": "Oasis",
+    "year": "1994",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "3AMHMM2aNG6k3d7ybcQ5bY"
+  },
+  {
+    "rank": 218,
+    "title": "CrazySexyCool",
+    "artist": "TLC",
+    "year": "1994",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "5eg56dCpFn32neJak2vk0f"
+  },
+  {
+    "rank": 219,
+    "title": "Only Built 4 Cuban Linx",
+    "artist": "Raekwon",
+    "year": "1995",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "7btiyhWzUfzxN3ijSiBpC8"
+  },
+  {
+    "rank": 220,
+    "title": "Deja vu",
+    "artist": "Crosby, Stills, Nash & Young",
+    "year": "1970",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "5bHkK1X4WEOzNvRhehvOcb"
+  },
+  {
+    "rank": 221,
+    "title": "Rage Against the Machine",
+    "artist": "Rage Against the Machine",
+    "year": "1992",
+    "genre": "Hard Rock/Metal",
+    "spotifyId": "4LaRYkT4oy47wEuQgkLBul"
+  },
+  {
+    "rank": 222,
+    "title": "Ray of Light",
+    "artist": "Madonna",
+    "year": "1998",
+    "genre": "Electronic",
+    "spotifyId": "6cuNyrSmRjBeekioLdLkvI"
+  },
+  {
+    "rank": 223,
+    "title": "Imagine",
+    "artist": "John Lennon",
+    "year": "1971",
+    "genre": "",
+    "spotifyId": "0xzaemKucrJpYhyl7TltAk"
+  },
+  {
+    "rank": 224,
+    "title": "Fly",
+    "artist": "The Chicks",
+    "year": "1999",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "3y6G5El2I6QrJA9BdfAbqA"
+  },
+  {
+    "rank": 225,
+    "title": "Yankee Hotel Foxtrot",
+    "artist": "Wilco",
+    "year": "2002",
+    "genre": "",
+    "spotifyId": "0rPtXOMN42nsLDiShvGamv"
+  },
+  {
+    "rank": 226,
+    "title": "Layla and Other Assorted Love Songs",
+    "artist": "Derek and the Dominos",
+    "year": "1970",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "5iIWnMgvSM8uEBwXKsPcXM"
+  },
+  {
+    "rank": 227,
+    "title": "Here's Little Richard",
+    "artist": "Little Richard",
+    "year": "1957",
+    "genre": "",
+    "spotifyId": "18tV6PLXYvVjsdOVk0S7M8"
+  },
+  {
+    "rank": 228,
+    "title": "De La Soul Is Dead",
+    "artist": "De La Soul",
+    "year": "1991",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "5F3GEttPPR58Gg15BKUsTd"
+  },
+  {
+    "rank": 229,
+    "title": "The Ultimate Collection",
+    "artist": "Patsy Cline",
+    "year": "2000",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": null
+  },
+  {
+    "rank": 230,
+    "title": "Anti",
+    "artist": "Rihanna",
+    "year": "2016",
+    "genre": "",
+    "spotifyId": "48i37aZTC1prDr4EcpQeEa"
+  },
+  {
+    "rank": 231,
+    "title": "Damn the Torpedoes",
+    "artist": "Tom Petty",
+    "year": "1979",
+    "genre": "",
+    "spotifyId": "0qKA3aqubD47jfFVoPfsiy"
+  },
+  {
+    "rank": 232,
+    "title": "Giant Steps",
+    "artist": "John Coltrane",
+    "year": "1959",
+    "genre": "Big Band/Jazz",
+    "spotifyId": "6NkgPYCMAzttRIKDpuJrFp"
+  },
+  {
+    "rank": 233,
+    "title": "Little Earthquakes",
+    "artist": "Tori Amos",
+    "year": "1992",
+    "genre": "",
+    "spotifyId": "1pFUGy3ABpLRRE3oNMPbDb"
+  },
+  {
+    "rank": 234,
+    "title": "Master of Reality",
+    "artist": "Black Sabbath",
+    "year": "1971",
+    "genre": "Hard Rock/Metal",
+    "spotifyId": "7pGb2cOGVz6vLyaZaKOQ7D"
+  },
+  {
+    "rank": 235,
+    "title": "Metallica",
+    "artist": "Metallica",
+    "year": "1991",
+    "genre": "Hard Rock/Metal",
+    "spotifyId": "55fq75UfkYbGMq4CncCtOH"
+  },
+  {
+    "rank": 236,
+    "title": "Discovery",
+    "artist": "Daft Punk",
+    "year": "2001",
+    "genre": "Electronic",
+    "spotifyId": "2noRn2Aes5aoNVsU6iWThc"
+  },
+  {
+    "rank": 237,
+    "title": "Red Headed Stranger",
+    "artist": "Willie Nelson",
+    "year": "1975",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "5aEtg4dxdBk4pj6SJ3hNsM"
+  },
+  {
+    "rank": 238,
+    "title": "Trans-Europe Express",
+    "artist": "Kraftwerk",
+    "year": "1977",
+    "genre": "Electronic",
+    "spotifyId": "0HHRIVjvBcnTepfeRVgS2f"
+  },
+  {
+    "rank": 239,
+    "title": "Criminal Minded",
+    "artist": "Boogie Down Productions",
+    "year": "1987",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "3AJ15ysr4Hz5p0N2tnNb1F"
+  },
+  {
+    "rank": 240,
+    "title": "Live at the Harlem Square Club, 1963",
+    "artist": "Sam Cooke",
+    "year": "1985",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "3nTXqOEHr6AfTb1WSaB4Pm"
+  },
+  {
+    "rank": 241,
+    "title": "Blue Lines",
+    "artist": "Massive Attack",
+    "year": "1991",
+    "genre": "Electronic",
+    "spotifyId": "5mAPk4qeNqVLtNydaWbWlf"
+  },
+  {
+    "rank": 242,
+    "title": "Loaded",
+    "artist": "The Velvet Underground",
+    "year": "1970",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "4RMGrhJRnGiNqmKqhqpLlX"
+  },
+  {
+    "rank": 243,
+    "title": "Odessey & Oracle",
+    "artist": "The Zombies",
+    "year": "1968",
+    "genre": "",
+    "spotifyId": "6XqM4NINcx3oc7NhOUKxXp"
+  },
+  {
+    "rank": 244,
+    "title": "808s and Heartbreak",
+    "artist": "Kanye West",
+    "year": "2008",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "3WFTGIO6E3Xh4paEOBY9OU"
+  },
+  {
+    "rank": 245,
+    "title": "Heaven or Las Vegas",
+    "artist": "Cocteau Twins",
+    "year": "1990",
+    "genre": "",
+    "spotifyId": "5lEphbceIgaK1XxWeSrC9E"
+  },
+  {
+    "rank": 246,
+    "title": "Mama Said Knock You Out",
+    "artist": "LL Cool J",
+    "year": "1991",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "7p7kcsrdoJ8DKQIMouujcb"
+  },
+  {
+    "rank": 247,
+    "title": "Love Deluxe",
+    "artist": "Sade",
+    "year": "1992",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "2PfGKHtqEX58bHtkQxJnWG"
+  },
+  {
+    "rank": 248,
+    "title": "American Idiot",
+    "artist": "Green Day",
+    "year": "2004",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "5dN7F9DV0Qg1XRdIgW8rke"
+  },
+  {
+    "rank": 249,
+    "title": "Whitney Houston",
+    "artist": "Whitney Houston",
+    "year": "1985",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "2MH37enG6IPvNK5QFLyKes"
+  },
+  {
+    "rank": 250,
+    "title": "Singles Going Steady",
+    "artist": "Buzzcocks",
+    "year": "1979",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "6TxgQwGrbG3XZLNPOEhg7E"
+  },
+  {
+    "rank": 251,
+    "title": "Honky Chateau",
+    "artist": "Elton John",
+    "year": "1972",
+    "genre": "Singer-Songwriter/Heartland Rock",
+    "spotifyId": "2ei2X6ghPnw7YRwQtAH075"
+  },
+  {
+    "rank": 252,
+    "title": "Q: Are We Not Men? A: We Are Devo!",
+    "artist": "DEVO",
+    "year": "1978",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "1u2Qni8cVRptDTaA00fmBC"
+  },
+  {
+    "rank": 253,
+    "title": "The Piper at the Gates of Dawn",
+    "artist": "Pink Floyd",
+    "year": "1967",
+    "genre": "",
+    "spotifyId": "2Se4ZylF9NkFGD92yv1aZC"
+  },
+  {
+    "rank": 254,
+    "title": "Head Hunters",
+    "artist": "Herbie Hancock",
+    "year": "1973",
+    "genre": "Big Band/Jazz",
+    "spotifyId": "5fmIolILp5NAtNYiRPjhzA"
+  },
+  {
+    "rank": 255,
+    "title": "The Freewheelin' Bob Dylan",
+    "artist": "Bob Dylan",
+    "year": "1963",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "0o1uFxZ1VTviqvNaYkTJek"
+  },
+  {
+    "rank": 256,
+    "title": "Tracy Chapman",
+    "artist": "Tracey Chapman",
+    "year": "1988",
+    "genre": "",
+    "spotifyId": "6hmmX5UP4rIvOpGSaPerV8"
+  },
+  {
+    "rank": 257,
+    "title": "Coat of Many Colors",
+    "artist": "Dolly Parton",
+    "year": "1971",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "17CT6ru3CyDXAi6xVaSUzg"
+  },
+  {
+    "rank": 258,
+    "title": "The Hissing of Summer Lawns",
+    "artist": "Joni Mitchell",
+    "year": "1975",
+    "genre": "",
+    "spotifyId": null
+  },
+  {
+    "rank": 259,
+    "title": "Pearl",
+    "artist": "Janis Joplin",
+    "year": "1971",
+    "genre": "Blues/Blues ROck",
+    "spotifyId": "6JltsW8Goc3cZQ0GOtTX2z"
+  },
+  {
+    "rank": 260,
+    "title": "Cut",
+    "artist": "The Slits",
+    "year": "1979",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "0TfUvdJAj5ggwaLihQQ5qs"
+  },
+  {
+    "rank": 261,
+    "title": "Check Your Head",
+    "artist": "Beastie Boys",
+    "year": "1992",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "7CSP7J60QKIBCqOV64qILq"
+  },
+  {
+    "rank": 262,
+    "title": "Power, Corruption & Lies",
+    "artist": "New Order",
+    "year": "1983",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "6NTrwu1XJ56jBPx7HMksbZ"
+  },
+  {
+    "rank": 263,
+    "title": "A Hard Day's Night",
+    "artist": "The Beatles",
+    "year": "1964",
+    "genre": "Rock n' Roll/Rhythm & Blues",
+    "spotifyId": "6wCttLq0ADzkPgtRnUihLV"
+  },
+  {
+    "rank": 264,
+    "title": "Wish You Were Here",
+    "artist": "Pink Floyd",
+    "year": "1975",
+    "genre": "",
+    "spotifyId": "0bCAjiUamIFqKJsekOYuRw"
+  },
+  {
+    "rank": 265,
+    "title": "Wowee Zowee",
+    "artist": "Pavement",
+    "year": "1995",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "0OHDiDMyxzWJfwtoeHNCf4"
+  },
+  {
+    "rank": 266,
+    "title": "Help!",
+    "artist": "The Beatles",
+    "year": "1965",
+    "genre": "",
+    "spotifyId": "0PT5m6hwPRrpBwIHVnvbFX"
+  },
+  {
+    "rank": 267,
+    "title": "Double Nickels on the Dime",
+    "artist": "Minutemen",
+    "year": "1984",
+    "genre": "",
+    "spotifyId": "5viZ5HyYtV0wafK7DoXmgF"
+  },
+  {
+    "rank": 268,
+    "title": "Sail Away",
+    "artist": "Randy Newman",
+    "year": "1972",
+    "genre": "",
+    "spotifyId": "7ojNQckNp7Tj2BkLJCiiUL"
+  },
+  {
+    "rank": 269,
+    "title": "Yeezus",
+    "artist": "Kanye West",
+    "year": "2013",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "7D2NdGvBHIavgLhmcwhluK"
+  },
+  {
+    "rank": 270,
+    "title": "Golden Hour",
+    "artist": "Kacey Musgraves",
+    "year": "2018",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "7f6xPqyaolTiziKf5R5Z0c"
+  },
+  {
+    "rank": 271,
+    "title": "What's the 411?",
+    "artist": "Mary J. Blige",
+    "year": "1992",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "5Q3xLiKnY4ShDuQda7qfg2"
+  },
+  {
+    "rank": 272,
+    "title": "White Light/White Heat",
+    "artist": "The Velvet Underground",
+    "year": "1968",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "2a5vbe7uTRGAshFI80sfAl"
+  },
+  {
+    "rank": 273,
+    "title": "Entertainment!",
+    "artist": "Gang of Four",
+    "year": "1979",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "7LMOo068Ndv0wjTGUDtYqK"
+  },
+  {
+    "rank": 274,
+    "title": "Sweetheart of the Rodeo",
+    "artist": "The Byrds",
+    "year": "1968",
+    "genre": "",
+    "spotifyId": "02XyFDfvHfIwtqOC3o0PcK"
+  },
+  {
+    "rank": 275,
+    "title": "Curtis",
+    "artist": "Curtis Mayfield",
+    "year": "1970",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "1e7dJKGZZaPEsge725g2S8"
+  },
+  {
+    "rank": 276,
+    "title": "The Bends",
+    "artist": "Radiohead",
+    "year": "1995",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "35UJLpClj5EDrhpNIi4DFg"
+  },
+  {
+    "rank": 277,
+    "title": "The Diary of Alicia Keys",
+    "artist": "Alicia Keys",
+    "year": "2003",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "6TqRKHLjDu5QZuC8u5Woij"
+  },
+  {
+    "rank": 278,
+    "title": "Houses of the Holy",
+    "artist": "Led Zeppelin",
+    "year": "1973",
+    "genre": "Hard Rock/Metal",
+    "spotifyId": "0GqpoHJREPp0iuXK3HzrHk"
+  },
+  {
+    "rank": 279,
+    "title": "MTV Unplugged in New York",
+    "artist": "Nirvana",
+    "year": "1994",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "1To7kv722A8SpZF789MZy7"
+  },
+  {
+    "rank": 280,
+    "title": "Get Rich or Die Tryin'",
+    "artist": "50 Cent",
+    "year": "2003",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "4ycNE7y1rp5215g1kkqk1P"
+  },
+  {
+    "rank": 281,
+    "title": "Nilsson Schmilsson",
+    "artist": "Harry Nilsson",
+    "year": "1971",
+    "genre": "",
+    "spotifyId": "3EfpOFKjotrMQTFTnxrXaB"
+  },
+  {
+    "rank": 282,
+    "title": "In the Wee Small Hours",
+    "artist": "Frank Sinatra",
+    "year": "1955",
+    "genre": "Big Band/Jazz",
+    "spotifyId": "3GmwKB1tgPZgXeRJZSm9WX"
+  },
+  {
+    "rank": 283,
+    "title": "Bad Girls",
+    "artist": "Donna Summer",
+    "year": "1975",
+    "genre": "Funk/Disco",
+    "spotifyId": "58GjBhQvLHwfQFJtdP9Oxg"
+  },
+  {
+    "rank": 284,
+    "title": "Down Every Road",
+    "artist": "Merle Haggard",
+    "year": "1996",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "40Wi0Ej08sw9B4URIOabOI"
+  },
+  {
+    "rank": 285,
+    "title": "Third/Sister Lovers",
+    "artist": "Big Star",
+    "year": "1978",
+    "genre": "Singer-Songwriter/Heartland Rock",
+    "spotifyId": "0NJYYhhvOATAkUipSJEBDb"
+  },
+  {
+    "rank": 286,
+    "title": "Californication",
+    "artist": "Red Hot Chili Peppers",
+    "year": "1999",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "0fLhefnjlIV3pGNF9Wo8CD"
+  },
+  {
+    "rank": 287,
+    "title": "Mr. Tambourine Man",
+    "artist": "The Byrds",
+    "year": "1965",
+    "genre": "",
+    "spotifyId": "0pkrqPjeq9K5KD0hFqAKNa"
+  },
+  {
+    "rank": 288,
+    "title": "The Modern Lovers",
+    "artist": "The Modern Lovers",
+    "year": "1976",
+    "genre": "",
+    "spotifyId": "7ro1W6lc4tuTaRyA8rnVm1"
+  },
+  {
+    "rank": 289,
+    "title": "Post",
+    "artist": "Bjork",
+    "year": "1995",
+    "genre": "",
+    "spotifyId": "2Ul7B1LEHxXzYubtkTMENs"
+  },
+  {
+    "rank": 290,
+    "title": "Speakerboxxx/The Love Below",
+    "artist": "OutKast",
+    "year": "2003",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "1UsmQ3bpJTyK6ygoOOjG1r"
+  },
+  {
+    "rank": 291,
+    "title": "The Writing's On the Wall",
+    "artist": "Destiny's Child",
+    "year": "1999",
+    "genre": "",
+    "spotifyId": "283NWqNsCA9GwVHrJk59CG"
+  },
+  {
+    "rank": 292,
+    "title": "Van Halen",
+    "artist": "Van Halen",
+    "year": "1978",
+    "genre": "Hard Rock/Metal",
+    "spotifyId": "7DdEbYFPKTZ8KB4z6L4UnQ"
+  },
+  {
+    "rank": 293,
+    "title": "Last Splash",
+    "artist": "The Breeders",
+    "year": "1993",
+    "genre": "",
+    "spotifyId": "57F44c0MTziVzHPEuJtH9A"
+  },
+  {
+    "rank": 294,
+    "title": "Weezer",
+    "artist": "Weezer",
+    "year": "1994",
+    "genre": "",
+    "spotifyId": "1xpGyKyV26uPstk1Elgp9Q"
+  },
+  {
+    "rank": 295,
+    "title": "Random Access Memories",
+    "artist": "Daft Punk",
+    "year": "2013",
+    "genre": "Electronic",
+    "spotifyId": "4m2880jivSbbyEGAKfITCa"
+  },
+  {
+    "rank": 296,
+    "title": "Rust Never Sleeps",
+    "artist": "Neil Young",
+    "year": "1979",
+    "genre": "",
+    "spotifyId": null
+  },
+  {
+    "rank": 297,
+    "title": "So",
+    "artist": "Peter Gabriel",
+    "year": "1986",
+    "genre": "",
+    "spotifyId": "2ikq6LspaBbUG2qyiV5qdx"
+  },
+  {
+    "rank": 298,
+    "title": "Full Moon Fever",
+    "artist": "Tom Petty",
+    "year": "1989",
+    "genre": "",
+    "spotifyId": "5d71Imt5CIb7LpQwDMQ093"
+  },
+  {
+    "rank": 299,
+    "title": "Live at the Regal",
+    "artist": "B.B. King",
+    "year": "1965",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "7njGz7ZeDXL6cH3VnflcQ2"
+  },
+  {
+    "rank": 300,
+    "title": "Come On Over",
+    "artist": "Shania Twain",
+    "year": "1997",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "4UMe0Ods7kygK6OISasZe9"
+  },
+  {
+    "rank": 301,
+    "title": "New York Dolls",
+    "artist": "New York Dolls",
+    "year": "1973",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "2xbTV0Awe4Qm5caUVuPbMr"
+  },
+  {
+    "rank": 302,
+    "title": "Tonight's the Night",
+    "artist": "Neil Young",
+    "year": "1975",
+    "genre": "",
+    "spotifyId": null
+  },
+  {
+    "rank": 303,
+    "title": "The Definitive Collection",
+    "artist": "ABBA",
+    "year": "2001",
+    "genre": "",
+    "spotifyId": "34lTW6LuORpuIiYfqsetuq"
+  },
+  {
+    "rank": 304,
+    "title": "Just As I Am",
+    "artist": "Bill Withers",
+    "year": "1971",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "6N8uPmDqbgXD3ztkCCfxoo"
+  },
+  {
+    "rank": 305,
+    "title": "Alive!",
+    "artist": "KISS",
+    "year": "1975",
+    "genre": "Hard Rock/Metal",
+    "spotifyId": "6TRmLIsPKSPS71Cnq8FiMc"
+  },
+  {
+    "rank": 306,
+    "title": "I'm Still in Love With You",
+    "artist": "Al Green",
+    "year": "1972",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "7hI0QCwcx9GB8MZK24IfTT"
+  },
+  {
+    "rank": 307,
+    "title": "Portrait of a Legend 1951-1964",
+    "artist": "Sam Cooke",
+    "year": "2003",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "4jiO2jRz7g50ESvYYKsKwZ"
+  },
+  {
+    "rank": 308,
+    "title": "Here Come the Warm Jets",
+    "artist": "Brian Eno",
+    "year": "1974",
+    "genre": "",
+    "spotifyId": "74jn28Kr29iyh8eZXSvnwi"
+  },
+  {
+    "rank": 309,
+    "title": "Closer",
+    "artist": "Joy Division",
+    "year": "1980",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "0KBdfMTMxi0oD1oVqApTjr"
+  },
+  {
+    "rank": 310,
+    "title": "Pink Flag",
+    "artist": "Wire",
+    "year": "1977",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "4WXqZZ28geJSPtqLcCF56L"
+  },
+  {
+    "rank": 311,
+    "title": "On the Beach",
+    "artist": "Neil Young",
+    "year": "1974",
+    "genre": "",
+    "spotifyId": null
+  },
+  {
+    "rank": 312,
+    "title": "A Seat at the Table",
+    "artist": "Solange",
+    "year": "2016",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "3Yko2SxDk4hc6fncIBQlcM"
+  },
+  {
+    "rank": 313,
+    "title": "Stories From the City, Stories From the Sea",
+    "artist": "PJ Harvey",
+    "year": "2000",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "0hBWhJEmVyNPG2Jq71CJXz"
+  },
+  {
+    "rank": 314,
+    "title": "One in A Million",
+    "artist": "Aaliyah",
+    "year": "1996",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "79EIRdmpPSIWfRlxaZdJbG"
+  },
+  {
+    "rank": 315,
+    "title": "El Mal Querer",
+    "artist": "Rosalia",
+    "year": "2018",
+    "genre": "Latin",
+    "spotifyId": "355bjCHzRJztCzaG5Za4gq"
+  },
+  {
+    "rank": 316,
+    "title": "The Who Sell Out",
+    "artist": "The Who",
+    "year": "1967",
+    "genre": "",
+    "spotifyId": "2nSduHVT17MPQCehfMRPG6"
+  },
+  {
+    "rank": 317,
+    "title": "Lady in Satin",
+    "artist": "Billie Holiday",
+    "year": "1958",
+    "genre": "Big Band/Jazz",
+    "spotifyId": "4LrLP7DM1KBj8r2Sc098JA"
+  },
+  {
+    "rank": 318,
+    "title": "The Velvet Rope",
+    "artist": "Janet Jackson",
+    "year": "1997",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "1uFp52Q9EXLNA6DTRYnpTj"
+  },
+  {
+    "rank": 319,
+    "title": "The Stone Roses",
+    "artist": "The Stone Roses",
+    "year": "1989",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "0um9FI6BLBldL5POP4D4Cw"
+  },
+  {
+    "rank": 320,
+    "title": "Los Angeles",
+    "artist": "X",
+    "year": "1980",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "1qs5rB2gsrAWDLrUlyjFUD"
+  },
+  {
+    "rank": 321,
+    "title": "Norman Fucking Rockwell",
+    "artist": "Lana Del Ray",
+    "year": "2019",
+    "genre": "",
+    "spotifyId": "5XpEKORZ4y6OrCZSKsi46A"
+  },
+  {
+    "rank": 322,
+    "title": "From Elvis in Memphis",
+    "artist": "Elvis Presley",
+    "year": "1969",
+    "genre": "Rock n' Roll/Rhythm & Blues",
+    "spotifyId": "3ekkFrfotMsEAKc5g71GHk"
+  },
+  {
+    "rank": 323,
+    "title": "Sandinista!",
+    "artist": "The Clash",
+    "year": "1980",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "2UxN3UKyS3Z5r0Sra8A5RF"
+  },
+  {
+    "rank": 324,
+    "title": "A Rush of Blood to the Head",
+    "artist": "Coldplay",
+    "year": "2002",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "0RHX9XECH8IVI3LNgWDpmQ"
+  },
+  {
+    "rank": 325,
+    "title": "All Killer No Filler! The Jerry Lee Lewis Anthology",
+    "artist": "Jerry Lee Lewis",
+    "year": "1993",
+    "genre": "Rock n' Roll/Rhythm & Blues",
+    "spotifyId": null
+  },
+  {
+    "rank": 326,
+    "title": "Dirty Mind",
+    "artist": "Prince",
+    "year": "1980",
+    "genre": "",
+    "spotifyId": "4JsSbaggaprB1AfDylXnxO"
+  },
+  {
+    "rank": 327,
+    "title": "Live at Leeds",
+    "artist": "The Who",
+    "year": "1970",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "6W3aTLI4B5UsPpWMvhT2W4"
+  },
+  {
+    "rank": 328,
+    "title": "Modern Vampires of the City",
+    "artist": "Vampire Weekend",
+    "year": "2013",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "1GXMNFfoHF4sN7lG8gZq1j"
+  },
+  {
+    "rank": 329,
+    "title": "Entroducing",
+    "artist": "DJ Shadow",
+    "year": "1996",
+    "genre": "",
+    "spotifyId": "4tUVkNYSFrrEqqrxBQW9PN"
+  },
+  {
+    "rank": 330,
+    "title": "Aftermath",
+    "artist": "Rolling Stones",
+    "year": "1966",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "72qrnM4yUNMDDlWiqKc8iY"
+  },
+  {
+    "rank": 331,
+    "title": "Like a Prayer",
+    "artist": "Madonna",
+    "year": "1989",
+    "genre": "",
+    "spotifyId": "48AGkmM7iO4jrELRnNZGPV"
+  },
+  {
+    "rank": 332,
+    "title": "Elvis Presley",
+    "artist": "Elvis Presley",
+    "year": "1956",
+    "genre": "Rock n' Roll/Rhythm & Blues",
+    "spotifyId": "7GXP5OhYyPVLmcVfO9Iqin"
+  },
+  {
+    "rank": 333,
+    "title": "Still Bill",
+    "artist": "Bill Withers",
+    "year": "1972",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "0sFuW4rH5mFZUjNKnckO3v"
+  },
+  {
+    "rank": 334,
+    "title": "Abraxas",
+    "artist": "Santana",
+    "year": "1970",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "1CHUXwuge9A7L2KiA3vnR6"
+  },
+  {
+    "rank": 335,
+    "title": "The Basement Tapes",
+    "artist": "Bob Dylan",
+    "year": "1975",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "6BOlD6UGUg45IsUXPSplkY"
+  },
+  {
+    "rank": 336,
+    "title": "Avalon",
+    "artist": "Roxy Music",
+    "year": "1982",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "3JXODSjT9mUz2lIb4YIErw"
+  },
+  {
+    "rank": 337,
+    "title": "John Wesley Harding",
+    "artist": "Bob Dylan",
+    "year": "1967",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "2KzCDxKpgLqBffHu1IZ7Kn"
+  },
+  {
+    "rank": 338,
+    "title": "Another Green World",
+    "artist": "Brian Eno",
+    "year": "1975",
+    "genre": "",
+    "spotifyId": "6uoeezh45SYEb8lcT8gDTY"
+  },
+  {
+    "rank": 339,
+    "title": "Rhythm Nation 1814",
+    "artist": "Janet Jackson",
+    "year": "1989",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "4OD3LU6001esAtFshDX46M"
+  },
+  {
+    "rank": 340,
+    "title": "Doggystyle",
+    "artist": "Snoop Dogg",
+    "year": "1993",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "5IFOummNcGXY3qCBWRchqP"
+  },
+  {
+    "rank": 341,
+    "title": "Siamese Dream",
+    "artist": "The Smashing Pumpkins",
+    "year": "1993",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "3YDm8Vu6IOjjVdLNHlJtj0"
+  },
+  {
+    "rank": 342,
+    "title": "Let It Be",
+    "artist": "The Beatles",
+    "year": "1970",
+    "genre": "",
+    "spotifyId": "0jTGHV5xqHPvEcwL8f6YU5"
+  },
+  {
+    "rank": 343,
+    "title": "Greatest Hits",
+    "artist": "Sly & The Family Stone",
+    "year": "1970",
+    "genre": "Funk/Disco",
+    "spotifyId": "0UM9SydcBtsklCTFgGLvcT"
+  },
+  {
+    "rank": 344,
+    "title": "Funky Kingston",
+    "artist": "Toots & The Maytals",
+    "year": "1973",
+    "genre": "Reggae",
+    "spotifyId": "7a341nZsSfwyBsq1tMPETz"
+  },
+  {
+    "rank": 345,
+    "title": "The Wild, the Innocent & the E Street Shuffle",
+    "artist": "Bruce Springsteen",
+    "year": "1973",
+    "genre": "Singer-Songwriter/Heartland Rock",
+    "spotifyId": "1rmhti8uHw21LnaWMQy608"
+  },
+  {
+    "rank": 346,
+    "title": "AM",
+    "artist": "Arctic Monkeys",
+    "year": "2013",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "78bpIziExqiI9qztvNFlQu"
+  },
+  {
+    "rank": 347,
+    "title": "Liquid Swords",
+    "artist": "GZA",
+    "year": "1995",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "3k8xoyOXkGgZxUKgpmxz4P"
+  },
+  {
+    "rank": 348,
+    "title": "Time (The Revelator)",
+    "artist": "Gillian Welch",
+    "year": "2001",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "55FP2ypQcghszSqylyBRbp"
+  },
+  {
+    "rank": 349,
+    "title": "Kick Out the Jams",
+    "artist": "MC5",
+    "year": "1969",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "0kT4F2mSpvTk3stwiaEStp"
+  },
+  {
+    "rank": 350,
+    "title": "Music of My Mind",
+    "artist": "Stevie Wonder",
+    "year": "1972",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "7n0bcoRDylRw5PUKn2PlRJ"
+  },
+  {
+    "rank": 351,
+    "title": "For Your Pleasure",
+    "artist": "Roxy Music",
+    "year": "1973",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "6gKMWnGptVs6yT2MgCxw29"
+  },
+  {
+    "rank": 352,
+    "title": "The Slim Shady LP",
+    "artist": "Eminem",
+    "year": "1999",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "0vE6mttRTBXRe9rKghyr1l"
+  },
+  {
+    "rank": 353,
+    "title": "The Cars",
+    "artist": "Cars",
+    "year": "1978",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "4tJPWT4r4FSKwy784Qs1Fq"
+  },
+  {
+    "rank": 354,
+    "title": "Germ Free Adolescents",
+    "artist": "X-Ray Spex",
+    "year": "1978",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "7nZ0F572fluFD4tQCFf3z7"
+  },
+  {
+    "rank": 355,
+    "title": "Black Sabbath",
+    "artist": "Black Sabbath",
+    "year": "1970",
+    "genre": "Hard Rock/Metal",
+    "spotifyId": "4ZLy3U2q17Yjw7jkjXPJQj"
+  },
+  {
+    "rank": 356,
+    "title": "Gris Gris",
+    "artist": "Dr. John",
+    "year": "1968",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "1yBoaVrgcup2hX2DCYUajs"
+  },
+  {
+    "rank": 357,
+    "title": "Rain Dogs",
+    "artist": "Tom Waits",
+    "year": "1985",
+    "genre": "",
+    "spotifyId": "51CvLH7MxsLuFgTwVvzApx"
+  },
+  {
+    "rank": 358,
+    "title": "Goo",
+    "artist": "Sonic Youth",
+    "year": "1990",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "5iYYQwB0oH9FVyVlaOXZdr"
+  },
+  {
+    "rank": 359,
+    "title": "Radio City",
+    "artist": "Big Star",
+    "year": "1974",
+    "genre": "Singer-Songwriter/Heartland Rock",
+    "spotifyId": "3mtVgumHx6y9I2UvW4lUd5"
+  },
+  {
+    "rank": 360,
+    "title": "One Nation Under a Groove",
+    "artist": "Funkadelic",
+    "year": "1978",
+    "genre": "Funk/Disco",
+    "spotifyId": null
+  },
+  {
+    "rank": 361,
+    "title": "The Black Parade",
+    "artist": "My Chemical Romance",
+    "year": "2006",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "0FZK97MXMm5mUQ8mtudjuK"
+  },
+  {
+    "rank": 362,
+    "title": "Never Too Much",
+    "artist": "Luther Vandross",
+    "year": "1981",
+    "genre": "Funk/Disco",
+    "spotifyId": "1B4oPgG5ljWTRxsKcTHAYn"
+  },
+  {
+    "rank": 363,
+    "title": "Mothership Connection",
+    "artist": "Parliament",
+    "year": "1975",
+    "genre": "Funk/Disco",
+    "spotifyId": "4q1HNSka8CzuLvC8ydcsD2"
+  },
+  {
+    "rank": 364,
+    "title": "More Songs About Buildings and Food",
+    "artist": "Talking Heads",
+    "year": "1978",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "39jsLMRmrTpfdq2vE4TCUe"
+  },
+  {
+    "rank": 365,
+    "title": "Madvillainy",
+    "artist": "Madvillain",
+    "year": "2004",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "19bQiwEKhXUBJWY6oV3KZk"
+  },
+  {
+    "rank": 366,
+    "title": "Rocks",
+    "artist": "Aerosmith",
+    "year": "1976",
+    "genre": "Hard Rock/Metal",
+    "spotifyId": "4ldiyfqRvKiIasHHuDftuP"
+  },
+  {
+    "rank": 367,
+    "title": "If You're Reading This It's Too Late",
+    "artist": "Drake",
+    "year": "2015",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "0ptlfJfwGTy0Yvrk14JK1I"
+  },
+  {
+    "rank": 368,
+    "title": "All Things Must Pass",
+    "artist": "George Harrison",
+    "year": "1970",
+    "genre": "Singer-Songwriter/Heartland Rock",
+    "spotifyId": "7j7lsExGJtBHLgDYzjclwk"
+  },
+  {
+    "rank": 369,
+    "title": "The Infamous",
+    "artist": "Mobb Deep",
+    "year": "1995",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "1cCAb1vN8uUsdfEylVmTLs"
+  },
+  {
+    "rank": 370,
+    "title": "Tha Carter II",
+    "artist": "Lil Wayne",
+    "year": "2005",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "7slHgsEMuJfnuft5LAPyw6"
+  },
+  {
+    "rank": 371,
+    "title": "Anthology: The Best of The Temptations",
+    "artist": "The Temptations",
+    "year": "1995",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": null
+  },
+  {
+    "rank": 372,
+    "title": "Cheap Thrills",
+    "artist": "Big Brother & the Holding Company",
+    "year": "1968",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "2rogKfOpmCFuqNhtGKf2dX"
+  },
+  {
+    "rank": 373,
+    "title": "Hot Buttered Soul",
+    "artist": "Isaac Hayes",
+    "year": "1969",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "71rxIr6MJYUzDG9ge6Jq3J"
+  },
+  {
+    "rank": 374,
+    "title": "King of the Delta Blues Singers",
+    "artist": "Robert Johnson",
+    "year": "1961",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "2IWaNq5o4tG1w6yxve5BMU"
+  },
+  {
+    "rank": 375,
+    "title": "Dookie",
+    "artist": "Green Day",
+    "year": "1994",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "4uG8q3GPuWHQlRbswMIRS6"
+  },
+  {
+    "rank": 376,
+    "title": "In the Aeroplane Over the Sea",
+    "artist": "Neutral Milk Hotel",
+    "year": "1998",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "0vVekV45lOaVKs6RZQQNob"
+  },
+  {
+    "rank": 377,
+    "title": "Fever to Tell",
+    "artist": "Yeah Yeah Yeahs",
+    "year": "2003",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "0EabZMx74C2wyXhvMMO1eI"
+  },
+  {
+    "rank": 378,
+    "title": "Run D.M.C.",
+    "artist": "Run-DMC",
+    "year": "1984",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "05n0d2kfwGPhKpTonLHRpY"
+  },
+  {
+    "rank": 379,
+    "title": "Moving Pictures",
+    "artist": "Rush",
+    "year": "1981",
+    "genre": "Hard Rock/Metal",
+    "spotifyId": "2xg7iIKoSqaDNpDbJnyCjY"
+  },
+  {
+    "rank": 380,
+    "title": "Mingus Ah Um",
+    "artist": "Charles Mingus",
+    "year": "1959",
+    "genre": "Big Band/Jazz",
+    "spotifyId": "4Z8nWz3dGybOP7lhMZpcOo"
+  },
+  {
+    "rank": 381,
+    "title": "(pronounced 'leh-'nerd 'skin-'nerd)",
+    "artist": "Lynyrd Skynyrd",
+    "year": "1973",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "6DExt1eX4lflLacVjHHbOs"
+  },
+  {
+    "rank": 382,
+    "title": "Currents",
+    "artist": "Tame Impala",
+    "year": "2015",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "79dL7FLiJFOO0EoehUHQBv"
+  },
+  {
+    "rank": 383,
+    "title": "Mezzanine",
+    "artist": "Massive Attack",
+    "year": "1998",
+    "genre": "Electronic",
+    "spotifyId": "49MNmJhZQewjt06rpwp6QR"
+  },
+  {
+    "rank": 384,
+    "title": "The Kinks Are The Village Green Preservation Society",
+    "artist": "The Kinks",
+    "year": "1968",
+    "genre": "",
+    "spotifyId": "10c0h2wJ40mTjfIM5B0Lwr"
+  },
+  {
+    "rank": 385,
+    "title": "Rocket to Russia",
+    "artist": "Ramones",
+    "year": "1977",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "39H0vM2hB4QbzPHZON87t5"
+  },
+  {
+    "rank": 386,
+    "title": "Donuts",
+    "artist": "J Dilla",
+    "year": "2006",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "5fMlysqhFE0itGn4KezMBW"
+  },
+  {
+    "rank": 387,
+    "title": "In Rainbows",
+    "artist": "Radiohead",
+    "year": "2007",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "5vkqYmiPBYLaalcmjujWxK"
+  },
+  {
+    "rank": 388,
+    "title": "Young, Gifted and Black",
+    "artist": "Aretha Franklin",
+    "year": "1972",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "0k5C3Z7w7uQpyGFQEzl7yB"
+  },
+  {
+    "rank": 389,
+    "title": "The Emancipation of Mimi",
+    "artist": "Mariah Carey",
+    "year": "2005",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "43iBTEWECK7hSnE0p6GgNo"
+  },
+  {
+    "rank": 390,
+    "title": "Surfer Rosa",
+    "artist": "Pixies",
+    "year": "1988",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "50j4Wm1b9hLpSpPIA39Vp9"
+  },
+  {
+    "rank": 391,
+    "title": "Kaleidoscope",
+    "artist": "Kelis",
+    "year": "1999",
+    "genre": "",
+    "spotifyId": "2QFua4q4idl0jgRavneYZ9"
+  },
+  {
+    "rank": 392,
+    "title": "Proud Mary: The Best of Ike and Tina Turner",
+    "artist": "Ike & Tina Turner",
+    "year": "1991",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "2UCdfQEDgzWtbzpaD4Mo47"
+  },
+  {
+    "rank": 393,
+    "title": "1989",
+    "artist": "Taylor Swift",
+    "year": "2014",
+    "genre": "",
+    "spotifyId": "2QJmrSgbdM35R67eoGQo4j"
+  },
+  {
+    "rank": 394,
+    "title": "Diana",
+    "artist": "Diana Ross",
+    "year": "1980",
+    "genre": "Funk/Disco",
+    "spotifyId": "3zgDLoVcpVGfFbDZJf3uHI"
+  },
+  {
+    "rank": 395,
+    "title": "Black Messiah",
+    "artist": "D'Angelo",
+    "year": "2014",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "5Hfbag0SsHxafx1SySFSX6"
+  },
+  {
+    "rank": 396,
+    "title": "Something / Anything?",
+    "artist": "Todd Rundgren",
+    "year": "1972",
+    "genre": "",
+    "spotifyId": "3fRCOoTbBsOITBWlCRCJQr"
+  },
+  {
+    "rank": 397,
+    "title": "When We All Fall Asleep Where Do We Go?",
+    "artist": "Billie EIlish",
+    "year": "2019",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "0S0KGZnfBGSIssfF54WSJh"
+  },
+  {
+    "rank": 398,
+    "title": "The Raincoats",
+    "artist": "The Raincoats",
+    "year": "1979",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "190Tx9jPHndq0qUlq79BJJ"
+  },
+  {
+    "rank": 399,
+    "title": "Smile",
+    "artist": "Brian Wilson",
+    "year": "2004",
+    "genre": "",
+    "spotifyId": "4Uc6YCjpfyjj02rZfg2EUv"
+  },
+  {
+    "rank": 400,
+    "title": "Beauty and the Beat",
+    "artist": "The Go-Go's",
+    "year": "1981",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "1L4HE00En7eNK74voVZums"
+  },
+  {
+    "rank": 401,
+    "title": "Blondie",
+    "artist": "Blondie",
+    "year": "1977",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "54V45InMvJ6uVtRtO6h1Co"
+  },
+  {
+    "rank": 402,
+    "title": "Expensive Shit",
+    "artist": "Fela Kuti",
+    "year": "1975",
+    "genre": "Afrobeat",
+    "spotifyId": "6zZXBV5eC1oISyUGZFfthw"
+  },
+  {
+    "rank": 403,
+    "title": "Supreme Clientele",
+    "artist": "Ghostface Killah",
+    "year": "2000",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "7eaQqVyq6xzAVgsxSzSP83"
+  },
+  {
+    "rank": 404,
+    "title": "Rapture",
+    "artist": "Anita Baker",
+    "year": "1986",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": null
+  },
+  {
+    "rank": 405,
+    "title": "Nuggets: Original Artyfacts From the First Psychedelic Era, 1965-1968",
+    "artist": "Various Artists",
+    "year": "1998",
+    "genre": "",
+    "spotifyId": null
+  },
+  {
+    "rank": 406,
+    "title": "69 Love Songs",
+    "artist": "The Magnetic Fields",
+    "year": "1999",
+    "genre": "",
+    "spotifyId": "2GuROKcqyHdpIDcgxml1C7"
+  },
+  {
+    "rank": 407,
+    "title": "Everybody Knows This Is Nowhere",
+    "artist": "Neil Young",
+    "year": "1969",
+    "genre": "",
+    "spotifyId": null
+  },
+  {
+    "rank": 408,
+    "title": "Ace of Spades",
+    "artist": "Motörhead",
+    "year": "1980",
+    "genre": "Hard Rock/Metal",
+    "spotifyId": "1LORPYoTiPGpJC37GqYSvC"
+  },
+  {
+    "rank": 409,
+    "title": "Workingman's Dead",
+    "artist": "Grateful Dead",
+    "year": "1970",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "4jxokHekH1qSad1DcC82ku"
+  },
+  {
+    "rank": 410,
+    "title": "Wild Honey",
+    "artist": "The Beach Boys",
+    "year": "1967",
+    "genre": "",
+    "spotifyId": "01uTaEF0YlcBgNwaSS9iIl"
+  },
+  {
+    "rank": 411,
+    "title": "\"Love and Theft\"",
+    "artist": "Bob Dylan",
+    "year": "2001",
+    "genre": "Singer-Songwriter/Heartland Rock",
+    "spotifyId": "4BcfuxQ4EO07Y53yr6YhAJ"
+  },
+  {
+    "rank": 412,
+    "title": "Going to a Go-Go",
+    "artist": "Smokey Robinson & the Miracles",
+    "year": "1966",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "2NT1Pc0MXlXORHLBkHyKQW"
+  },
+  {
+    "rank": 413,
+    "title": "Cosmo's Factory",
+    "artist": "Creedence Clearwater Revival",
+    "year": "1970",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "5w2X5ZmdE4u0XGkOU7BiLG"
+  },
+  {
+    "rank": 414,
+    "title": "Risque",
+    "artist": "Chic",
+    "year": "1979",
+    "genre": "Funk/Disco",
+    "spotifyId": "7rAk4WPpYlYr0fElVfXTOF"
+  },
+  {
+    "rank": 415,
+    "title": "Look-Ka Py Py",
+    "artist": "The Meters",
+    "year": "1970",
+    "genre": "Funk/Disco",
+    "spotifyId": "6mGpQtwteyjKS4Up9tXuND"
+  },
+  {
+    "rank": 416,
+    "title": "Things Fall Apart",
+    "artist": "The Roots",
+    "year": "1999",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "0qbl8aNaCUOvX8HGsZYLfh"
+  },
+  {
+    "rank": 417,
+    "title": "The Shape of Jazz to Come",
+    "artist": "Ornette Coleman",
+    "year": "1959",
+    "genre": "Big Band/Jazz",
+    "spotifyId": "2iPH3iUmpa9ufIpwY76keF"
+  },
+  {
+    "rank": 418,
+    "title": "Brothers in Arms",
+    "artist": "Dire Straits",
+    "year": "1985",
+    "genre": "Singer-Songwriter/Heartland Rock",
+    "spotifyId": "7jvcSnCnugLcisBCNBm60s"
+  },
+  {
+    "rank": 419,
+    "title": "Chief",
+    "artist": "Eric Church",
+    "year": "2011",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "5dtw6CoMhbrSj01YUvdQOF"
+  },
+  {
+    "rank": 420,
+    "title": "That's the Way of the World",
+    "artist": "Earth, Wind & Fire",
+    "year": "1975",
+    "genre": "Funk/Disco",
+    "spotifyId": "5tXZfxvr2VaWibD74nw8VL"
+  },
+  {
+    "rank": 421,
+    "title": "Arular",
+    "artist": "M.I.A.",
+    "year": "2005",
+    "genre": "Electronic",
+    "spotifyId": "7CzEknt9gJwe0QC89ir1JX"
+  },
+  {
+    "rank": 422,
+    "title": "Let's Get It On",
+    "artist": "Marvin Gaye",
+    "year": "1973",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "1oIICL75sMuInkEhX8jj3b"
+  },
+  {
+    "rank": 423,
+    "title": "I Can Hear the Heart Beating as One",
+    "artist": "Yo La Tengo",
+    "year": "1997",
+    "genre": "",
+    "spotifyId": "3V18DIKvRuwdxc2LE4wuac"
+  },
+  {
+    "rank": 424,
+    "title": "Odelay",
+    "artist": "Beck",
+    "year": "1996",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "1Pus5h1qGedCn4CtOuPVtp"
+  },
+  {
+    "rank": 425,
+    "title": "Paul Simon",
+    "artist": "Paul Simon",
+    "year": "1972",
+    "genre": "",
+    "spotifyId": "7npBPiCHjPj8PVIGPuHXep"
+  },
+  {
+    "rank": 426,
+    "title": "Lucinda Williams",
+    "artist": "Lucinda Williams",
+    "year": "1988",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "63498KErJdRts4KWrgv2dT"
+  },
+  {
+    "rank": 427,
+    "title": "Call Me",
+    "artist": "Al Green",
+    "year": "1973",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "1hryVGXoRLV9WAhO97xEDJ"
+  },
+  {
+    "rank": 428,
+    "title": "New Day Rising",
+    "artist": "Hüsker Dü",
+    "year": "1985",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "2eOu9QDLP2MoO04ZtII2Vm"
+  },
+  {
+    "rank": 429,
+    "title": "Reach Out",
+    "artist": "Four Tops",
+    "year": "1967",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "4Jw0RycAqlXeAoymbc0CYp"
+  },
+  {
+    "rank": 430,
+    "title": "My Aim Is True",
+    "artist": "Elvis Costello",
+    "year": "1977",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "1aucGNKimhgARC7iO2xLt2"
+  },
+  {
+    "rank": 431,
+    "title": "How Will the Wolf Survive?",
+    "artist": "Los Lobos",
+    "year": "1984",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "5dl01XDIMXrmjJ22obqfhQ"
+  },
+  {
+    "rank": 432,
+    "title": "Confessions",
+    "artist": "Usher",
+    "year": "2004",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "1RM6MGv6bcl6NrAG8PGoZk"
+  },
+  {
+    "rank": 433,
+    "title": "Sound of Silver",
+    "artist": "LCD Soundsystem",
+    "year": "2007",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "1R8kkopLT4IAxzMMkjic6X"
+  },
+  {
+    "rank": 434,
+    "title": "Crooked Rain Crooked Rain",
+    "artist": "Pavement",
+    "year": "1994",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "1XFNz6KIvLyIsLFOiLRKqP"
+  },
+  {
+    "rank": 435,
+    "title": "Actually",
+    "artist": "Pet Shop Boys",
+    "year": "1987",
+    "genre": "Electronic",
+    "spotifyId": "0p5QwhEke5P9mFY4CY9u4j"
+  },
+  {
+    "rank": 436,
+    "title": "All Eyez on Me",
+    "artist": "2Pac",
+    "year": "1996",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "78iX7tMceN0FsnmabAtlOC"
+  },
+  {
+    "rank": 437,
+    "title": "Screamadelica",
+    "artist": "Primal Scream",
+    "year": "1991",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "4TECsw2dFHZ1ULrT7OA3OL"
+  },
+  {
+    "rank": 438,
+    "title": "Parklife",
+    "artist": "Blur",
+    "year": "1994",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "0YS25Dr3hMtMFlVTfuvzl4"
+  },
+  {
+    "rank": 439,
+    "title": "Sex Machine",
+    "artist": "James Brown",
+    "year": "1970",
+    "genre": "Funk/Disco",
+    "spotifyId": "3CVie3TkZ0VHgT6mlwy7cp"
+  },
+  {
+    "rank": 440,
+    "title": "Coal Miner's Daughter",
+    "artist": "Loretta Lynn",
+    "year": "1971",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "2SayIIdZkrtb9I4BbdnyOr"
+  },
+  {
+    "rank": 441,
+    "title": "Blackout",
+    "artist": "Britney Spears",
+    "year": "2007",
+    "genre": "",
+    "spotifyId": "1ePkYcH5ZQCb1b4tQeiEDj"
+  },
+  {
+    "rank": 442,
+    "title": "Beauty Behind the Madness",
+    "artist": "The Weeknd",
+    "year": "2015",
+    "genre": "",
+    "spotifyId": "0P3oVJBFOv3TDXlYRhGL7s"
+  },
+  {
+    "rank": 443,
+    "title": "Scary Monsters",
+    "artist": "David Bowie",
+    "year": "1980",
+    "genre": "",
+    "spotifyId": "5fxvWHvIDPIALfTfRiwyB0"
+  },
+  {
+    "rank": 444,
+    "title": "Extraordinary Machine",
+    "artist": "Fiona Apple",
+    "year": "2005",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "1z0O8lKuQRs974S8wcRiAs"
+  },
+  {
+    "rank": 445,
+    "title": "Close to the Edge",
+    "artist": "Yes",
+    "year": "1972",
+    "genre": "",
+    "spotifyId": "252LyflX4wUeISSzgL392F"
+  },
+  {
+    "rank": 446,
+    "title": "Journey in Satchidanada",
+    "artist": "Alice Coltrane",
+    "year": "1971",
+    "genre": "Big Band/Jazz",
+    "spotifyId": "6zV55F6W8kh1qe8LHhqRbz"
+  },
+  {
+    "rank": 447,
+    "title": "X 100pre",
+    "artist": "Bad Bunny",
+    "year": "2018",
+    "genre": "Latin",
+    "spotifyId": "7CjJb2mikwAWA1V6kewFBF"
+  },
+  {
+    "rank": 448,
+    "title": "Complete & Unbelievable: The Otis Redding Dictionary of Soul",
+    "artist": "Otis Redding",
+    "year": "1966",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "0WfED1nqBzTMxv0NvnUNjf"
+  },
+  {
+    "rank": 449,
+    "title": "Elephant",
+    "artist": "The White Stripes",
+    "year": "2003",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "6D9urpsOWWKtYvF6PaorGE"
+  },
+  {
+    "rank": 450,
+    "title": "Ram",
+    "artist": "Paul McCartney",
+    "year": "1971",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "4ZLVPyXVXeMbnxyhxvsF7m"
+  },
+  {
+    "rank": 451,
+    "title": "First Take",
+    "artist": "Roberta Flack",
+    "year": "1969",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "2ARWEOvaUgm4FSj25MpY6F"
+  },
+  {
+    "rank": 452,
+    "title": "Anthology",
+    "artist": "The Supremes",
+    "year": "2001",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": null
+  },
+  {
+    "rank": 453,
+    "title": "Pretty Hate Machine",
+    "artist": "Nine Inch Nails",
+    "year": "1989",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "3umFHeEpc4yLXtrRcv9gLN"
+  },
+  {
+    "rank": 454,
+    "title": "Ege Bamyasi",
+    "artist": "Can",
+    "year": "1972",
+    "genre": "",
+    "spotifyId": "3Qa2CdymyGvXkqoqIZykmT"
+  },
+  {
+    "rank": 455,
+    "title": "Bo Diddley / Go Bo Diddley",
+    "artist": "Bo Diddley",
+    "year": "1955",
+    "genre": "Rock n' Roll/Rhythm & Blues",
+    "spotifyId": "1cbtDEwxCjMhglb49OgNBR"
+  },
+  {
+    "rank": 456,
+    "title": "Greatest Hits",
+    "artist": "Al Green",
+    "year": "1975",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "6W0V8B0fJItvOwC8v114rZ"
+  },
+  {
+    "rank": 457,
+    "title": "I Do Not Want What I Haven't Got",
+    "artist": "Sinead O'Connor",
+    "year": "1989",
+    "genre": "",
+    "spotifyId": "0fV9DAddjwNZcmCP1Q8b01"
+  },
+  {
+    "rank": 458,
+    "title": "Southeastern",
+    "artist": "Jason Isbell",
+    "year": "2013",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "1bg476ZQn7hmcXaU05SHV4"
+  },
+  {
+    "rank": 459,
+    "title": "Man on the Moon: The End of the Day",
+    "artist": "Kid Cudi",
+    "year": "2009",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "2ydhEMN7Cwl2Zjta7yqIgE"
+  },
+  {
+    "rank": 460,
+    "title": "Melodrama",
+    "artist": "Lorde",
+    "year": "2017",
+    "genre": "",
+    "spotifyId": "2B87zXm9bOWvAJdkJBTpzF"
+  },
+  {
+    "rank": 461,
+    "title": "For Emma, Forever Ago",
+    "artist": "Bon Iver",
+    "year": "2008",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "7EJ0OT5ZqybXxcYRa6mccM"
+  },
+  {
+    "rank": 462,
+    "title": "The Gilded Palace of Sin",
+    "artist": "The Flying Burrito Brothers",
+    "year": "1969",
+    "genre": "",
+    "spotifyId": "6VWKy5o2OcdeWa7yolazjU"
+  },
+  {
+    "rank": 463,
+    "title": "Eli & the 13th Confession",
+    "artist": "Laura Nyro",
+    "year": "1968",
+    "genre": "",
+    "spotifyId": "533zqKatpy90jse2K5IaiQ"
+  },
+  {
+    "rank": 464,
+    "title": "3 + 3",
+    "artist": "The Isley Brothers",
+    "year": "1973",
+    "genre": "Funk/Disco",
+    "spotifyId": "27eI33obJuyKebMTxAJJam"
+  },
+  {
+    "rank": 465,
+    "title": "Best of the Classic Years",
+    "artist": "King Sunny Ade",
+    "year": "2003",
+    "genre": "Afrobeat",
+    "spotifyId": "6Y5SoiYENbNuTBc6mTUKG9"
+  },
+  {
+    "rank": 466,
+    "title": "The Beach Boys Today!",
+    "artist": "The Beach Boys",
+    "year": "1965",
+    "genre": "",
+    "spotifyId": "1xPtXzS5yCbDAqC7pxRCaF"
+  },
+  {
+    "rank": 467,
+    "title": "BLACKsummers'night",
+    "artist": "Maxwell",
+    "year": "2009",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "1cXFSOdjxmS13cOTtnNQAo"
+  },
+  {
+    "rank": 468,
+    "title": "Some Girls",
+    "artist": "Rolling Stones",
+    "year": "1978",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "1Jv2AqzhgsduUik2p4k3cS"
+  },
+  {
+    "rank": 469,
+    "title": "Clandestino",
+    "artist": "Manu Chao",
+    "year": "1998",
+    "genre": "Latin",
+    "spotifyId": "3xoAUqjKs7Ps7wR26VAMbq"
+  },
+  {
+    "rank": 470,
+    "title": "400 Degreez",
+    "artist": "Juvenile",
+    "year": "1998",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "6wpqS71CJr3I0dLguYiZdJ"
+  },
+  {
+    "rank": 471,
+    "title": "Surrealistic Pillow",
+    "artist": "Jefferson Airplane",
+    "year": "1967",
+    "genre": "",
+    "spotifyId": "6lPb7Eoon6QPbscWbMsk6a"
+  },
+  {
+    "rank": 472,
+    "title": "Ctrl",
+    "artist": "SZA",
+    "year": "2017",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "6OgQ8QxV9rrdtmRmzGvwiT"
+  },
+  {
+    "rank": 473,
+    "title": "Barrio Fino",
+    "artist": "Daddy Yankee",
+    "year": "2004",
+    "genre": "Latin",
+    "spotifyId": "4pLuE50wL9T26lSv42X0J2"
+  },
+  {
+    "rank": 474,
+    "title": "#1 Record",
+    "artist": "Big Star",
+    "year": "1972",
+    "genre": "Singer-Songwriter/Heartland Rock",
+    "spotifyId": "1BumwwIEw1EC3xAHyf1ive"
+  },
+  {
+    "rank": 475,
+    "title": "Sheryl Crow",
+    "artist": "Sheryl Crow",
+    "year": "1996",
+    "genre": "",
+    "spotifyId": "3w7TTi80vZApF0rQE5DMYb"
+  },
+  {
+    "rank": 476,
+    "title": "Kimono My House",
+    "artist": "Sparks",
+    "year": "1974",
+    "genre": "",
+    "spotifyId": "7KOmuu3cbJQEQYGt3XmLmY"
+  },
+  {
+    "rank": 477,
+    "title": "Moanin' in the Moonlight",
+    "artist": "Howlin' Wolf",
+    "year": "1959",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "76MT4lqzC1oSvSYnHHjMam"
+  },
+  {
+    "rank": 478,
+    "title": "Something Else by The Kinks",
+    "artist": "The Kinks",
+    "year": "1967",
+    "genre": "",
+    "spotifyId": "3n0mKh1yuR5QjX6Vm0GKj2"
+  },
+  {
+    "rank": 479,
+    "title": "Amor Prohibido",
+    "artist": "Selena",
+    "year": "1994",
+    "genre": "Latin",
+    "spotifyId": "6iv9WTw1nhNxSsgKaxMp4E"
+  },
+  {
+    "rank": 480,
+    "title": "The Weight of These Wings",
+    "artist": "Miranda Lambert",
+    "year": "2016",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "563h536tB6n8Dn62jr4RZG"
+  },
+  {
+    "rank": 481,
+    "title": "If You're Feeling Sinister",
+    "artist": "Belle & Sebastian",
+    "year": "1996",
+    "genre": "",
+    "spotifyId": "3e9VtbXnl6tqrFKrnNyxaI"
+  },
+  {
+    "rank": 482,
+    "title": "Bizarre Ride II the Pharcyde",
+    "artist": "The Pharcyde",
+    "year": "1992",
+    "genre": "Hip-Hop/Rap",
+    "spotifyId": "48kU5gP41TqZEw32Cwhsna"
+  },
+  {
+    "rank": 483,
+    "title": "The Anthology",
+    "artist": "Muddy Waters",
+    "year": "2001",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": null
+  },
+  {
+    "rank": 484,
+    "title": "Born This Way",
+    "artist": "Lady Gaga",
+    "year": "2011",
+    "genre": "Electronic",
+    "spotifyId": "2KkMVsxymoNR7hRmBcMttd"
+  },
+  {
+    "rank": 485,
+    "title": "I Want to See the Bright Lights Tonight",
+    "artist": "Richard & Linda Thompson",
+    "year": "1974",
+    "genre": "",
+    "spotifyId": "1K1Qdd60pW48wEgWGQLeRt"
+  },
+  {
+    "rank": 486,
+    "title": "Continuum",
+    "artist": "John Mayer",
+    "year": "2006",
+    "genre": "Blues/Blues Rock",
+    "spotifyId": "1Xsprdt1q9rOzTic7b9zYM"
+  },
+  {
+    "rank": 487,
+    "title": "Damaged",
+    "artist": "Black Flag",
+    "year": "1981",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "34aFnrFRBlErcbU6moRZR3"
+  },
+  {
+    "rank": 488,
+    "title": "The Stooges",
+    "artist": "The Stooges",
+    "year": "1969",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "0Z1Y5L90NjqUD351YUQWdA"
+  },
+  {
+    "rank": 489,
+    "title": "Back to Mono (1958-1969)",
+    "artist": "Phil Spector",
+    "year": "1991",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": null
+  },
+  {
+    "rank": 490,
+    "title": "Heart Like a Wheel",
+    "artist": "Linda Ronstadt",
+    "year": "1975",
+    "genre": "",
+    "spotifyId": "7upKDUGJUjsvfIe6vuVB0b"
+  },
+  {
+    "rank": 491,
+    "title": "Fine Line",
+    "artist": "Harry Styles",
+    "year": "2019",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "7xV2TzoaVc0ycW7fwBwAml"
+  },
+  {
+    "rank": 492,
+    "title": "Nick of Time",
+    "artist": "Bonnie Raitt",
+    "year": "1989",
+    "genre": "Country/Folk/Country Rock/Folk Rock",
+    "spotifyId": "6wxpS5o0ty5CLqyH5fIRln"
+  },
+  {
+    "rank": 493,
+    "title": "Here, My Dear",
+    "artist": "Marvin Gaye",
+    "year": "1978",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "1iVf41qWHZsAk9DwY43WnV"
+  },
+  {
+    "rank": 494,
+    "title": "Presenting the Fabulous Ronettes Featuring Veronica",
+    "artist": "The Ronettes",
+    "year": "1964",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "0CoNLgOwcZGBUSwd9fAZuy"
+  },
+  {
+    "rank": 495,
+    "title": "II",
+    "artist": "Boyz II Men",
+    "year": "1991",
+    "genre": "Soul/Gospel/R&B",
+    "spotifyId": "1IWhZEOwEoXbOB4a40XaR3"
+  },
+  {
+    "rank": 496,
+    "title": "Donde Estan Los Ladrones",
+    "artist": "Shakira",
+    "year": "1998",
+    "genre": "Latin",
+    "spotifyId": "5hcKSTqKOLuzJgYIQileAe"
+  },
+  {
+    "rank": 497,
+    "title": "The Indestructible Beat of Soweto",
+    "artist": "Various Artists",
+    "year": "1985",
+    "genre": "",
+    "spotifyId": "1DIr8JMRBnm1cZMYIGKb8t"
+  },
+  {
+    "rank": 498,
+    "title": "Suicide",
+    "artist": "Suicide",
+    "year": "1977",
+    "genre": "Punk/Post-Punk/New Wave/Power Pop",
+    "spotifyId": "46kw5FsFdJhNRL8wfHM9Bp"
+  },
+  {
+    "rank": 499,
+    "title": "Ask Rufus",
+    "artist": "Rufus",
+    "year": "1977",
+    "genre": "Funk/Disco",
+    "spotifyId": "3ZJJdnvxztzpOvwvzUzUxC"
+  },
+  {
+    "rank": 500,
+    "title": "Funeral",
+    "artist": "Arcade Fire",
+    "year": "2004",
+    "genre": "Indie/Alternative Rock",
+    "spotifyId": "6ZB8qaR9JNuS0Q0bG1nbcH"
+  }
+]

@@ -1,8 +1,8 @@
-const CACHE_NAME = 'side-two-v27'
+const CACHE_NAME = 'side-two-v28'
 const IMAGE_CACHE = 'side-two-images-v1'
 const API_CACHE = 'side-two-api-v1'
 const MAX_IMAGE_ENTRIES = 120
-const DATA_PATHS = new Set(['/catalog.json', '/schedule.json'])
+const DATA_PATHS = new Set(['/catalog.json', '/schedule.json', '/best.json'])
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -18,6 +18,7 @@ const APP_SHELL = [
   '/logo.svg',
   '/catalog.json',
   '/schedule.json',
+  '/best.json',
 ]
 
 async function cacheAppShell() {

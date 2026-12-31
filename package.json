@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "update-catalog": "node scripts/update-catalog.mjs"
+    "update-catalog": "node scripts/update-catalog.mjs",
+    "update-best": "node scripts/update-best.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Side Two",
   "short_name": "Side Two",
-  "description": "Satu album atau EP dari berbagai genre setiap hari. Buka di Spotify.",
+  "description": "Rekomendasi album sesuai selera dan 500 album terbaik yang pernah ada. Buka di Spotify.",
   "lang": "id",
   "dir": "ltr",
   "start_url": "/",
@@ -41,8 +41,8 @@
   ],
   "shortcuts": [
     {
-      "name": "Album hari ini",
-      "short_name": "Hari ini",
+      "name": "Untukmu",
+      "short_name": "Untukmu",
       "url": "/",
       "icons": [
         {

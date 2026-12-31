@@ -25,6 +25,7 @@ export type CatalogEntry = {
   genres: string[]
   nbTracks?: number | null
   duration?: number | null
+  spotifyUrl?: string | null
 }
 
 export type CatalogData = {
@@ -57,14 +58,14 @@ export function catalogToAlbum(entry: CatalogEntry): CatalogAlbum {
   const query = [entry.title, entry.artist].filter(Boolean).join(' ')
   return {
     id: entry.id,
-    deezerId: entry.deezerId,
+    deezerId: entry.deezerId || null,
     title: entry.title,
     artists: [entry.artist],
     year: entry.year,
     genre: entry.genres[0] ?? null,
     kind: entry.kind,
     coverUrl: entry.coverUrl,
-    spotifyUrl: `https://open.spotify.com/search/${encodeURIComponent(query)}`,
+    spotifyUrl: entry.spotifyUrl ?? `https://open.spotify.com/search/${encodeURIComponent(query)}`,
     spotifyId: null,
     releaseDate: null,
   }

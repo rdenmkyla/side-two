@@ -1,29 +1,31 @@
 # Side Two — PRD
 
 ## Ringkasan
-Side Two adalah PWA **album generator** sederhana: buka aplikasi, dapat satu album atau EP hari ini, lalu buka di Spotify. Katalog gabungan album & EP dari Deezer, ditambah otomatis setiap minggu lewat skrip katalog.
+Side Two adalah PWA rekomendasi album: buka aplikasi, pilih musik yang kamu dengar (genre, artis, suka/tidak suka), lalu dapatkan rekomendasi album yang makin pas dari waktu ke waktu. Ada juga daftar 500 album terbaik yang pernah ada (Rolling Stone 500 Greatest Albums of All Time, 2020) yang bisa diurutkan sesuai selera.
 
 ## Layar
-- **Beranda** (`/`): satu layar tanpa scroll.
-  1. Logo dan tanggal.
-  2. Cover besar.
-  3. Judul, artis, tahun, Album atau EP, genre.
-  4. Satu kalimat alasan dari data katalog (tahun, genre, jumlah lagu, durasi).
-  5. Tombol utama **Buka Spotify**.
-  6. Tombol kedua **Lewati** (memilih acak, tidak mengubah album hari ini).
-  7. Ikon **Sebelumnya**.
-- **Filter**: Semua, Album, EP; pilihan diingat di `localStorage`.
-- **Riwayat 7 hari**: panel bawah berisi album harian yang tampil selama 7 hari terakhir.
-- Semua alamat lama diarahkan ke `/`.
+- **Untukmu** (`/`):
+  - Onboarding pertama kali: pilih genre dan artis yang kamu dengar (atau lewati untuk melihat album terbaik dulu).
+  - Daftar rekomendasi: cover, judul, artis, tahun, Album/EP, genre, satu kalimat alasan (dari selera + peringkat terbaik), dan tombol Suka, Tidak suka, Sembunyi.
+  - Detail album (bottom sheet): cover besar, info, alasan, Buka Spotify, Suka/Tidak suka.
+- **Terbaik** (`/terbaik`):
+  - 500 album terbaik Rolling Stone (2020) dalam grid 2 kolom dengan peringkat.
+  - Diurutkan sesuai selera (skor kecocokan) atau sesuai peringkat; tampil 60 per halaman dengan tombol Tampilkan 60 lagi.
+- **Selera** (`/kamu`):
+  - Atur genre dan artis yang kamu dengar.
+  - Daftar album yang kamu suka (bisa dihapus), reset selera.
+- Navigasi bawah tiga tab: Untukmu, Terbaik, Selera. Alamat lama diarahkan ke `/`.
 
-## Data
-- `public/catalog.json`: katalog 4.225 album & EP Deezer per genre; tiap entri punya `id`, `deezerId`, `title`, `artist`, `year`, `kind`, `coverUrl`, `genres`, `nbTracks`, `duration`. ID lama tidak berubah dan entri lama tidak dihapus.
-- `public/schedule.json`: jadwal album harian 60 hari ke depan; tanggal yang sudah terjadwal tidak berubah. Tidak ada album berulang dalam 365 hari; genre diselingi.
-- `localStorage`: data lama (`side-two:v2`, `side-two:v1`, `side-two:saved-items`) tidak dihapus; tetap dimigrasikan idempoten ke `side-two:v2`. Kunci baru `side-two:filter` menyimpan pilihan filter.
-- `sessionStorage`: riwayat tombol Sebelumnya/Lewati pada hari yang sama.
+## Data & Personalisasi
+- `public/catalog.json`: katalog album & EP Deezer per 40 genre (4.225 entri saat rilis; year, kind, nbTracks, duration).
+- `public/best.json`: 500 album terbaik dari Rolling Stone 500 Greatest Albums of All Time (2020), dengan cover, genre, tautan Spotify album, dan peringkat.
+- `localStorage` `side-two:profile`: `{ onboarded, genres: string[], artists: string[], liked: string[], disliked: string[], skipped: string[] }`. Data lama (`side-two:v2`, `side-two:v1`, `side-two:saved-items`) tidak dihapus dan tetap dimigrasikan idempoten.
+- Rekomendasi: skor dari bobot genre/artis yang dipilih + album yang disukai/tidak disukai + boost album terbaik; album yang sudah disukai, tidak disukai, atau disembunyikan tidak muncul lagi. Alasan selalu menyebut fakta dari data (nama artis/genre yang cocok, peringkat terbaik).
 
 ## Teknis
 - Vite + React 19 + TypeScript, deploy Vercel. Tanpa login, server baru, atau database.
-- Aplikasi membaca `catalog.json` dan `schedule.json` dari jaringan dulu, jatuh ke cache service worker saat offline. Jika jadwal tidak tersedia, pilihan harian dibuat deterministik dari tanggal lokal.
-- `scripts/update-catalog.mjs` memperbarui katalog dari API publik Deezer (chart per genre, rilis baru, album artis yang sudah ada) dan membuat jadwal harian. Dijalankan otomatis oleh GitHub Actions tiap Senin dan bisa manual.
-- Tidak memakai Spotify API/login; tautan Spotify memakai halaman pencarian Spotify.
+- Data diambil dari jaringan dulu dengan cache cadangan di service worker (`catalog.json`, `schedule.json`, `best.json`).
+- `scripts/update-catalog.mjs`: memperbarui katalog dari API publik Deezer (chart per genre, rilis baru, album artis yang sudah ada) dan membuat `schedule.json` 60 hari.
+- `scripts/update-best.mjs`: melengkapi metadata 500 album terbaik (cover, Spotify, genre) dari katalog + Deezer; sumber peringkat di `scripts/best-source.json`.
+- GitHub Actions tiap Senin dan manual menjalankan kedua skrip; commit hanya jika data berubah.
+- Tidak memakai Spotify API/login; tautan Spotify memakai album Spotify atau halaman pencarian Spotify.

@@ -3,27 +3,53 @@ import { ToastHost } from './components/ToastHost'
 import { migrateLegacy } from './lib/storage'
 import { showToast } from './lib/toast'
 import { HomePage } from './pages/HomePage'
+import { haptic } from './lib/toast'
 
-function normalizePath(): string {
-  if (window.location.pathname !== '/') {
-    window.history.replaceState({}, '', '/')
-  }
+type Tab = 'for-you' | 'best' | 'profile'
+
+const PATH_FOR_TAB: Record<Tab, string> = {
+  'for-you': '/',
+  best: '/terbaik',
+  profile: '/kamu',
+}
+
+const TAB_FOR_PATH: Record<string, Tab> = {
+  '/': 'for-you',
+  '/terbaik': 'best',
+  '/kamu': 'profile',
+}
+
+const PAGE_TITLES: Record<Tab, string> = {
+  'for-you': 'Untukmu — Side Two',
+  best: '500 Album Terbaik — Side Two',
+  profile: 'Selera — Side Two',
+}
+
+function currentPath(): string {
+  const path = window.location.pathname
+  if (TAB_FOR_PATH[path]) return path
+  window.history.replaceState({}, '', '/')
   return '/'
 }
 
 export default function App() {
+  const [path, setPath] = useState(() => currentPath())
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
   const [updateReady, setUpdateReady] = useState(false)
 
   useEffect(() => {
-    normalizePath()
     migrateLegacy()
-    document.title = 'Side Two — Album hari ini'
   }, [])
 
   useEffect(() => {
     const handlePopState = () => {
-      normalizePath()
+      const next = window.location.pathname
+      if (TAB_FOR_PATH[next]) {
+        setPath(next)
+      } else {
+        window.history.replaceState({}, '', '/')
+        setPath('/')
+      }
     }
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
@@ -115,8 +141,24 @@ export default function App() {
       .catch(reload)
   }, [])
 
+  const active = TAB_FOR_PATH[path] ?? 'for-you'
+
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) meta.setAttribute('content', '#f7f5f0')
+    document.title = PAGE_TITLES[active]
+  }, [active])
+
+  const navigate = useCallback((tab: Tab) => {
+    const next = PATH_FOR_TAB[tab]
+    if (window.location.pathname !== next) window.history.pushState({}, '', next)
+    setPath(next)
+    window.scrollTo({ top: 0 })
+    haptic(6)
+  }, [])
+
   return (
-    <div className="app-shell" data-page="home">
+    <div className="app-shell" data-page={active}>
       {updateReady && (
         <div className="update-banner" role="status">
           <span>Versi baru tersedia</span>
@@ -127,10 +169,10 @@ export default function App() {
       )}
       {!online && (
         <div className="offline-banner" role="status">
-          Kamu sedang offline. Album yang tersimpan tetap bisa dibuka.
+          Kamu sedang offline. Katalog tersimpan tetap bisa dibuka.
         </div>
       )}
-      <HomePage />
+      <HomePage tab={active} onTab={navigate} />
       <ToastHost />
     </div>
   )
