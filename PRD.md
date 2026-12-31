@@ -30,4 +30,4 @@ Side Two adalah PWA album/EP generator pribadi: satu album untuk hari ini + hala
 ## Teknis
 - Vite + React 19 + TypeScript, Vercel. Tema terang `#f7f5f0` / `#14233b` / aksen `#e3b866`, font Nunito, semua teks & tanggal English.
 - Proxy `netlify/functions/deezer.ts` (dev/preview via `vite.config.ts`, produksi `api/deezer.ts`).
-- Service worker `side-two-v35`; Today + Collection + data tetap jalan offline.
+- Service worker `side-two-v36`; Today + Collection + data tetap jalan offline.

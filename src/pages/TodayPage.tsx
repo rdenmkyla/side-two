@@ -50,10 +50,6 @@ export function TodayPage({
           <span>Genre</span>
           {genreCount > 0 ? <span className="tool-count">{genreCount}</span> : null}
         </button>
-        <button className="tool-btn prev-tool" type="button" onClick={onPrevious} disabled={!canPrevious}>
-          <IconArrowLeft size={15} />
-          <span>Previous</span>
-        </button>
       </div>
 
       {album ? (
@@ -78,7 +74,16 @@ export function TodayPage({
               Open in Spotify
               <IconArrowUpRight size={18} />
             </a>
-            <div className="secondary-actions">
+            <div className="secondary-actions" role="group" aria-label="Album actions">
+              <button
+                className="btn btn-secondary sec-btn"
+                type="button"
+                onClick={onPrevious}
+                disabled={!canPrevious}
+              >
+                <IconArrowLeft size={16} />
+                <span>Previous</span>
+              </button>
               <button className="btn btn-secondary sec-btn" type="button" onClick={onShuffle} disabled={!canShuffle}>
                 <IconShuffle size={16} />
                 <span>Shuffle</span>

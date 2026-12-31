@@ -23,4 +23,4 @@ npm.cmd run dev
 
 Perintah lain: `npm.cmd run build`, `npm.cmd run lint`, `npm.cmd run preview`.
 
-Service worker `public/sw.js` memakai cache `side-two-v35`. Push ke `main` deploy ke Vercel.
+Service worker `public/sw.js` memakai cache `side-two-v36`. Push ke `main` deploy ke Vercel.
