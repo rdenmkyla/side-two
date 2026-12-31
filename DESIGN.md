@@ -9,7 +9,7 @@ Bersih, tenang, mobile-first: satu album besar sebagai fokus utama per layar, ak
 - [Letterboxd](https://letterboxd.com) diary/collection: tab want/listened dan daftar personal; kita ambil pola koleksi dua tab, buang rating bintang/sosial.
 
 ## Signature
-- Kartu For You: cover persegi besar di tengah dengan bayangan tebal tiga lapis agar terasa berbobot, garis aksen emas tipis di bawah judul, tanpa tanggal dan tanpa dekorasi latar, tombol emas/navy, dan baris aksi 4 tombol ikon+label (Previous, Shuffle, Save, Listened).
+- Kartu For You: cover persegi besar di tengah tanpa shadow dan tanpa dekorasi latar, garis aksen emas tipis di bawah judul, tanpa tanggal, tombol emas/navy, dan baris aksi 4 tombol ikon+label (Previous, Shuffle, Save, Listened).
 
 ## Font
 - Nunito (lokal, weight 400-800) karena punya karakter bulat hangat dan sesuai identitas awal; satu keluarga saja.
@@ -34,7 +34,7 @@ Bersih, tenang, mobile-first: satu album besar sebagai fokus utama per layar, ak
 
 ## Layout
 - Mobile-first, lebar konten maks 440px di tengah; breakpoint 560px (sheet jadi center) dan 768px.
-- For You muat di 360x640 tanpa scroll: topbar 44px (logo kiri, Genre kanan atas), cover `min(70vw, calc(100dvh - 360px), 310px)` dengan bayangan tebal, garis aksen emas di bawah judul, tombol utama 50px, jarak tombol utama ke baris aksi 12px, aksi sekunder 56px dengan gap 8px, bottom nav 60px (label For You & Collection).
+- For You muat di 360x640 tanpa scroll di semua tinggi layar: topbar 44px (logo kiri, Genre kanan atas), cover `min(70vw, calc(100dvh - 398px), 310px)` tanpa shadow, garis aksen emas di bawah judul, tombol utama 50px, jarak tombol utama ke baris aksi 12px, aksi sekunder 56px dengan gap 8px, bottom nav 60px (label For You & Collection); `.today` memakai `overflow: hidden` (tidak bisa di-scroll/digeser).
 - Notifikasi update: pill navy di atas (fixed) dengan ikon, teks Update available, tombol emas Reload, dan tombol tutup 44px.
 - Collection: scroll vertikal, header + search + toolbar + tab + kartu list.
 

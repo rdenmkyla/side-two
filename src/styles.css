@@ -147,20 +147,19 @@ h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
 
 /* Today */
 .today {
-  --cover-size: min(70vw, calc(100dvh - 360px), 310px);
+  --cover-size: min(70vw, calc(100dvh - 398px), 310px);
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  justify-content: safe center;
   gap: 10px;
   text-align: center;
-  overflow-y: auto;
+  overflow: hidden;
   animation: rise 300ms var(--ease) both;
 }
-.app-shell.is-offline .today { --cover-size: min(62vw, calc(100dvh - 415px), 270px); }
+.app-shell.is-offline .today { --cover-size: min(62vw, calc(100dvh - 434px), 270px); }
 .today-skeleton { overflow: hidden; }
 .title-rule { flex: none; width: 32px; height: 2px; margin: 3px 0 2px; border-radius: 999px; background: var(--gold); }
 .tool-btn {
@@ -181,10 +180,6 @@ h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
   border-radius: 20px;
   overflow: hidden;
   background: #ebe5d8;
-  box-shadow:
-    0 0 0 1px rgba(20, 35, 59, 0.06),
-    0 24px 48px rgba(20, 35, 59, 0.22),
-    0 12px 22px rgba(20, 35, 59, 0.14);
   animation: image-in 240ms ease both;
 }
 .cover { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -224,7 +219,6 @@ h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
 .today-skeleton { justify-content: center; }
 .cover-skeleton {
   position: relative; width: 100%; height: 100%; aspect-ratio: 1 / 1; border-radius: 20px;
-  box-shadow: 0 0 0 1px rgba(20, 35, 59, 0.06), 0 24px 48px rgba(20, 35, 59, 0.16);
 }
 .line-title { height: 28px; width: 66%; border-radius: 8px; }
 .line-artist { height: 18px; width: 40%; border-radius: 7px; }
@@ -389,10 +383,6 @@ h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
 @keyframes update-in { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
-@media (max-height: 560px) {
-  .today-shell { height: auto; overflow: visible; }
-  .today { --cover-size: min(48vw, 180px); justify-content: flex-start; padding-top: 8px; }
-}
 
 @media (min-width: 560px) {
   .sheet-backdrop { align-items: center; padding: 16px; }

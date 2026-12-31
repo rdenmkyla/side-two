@@ -34,7 +34,7 @@
 - Perubahan desain mengikuti `DESIGN.md`; teks UI/dates English.
 - Setelah perubahan: `npm.cmd run build`, `npm.cmd run lint`, tes alur utama di browser, lalu commit.
 
-## Handoff (sesi v20 - hapus Find similar, tombol koleksi 2 kolom, For You bersih)
-- Selesai: fitur Find similar dihapus total (`SimilarSheet.tsx`, `fetchSimilarAlbums`, cache similar, `IconSparkle`, CSS terkait; kunci `side-two:similar-cache` lama dibiarkan); aksi kartu koleksi disusun ulang jadi dua tombol seimbang **Move to ...** dan **Remove**; For You: badge Daily pick & dekorasi latar dihapus, cover diberi shadow tiga lapis, jarak tombol utama-aksi 12px & gap aksi 8px, garis emas di bawah judul; notifikasi update di atas (Reload + dismiss) tetap; label bottom nav For You; chip genre stabil; tanpa tanggal; SW `side-two-v42`.
+## Handoff (sesi v22 - For You tanpa shadow & tanpa scroll)
+- Selesai: shadow cover & skeleton di For You dihapus; scroll For You dihilangkan (`.today` overflow hidden, media short-height scroll dihapus, ukuran cover `min(70vw, calc(100dvh - 398px), 310px)`, offline `min(62vw, calc(100dvh - 434px), 270px)` agar konten tetap muat); garis emas di bawah judul, jarak tombol 12px/8px, notifikasi update di atas (Reload + dismiss), bottom nav For You, chip genre stabil, tanpa tanggal, Find similar sudah dihapus; SW `side-two-v43`.
 - Belum: tes di HP Android asli (instalasi PWA, tombol back perangkat, offline nyata); run manual GitHub Action.
-- Keputusan: tanggal tidak ditampilkan di UI; update tidak auto-skipWaiting agar user mendapat notifikasi dan memilih Reload; dekorasi latar cover dihapus, bobot visual cover didapat dari shadow; Find similar dihapus karena tidak dipakai.
+- Keputusan: tanggal tidak ditampilkan di UI; update tidak auto-skipWaiting agar user mendapat notifikasi dan memilih Reload; cover tanpa shadow/dekorasi latar; For You tidak boleh di-scroll/digeser.
