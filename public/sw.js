@@ -2,6 +2,7 @@ const CACHE_NAME = 'side-two-v26'
 const IMAGE_CACHE = 'side-two-images-v1'
 const API_CACHE = 'side-two-api-v1'
 const MAX_IMAGE_ENTRIES = 120
+const DATA_PATHS = new Set(['/catalog.json', '/schedule.json'])
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -16,14 +17,24 @@ const APP_SHELL = [
   '/icons/icon-maskable-512.png',
   '/logo.svg',
   '/catalog.json',
+  '/schedule.json',
 ]
 
+async function cacheAppShell() {
+  const cache = await caches.open(CACHE_NAME)
+  await cache.addAll(APP_SHELL)
+  try {
+    const response = await fetch('/index.html', { cache: 'no-store' })
+    const html = await response.text()
+    const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((match) => match[1])
+    if (assets.length > 0) await cache.addAll(assets)
+  } catch {
+    // Aset build akan di-cache saat runtime jika parsing gagal.
+  }
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL)),
-  )
+  event.waitUntil(cacheAppShell())
 })
 
 self.addEventListener('message', (event) => {
@@ -61,6 +72,26 @@ function isImageHost(hostname) {
   )
 }
 
+async function dataNetworkFirst(request) {
+  try {
+    const response = await fetch(request)
+    if (response.ok) {
+      const copy = response.clone()
+      caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
+      return response
+    }
+    const cached = await caches.match(request, { ignoreVary: true })
+    return cached || response
+  } catch {
+    const cached = await caches.match(request, { ignoreVary: true })
+    if (cached) return cached
+    return new Response(JSON.stringify({ error: 'OFFLINE' }), {
+      status: 503,
+      headers: { 'content-type': 'application/json; charset=utf-8' },
+    })
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request
   if (request.method !== 'GET') return
@@ -70,7 +101,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) {
     if (!isImageHost(url.hostname)) return
     event.respondWith(
-      caches.match(request).then((cached) => {
+      caches.match(request, { ignoreVary: true }).then((cached) => {
         if (cached) return cached
         return fetch(request)
           .then((response) => {
@@ -100,7 +131,7 @@ self.addEventListener('fetch', (event) => {
           return response
         })
         .catch(async () => {
-          const cached = await caches.match(request)
+          const cached = await caches.match(request, { ignoreVary: true })
           if (cached) return cached
           return new Response(JSON.stringify({ error: 'OFFLINE', message: 'Kamu sedang offline.' }), {
             status: 503,
@@ -108,6 +139,11 @@ self.addEventListener('fetch', (event) => {
           })
         }),
     )
+    return
+  }
+
+  if (DATA_PATHS.has(url.pathname)) {
+    event.respondWith(dataNetworkFirst(request))
     return
   }
 
@@ -121,13 +157,13 @@ self.addEventListener('fetch', (event) => {
           }
           return response
         })
-        .catch(async () => (await caches.match('/index.html')) || caches.match('/offline.html')),
+        .catch(async () => (await caches.match('/index.html', { ignoreVary: true })) || caches.match('/offline.html', { ignoreVary: true })),
     )
     return
   }
 
   event.respondWith(
-    caches.match(request).then((cached) => {
+    caches.match(request, { ignoreVary: true }).then((cached) => {
       if (cached) return cached
       return fetch(request).then((response) => {
         if (response.ok && response.type === 'basic') {
@@ -139,5 +175,3 @@ self.addEventListener('fetch', (event) => {
     }),
   )
 })
-
-

@@ -19,6 +19,7 @@ import {
   writeFilter,
   type AlbumFilter,
 } from '../lib/generator'
+import { loadSchedule, type ScheduleDays } from '../lib/schedule'
 import { haptic } from '../lib/toast'
 import { useOverlayBack } from '../lib/useBack'
 
@@ -57,6 +58,7 @@ export function HomePage() {
   const [filter, setFilter] = useState<AlbumFilter>(() => readFilter())
   const filterRef = useRef<AlbumFilter>(filter)
   const [catalog, setCatalog] = useState<CatalogData | null>(null)
+  const [schedule, setSchedule] = useState<ScheduleDays | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [retryTick, setRetryTick] = useState(0)
@@ -74,11 +76,11 @@ export function HomePage() {
       setLoading(true)
       setError(null)
       try {
-        const data = await loadCatalog()
+        const [data, scheduleDays] = await Promise.all([loadCatalog(), loadSchedule()])
         if (cancelled) return
         if (data.albums.length === 0) throw new Error('empty-catalog')
         const activeFilter = filterRef.current
-        const daily = pickDailyEntry(data, date, activeFilter)
+        const daily = pickDailyEntry(data, date, activeFilter, scheduleDays)
         let restored: string[] | null = null
         if (daily) {
           try {
@@ -96,6 +98,7 @@ export function HomePage() {
           }
         }
         setCatalog(data)
+        setSchedule(scheduleDays)
         if (restored) {
           setStack(restored)
           setPos(restored.length - 1)
@@ -143,11 +146,11 @@ export function HomePage() {
     const items: { key: string; date: Date; entry: CatalogEntry }[] = []
     for (let offset = 0; offset < 7; offset += 1) {
       const day = shiftDate(date, -offset)
-      const entry = pickDailyEntry(catalog, day, filter)
+      const entry = pickDailyEntry(catalog, day, filter, schedule)
       if (entry) items.push({ key: dateKey(day), date: day, entry })
     }
     return items
-  }, [catalog, date, filter])
+  }, [catalog, date, filter, schedule])
 
   const closeHistory = useCallback(() => setHistoryOpen(false), [])
   const requestHistoryBack = useOverlayBack(historyOpen, closeHistory)
@@ -174,7 +177,7 @@ export function HomePage() {
     writeFilter(next)
     haptic(6)
     if (!catalog) return
-    const daily = pickDailyEntry(catalog, date, next)
+    const daily = pickDailyEntry(catalog, date, next, schedule)
     setStack(daily ? [daily.id] : [])
     setPos(0)
   }
