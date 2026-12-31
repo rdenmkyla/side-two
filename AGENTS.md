@@ -21,9 +21,9 @@
 - `scripts/update-catalog.mjs`, `scripts/extra-genres.mjs`, `scripts/update-best.mjs`, `scripts/best-source.json`, `.github/workflows/update-catalog.yml`.
 - `src/App.tsx` - routing `/` (Today) & `/collection`; state album harian, filter genre, koleksi, undo toast, export/import, offline banner, bottom nav.
 - `src/lib/albums.ts` - loader katalog + Rolling Stone, aturan tahun rilis asli, filter genre, pick harian/acak.
-- `src/lib/collection.ts` - `side-two:collection`, migrasi kunci lama tanpa menghapus, export/import/merge, cache similar, daily picks, genre filter.
-- `src/lib/deezer.ts` - pencarian album + similar albums via proxy `/api/deezer`.
-- `src/components/` - `Sheet`, `GenreSheet`, `AddAlbumSheet`, `SimilarSheet`, `BottomNav`, `UndoToast`, `CoverArt`, `Brand`, `Icons`, `ErrorBoundary`.
+- `src/lib/collection.ts` - `side-two:collection`, migrasi kunci lama tanpa menghapus, export/import/merge, daily picks, genre filter.
+- `src/lib/deezer.ts` - pencarian album via proxy `/api/deezer` (Find similar sudah dihapus).
+- `src/components/` - `Sheet`, `GenreSheet`, `AddAlbumSheet`, `BottomNav`, `UndoToast`, `CoverArt`, `Brand`, `Icons`, `ErrorBoundary`.
 - `src/pages/` - `TodayPage.tsx`, `CollectionPage.tsx`.
 - `api/deezer.ts` + `netlify/functions/deezer.ts` (dipakai `vite.config.ts` dev/preview & Vercel) dipertahankan.
 - Tanpa Spotify API/login.
@@ -34,7 +34,7 @@
 - Perubahan desain mengikuti `DESIGN.md`; teks UI/dates English.
 - Setelah perubahan: `npm.cmd run build`, `npm.cmd run lint`, tes alur utama di browser, lalu commit.
 
-## Handoff (sesi v17 - redesign ringan For You, reload, fix chip genre)
-- Selesai: chip genre tidak lagi menggeser chip lain saat dipilih (font-weight seragam); Today diredesign ringan tanpa teks tanggal dengan badge **Daily pick**, kartu sleeve bertumpuk di belakang cover, dan garis aksen emas di bawah judul; label bottom nav Today -> **For You**; tombol **Reload** di topbar semua halaman (cek update service worker, SKIP_WAITING, lalu reload) + pengecekan update SW otomatis saat app kembali aktif/tiap 30 menit; SW `side-two-v40`; tanggal dihapus dari topbar Collection; docs diselaraskan.
+## Handoff (sesi v20 - hapus Find similar, tombol koleksi 2 kolom, For You bersih)
+- Selesai: fitur Find similar dihapus total (`SimilarSheet.tsx`, `fetchSimilarAlbums`, cache similar, `IconSparkle`, CSS terkait; kunci `side-two:similar-cache` lama dibiarkan); aksi kartu koleksi disusun ulang jadi dua tombol seimbang **Move to ...** dan **Remove**; For You: badge Daily pick & dekorasi latar dihapus, cover diberi shadow tiga lapis, jarak tombol utama-aksi 12px & gap aksi 8px, garis emas di bawah judul; notifikasi update di atas (Reload + dismiss) tetap; label bottom nav For You; chip genre stabil; tanpa tanggal; SW `side-two-v42`.
 - Belum: tes di HP Android asli (instalasi PWA, tombol back perangkat, offline nyata); run manual GitHub Action.
-- Keputusan: tanggal tidak ditampilkan di UI (album harian tetap deterministik dari tanggal + filter); kartu sleeve dan badge Daily pick hanya dekoratif; Reload tetap bekerja offline dengan memuat versi cache.
+- Keputusan: tanggal tidak ditampilkan di UI; update tidak auto-skipWaiting agar user mendapat notifikasi dan memilih Reload; dekorasi latar cover dihapus, bobot visual cover didapat dari shadow; Find similar dihapus karena tidak dipakai.

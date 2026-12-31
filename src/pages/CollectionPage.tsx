@@ -2,8 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { AddAlbumSheet } from '../components/AddAlbumSheet'
 import { CoverArt } from '../components/CoverArt'
 import { GenreSheet } from '../components/GenreSheet'
-import { IconArrowUpRight, IconClose, IconFilter, IconPlus, IconSearch, IconSparkle } from '../components/Icons'
-import { SimilarSheet } from '../components/SimilarSheet'
+import { IconArrowUpRight, IconClose, IconFilter, IconPlus, IconSearch } from '../components/Icons'
 import { displayYear, normalizeText, spotifyUrlFor, type Album } from '../lib/albums'
 import type { CollectionState, CollectionTarget } from '../lib/collection'
 
@@ -22,7 +21,6 @@ export function CollectionPage({ collection, onAddAlbum, onMoveAlbum, onRemoveAl
   const [genreFilter, setGenreFilter] = useState<string[]>([])
   const [genreSheetOpen, setGenreSheetOpen] = useState(false)
   const [addSheetOpen, setAddSheetOpen] = useState(false)
-  const [similarSource, setSimilarSource] = useState<Album | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const collectionGenres = useMemo(() => {
@@ -180,17 +178,13 @@ export function CollectionPage({ collection, onAddAlbum, onMoveAlbum, onRemoveAl
                   </a>
                 </div>
                 <div className="collection-actions">
-                  <button className="mini-btn find-btn" type="button" onClick={() => setSimilarSource(album)}>
-                    <IconSparkle size={14} />
-                    Find similar
-                  </button>
                   <button
                     className="mini-btn"
                     type="button"
                     onClick={() => onMoveAlbum(album, tab)}
                     aria-label={`Move ${album.title} to ${otherLabel[tab]}`}
                   >
-                    Move
+                    Move to {otherLabel[tab]}
                   </button>
                   <button
                     className="mini-btn danger"
@@ -225,14 +219,6 @@ export function CollectionPage({ collection, onAddAlbum, onMoveAlbum, onRemoveAl
         <AddAlbumSheet collection={collection} onAdd={onAddAlbum} onClose={() => setAddSheetOpen(false)} />
       )}
 
-      {similarSource && (
-        <SimilarSheet
-          source={similarSource}
-          collection={collection}
-          onAdd={onAddAlbum}
-          onClose={() => setSimilarSource(null)}
-        />
-      )}
     </section>
   )
 }

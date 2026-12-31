@@ -17,19 +17,19 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     navigator.serviceWorker
       .register('/sw.js', { updateViaCache: 'none' })
       .then((registration) => {
-        const promote = (worker: ServiceWorker | null) => {
-          if (!worker) return
-          const activate = () => {
-            if (worker.state === 'installed' && navigator.serviceWorker.controller) {
-              worker.postMessage({ type: 'SKIP_WAITING' })
-            }
+        const notifyUpdate = (worker: ServiceWorker | null) => {
+          if (worker && worker.state === 'installed' && navigator.serviceWorker.controller) {
+            window.dispatchEvent(new Event('side-two:update-ready'))
           }
-          if (worker.state === 'installed') activate()
-          else worker.addEventListener('statechange', activate)
         }
-        if (registration.waiting) registration.waiting.postMessage({ type: 'SKIP_WAITING' })
-        promote(registration.installing)
-        registration.addEventListener('updatefound', () => promote(registration.installing))
+        const watch = (worker: ServiceWorker | null) => {
+          if (!worker) return
+          if (worker.state === 'installed') notifyUpdate(worker)
+          else worker.addEventListener('statechange', () => notifyUpdate(worker))
+        }
+        if (registration.waiting) notifyUpdate(registration.waiting)
+        watch(registration.installing)
+        registration.addEventListener('updatefound', () => watch(registration.installing))
         const checkForUpdate = () => {
           if (navigator.onLine === false) return
           registration.update().catch(() => {})

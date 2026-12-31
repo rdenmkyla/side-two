@@ -42,7 +42,6 @@ export function TodayPage({
     <section className="today" aria-label="Album of the day">
       {album ? (
         <>
-          <p className="daily-badge">Daily pick</p>
           <div className="cover-stage" key={album.id}>
             <div className="cover-wrap">
               <CoverArt src={album.coverUrl} title={album.title} className="cover" iconSize={44} eager />

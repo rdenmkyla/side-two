@@ -1,4 +1,4 @@
-import { albumKey, assessYear, normalizeText, spotifySearchUrl, type Album } from './albums'
+import { albumKey, assessYear, spotifySearchUrl, type Album } from './albums'
 
 type RawCandidate = {
   id?: string | number
@@ -33,10 +33,6 @@ const GENRE_MAP: Record<string, string[]> = {
   'Indian Music': ['Indian'],
   Kids: ['Kids'],
   'Latin Music': ['Latin'],
-}
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -124,67 +120,3 @@ export async function searchAlbums(query: string): Promise<Album[]> {
   return result
 }
 
-type SimilarArtist = { id: string; name: string }
-
-function isSameGenre(album: Album, sourceGenres: string[]): boolean {
-  if (sourceGenres.length === 0 || album.genres.length === 0) return false
-  const source = sourceGenres.map((genre) => normalizeText(genre))
-  return album.genres.some((genre) => {
-    const value = normalizeText(genre)
-    return value.length > 0 && source.some((item) => item === value || item.includes(value) || value.includes(item))
-  })
-}
-
-export async function fetchSimilarAlbums(
-  source: Album,
-  isListened: (album: Album) => boolean,
-): Promise<Album[]> {
-  const data = await proxyGet<{ artists?: SimilarArtist[] }>('similar-artists', {
-    artist: source.artist.slice(0, 100),
-    limit: '6',
-  })
-  const artists = (data.artists ?? []).filter((artist) => artist && artist.id && artist.name).slice(0, 5)
-  if (artists.length === 0) return []
-
-  const collected: Album[] = []
-  let completed = 0
-  let lastError: unknown = null
-  for (const artist of artists) {
-    try {
-      const albumsData = await proxyGet<{ albums?: RawCandidate[] }>('artist-albums', {
-        artistId: String(artist.id),
-        artist: artist.name,
-      })
-      completed += 1
-      for (const raw of albumsData.albums ?? []) {
-        const album = mapCandidate(raw)
-        if (album) collected.push(album)
-      }
-    } catch (error) {
-      lastError = error
-    }
-    await sleep(140)
-  }
-  if (completed === 0 && lastError) throw lastError
-
-  const seenId = new Set<string>()
-  const seenKey = new Set<string>()
-  const filtered: Album[] = []
-  for (const album of collected) {
-    if (album.id === source.id || albumKey(album.title, album.artist) === albumKey(source.title, source.artist)) continue
-    if (isListened(album)) continue
-    const key = albumKey(album.title, album.artist)
-    if (seenId.has(album.id) || seenKey.has(key)) continue
-    seenId.add(album.id)
-    seenKey.add(key)
-    filtered.push(album)
-  }
-
-  const sameGenre: Album[] = []
-  const others: Album[] = []
-  for (const album of filtered) {
-    if (isSameGenre(album, source.genres)) sameGenre.push(album)
-    else others.push(album)
-  }
-  return [...sameGenre, ...others].slice(0, 6)
-}

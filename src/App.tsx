@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BottomNav, type Route } from './components/BottomNav'
 import { Brand } from './components/Brand'
 import { GenreSheet } from './components/GenreSheet'
-import { IconFilter, IconReload } from './components/Icons'
+import { IconClose, IconFilter, IconReload } from './components/Icons'
 import { UndoToast } from './components/UndoToast'
 import {
   dateKeyLocal,
@@ -64,6 +64,8 @@ export default function App() {
   const [genreSheetOpen, setGenreSheetOpen] = useState(false)
   const [toast, setToast] = useState<ToastState | null>(null)
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
+  const [updateReady, setUpdateReady] = useState(false)
+  const [updateDismissed, setUpdateDismissed] = useState(false)
   const pathRef = useRef(path)
   const toastIdRef = useRef(0)
 
@@ -109,6 +111,19 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
+    const handleUpdate = () => setUpdateReady(true)
+    window.addEventListener('side-two:update-ready', handleUpdate)
+    navigator.serviceWorker
+      .getRegistration()
+      .then((registration) => {
+        if (registration?.waiting) setUpdateReady(true)
+      })
+      .catch(() => {})
+    return () => window.removeEventListener('side-two:update-ready', handleUpdate)
+  }, [])
+
+  useEffect(() => {
     if (!toast) return
     const timer = window.setTimeout(() => setToast(null), toast.undo ? 6500 : 3500)
     return () => window.clearTimeout(timer)
@@ -116,7 +131,7 @@ export default function App() {
 
   useEffect(() => {
     const route: Route = path === '/collection' ? 'collection' : 'today'
-    document.title = `${route === 'collection' ? 'Collection' : 'Today'} - Side Two`
+    document.title = `${route === 'collection' ? 'Collection' : 'For You'} - Side Two`
     const meta = document.querySelector('meta[name="theme-color"]')
     if (meta) meta.setAttribute('content', '#f7f5f0')
   }, [path])
@@ -327,24 +342,29 @@ export default function App() {
     showToast(`Removed from ${from === 'want' ? 'Want to listen' : 'Listened'}`, () => commitCollection(previous))
   }
 
-  async function handleReload() {
-    showToast('Reloading...')
-    if (navigator.onLine && 'serviceWorker' in navigator) {
+  async function applyUpdate() {
+    let worker: ServiceWorker | null = null
+    if ('serviceWorker' in navigator) {
       try {
         const registration = await navigator.serviceWorker.getRegistration()
-        if (registration) {
-          if (registration.waiting) registration.waiting.postMessage({ type: 'SKIP_WAITING' })
-          await Promise.race([
-            registration.update().catch(() => null),
-            new Promise<void>((resolve) => window.setTimeout(resolve, 1200)),
-          ])
-          if (registration.waiting) registration.waiting.postMessage({ type: 'SKIP_WAITING' })
-        }
+        worker = registration?.waiting ?? null
       } catch {
-        // Tetap muat ulang; data online akan diambil segar.
+        worker = null
       }
     }
-    window.setTimeout(() => window.location.reload(), 250)
+    if (worker && 'serviceWorker' in navigator) {
+      let reloaded = false
+      const reload = () => {
+        if (reloaded) return
+        reloaded = true
+        window.location.reload()
+      }
+      navigator.serviceWorker.addEventListener('controllerchange', reload, { once: true })
+      worker.postMessage({ type: 'SKIP_WAITING' })
+      window.setTimeout(reload, 900)
+    } else {
+      window.location.reload()
+    }
   }
 
   function handleExport() {
@@ -393,7 +413,6 @@ export default function App() {
     mainContent =
       route === 'today' ? (
         <section className="today today-skeleton" aria-busy="true" aria-label="Loading today's album">
-          <div className="skeleton badge-skeleton" />
           <div className="cover-stage" aria-hidden="true">
             <div className="skeleton cover-skeleton" />
           </div>
@@ -458,33 +477,40 @@ export default function App() {
           You are offline. Your collection still works.
         </div>
       )}
+      {updateReady && !updateDismissed && (
+        <div className="update-banner" role="status" aria-live="polite">
+          <span className="update-banner-text">
+            <IconReload size={15} />
+            <span>Update available</span>
+          </span>
+          <button className="update-reload" type="button" onClick={() => void applyUpdate()}>
+            Reload
+          </button>
+          <button
+            className="update-dismiss"
+            type="button"
+            onClick={() => setUpdateDismissed(true)}
+            aria-label="Dismiss update notification"
+          >
+            <IconClose size={15} />
+          </button>
+        </div>
+      )}
       <div className={`shell ${route === 'today' ? 'today-shell' : 'collection-shell'}`}>
         <header className="topbar">
           <Brand />
-          <div className="topbar-actions">
+          {route === 'today' ? (
             <button
-              className="tool-btn reload-btn"
+              className="tool-btn genre-tool"
               type="button"
-              onClick={() => void handleReload()}
-              aria-label="Reload app"
-              title="Reload app"
+              onClick={() => setGenreSheetOpen(true)}
+              disabled={!pool || loading}
             >
-              <IconReload size={15} />
-              <span>Reload</span>
+              <IconFilter size={16} />
+              <span>Genre</span>
+              {genreCount > 0 ? <span className="tool-count">{genreCount}</span> : null}
             </button>
-            {route === 'today' ? (
-              <button
-                className="tool-btn genre-tool"
-                type="button"
-                onClick={() => setGenreSheetOpen(true)}
-                disabled={!pool || loading}
-              >
-                <IconFilter size={16} />
-                <span>Genre</span>
-                {genreCount > 0 ? <span className="tool-count">{genreCount}</span> : null}
-              </button>
-            ) : null}
-          </div>
+          ) : null}
         </header>
         <main className="main">{mainContent}</main>
       </div>

@@ -20,10 +20,6 @@ export type CollectionTarget = 'want' | 'listened'
 export const COLLECTION_KEY = 'side-two:collection'
 export const GENRES_KEY = 'side-two:today-genres'
 export const DAILY_KEY = 'side-two:daily-picks'
-export const SIMILAR_KEY = 'side-two:similar-cache'
-
-const DAY_MS = 24 * 60 * 60 * 1000
-const SIMILAR_TTL_MS = 7 * DAY_MS
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
@@ -484,44 +480,3 @@ export function pickNextUnlistened(pool: Album[], genres: string[], state: Colle
   return pickRandomAlbum(available, excludeId ? new Set([excludeId]) : undefined)
 }
 
-// ----- Similar cache -----
-
-type SimilarCacheEntry = { at: number; items: Album[] }
-
-function readSimilarMap(): Record<string, SimilarCacheEntry> {
-  const raw = readJson(SIMILAR_KEY)
-  if (!isRecord(raw)) return {}
-  const result: Record<string, SimilarCacheEntry> = {}
-  for (const [key, value] of Object.entries(raw)) {
-    if (!isRecord(value) || typeof value.at !== 'number' || !Array.isArray(value.items)) continue
-    const items = value.items.map(normalizeAlbum).filter((item): item is Album => Boolean(item))
-    if (items.length > 0) result[key] = { at: value.at, items }
-  }
-  return result
-}
-
-export function readSimilarCache(sourceId: string): Album[] | null {
-  const entry = readSimilarMap()[sourceId]
-  if (!entry) return null
-  if (Date.now() - entry.at > SIMILAR_TTL_MS) return null
-  return entry.items
-}
-
-export function readStaleSimilarCache(sourceId: string): Album[] | null {
-  return readSimilarMap()[sourceId]?.items ?? null
-}
-
-export function writeSimilarCache(sourceId: string, items: Album[]): void {
-  const map = readSimilarMap()
-  map[sourceId] = { at: Date.now(), items }
-  const entries = Object.entries(map).sort((left, right) => right[1].at - left[1].at)
-  while (entries.length > 40) {
-    const [oldestKey] = entries.pop() ?? []
-    if (oldestKey) delete map[oldestKey]
-  }
-  try {
-    localStorage.setItem(SIMILAR_KEY, JSON.stringify(map))
-  } catch {
-    // ignore quota errors
-  }
-}
