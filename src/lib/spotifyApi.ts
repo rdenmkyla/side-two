@@ -1,5 +1,14 @@
 import type { SpotifySearchAlbum } from './match'
-import type { SpotifyAlbum } from './recommend'
+
+export type SpotifyAlbum = {
+  id: string
+  title: string
+  artists: string[]
+  year: string | null
+  coverUrl: string | null
+  spotifyUrl: string
+  genre: string | null
+}
 import { AuthError, clearToken, getAccessToken } from './spotifyAuth'
 
 export type SpotifyArtist = {

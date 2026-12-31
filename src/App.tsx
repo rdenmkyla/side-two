@@ -1,16 +1,14 @@
 ﻿import { useCallback, useEffect, useState } from 'react'
-import { BootSplash } from './components/BootSplash'
 import { Navbar } from './components/Navbar'
 import { ToastHost } from './components/ToastHost'
 import { migrateLegacy } from './lib/storage'
 import { haptic, showToast } from './lib/toast'
 import { CallbackPage } from './pages/CallbackPage'
 import { CollectionPage } from './pages/CollectionPage'
-import { RekomendasiPage } from './pages/RekomendasiPage'
 import { ExplorePage } from './pages/ExplorePage'
 import { HomePage } from './pages/HomePage'
 
-type Page = 'home' | 'rekomendasi' | 'explore' | 'collection'
+type Page = 'home' | 'explore' | 'collection'
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>
@@ -18,36 +16,45 @@ type InstallPromptEvent = Event & {
 }
 
 const PAGE_TITLES: Record<Page, string> = {
-  home: 'Beranda — Side Two',
-  rekomendasi: 'Rekomendasi — Side Two',
-  explore: 'Jelajah — Side Two',
+  home: 'Hari ini — Side Two',
+  explore: 'Cari — Side Two',
   collection: 'Koleksi — Side Two',
 }
 
 const THEME_COLORS: Record<Page, string> = {
   home: '#f7f5f0',
-  rekomendasi: '#f7f5f0',
   explore: '#f7f5f0',
   collection: '#f7f5f0',
 }
 
+const REDIRECT_HOME_PATHS = new Set(['/rekomendasi', '/dengaran'])
+
+function normalizedPath(path: string): string {
+  if (REDIRECT_HOME_PATHS.has(path)) return '/'
+  if (path === '/explore') return '/jelajah'
+  return path
+}
+
 function pageFromPath(path: string): Page | 'callback' {
-  if (path === '/callback') return 'callback'
-  if (path === '/rekomendasi' || path === '/dengaran') return 'rekomendasi'
-  if (path === '/jelajah' || path === '/explore') return 'explore'
-  if (path === '/koleksi') return 'collection'
+  const clean = normalizedPath(path)
+  if (clean === '/callback') return 'callback'
+  if (clean === '/jelajah') return 'explore'
+  if (clean === '/koleksi') return 'collection'
   return 'home'
 }
 
 function pathForPage(page: Page): string {
-  if (page === 'rekomendasi') return '/rekomendasi'
   if (page === 'explore') return '/jelajah'
   if (page === 'collection') return '/koleksi'
   return '/'
 }
 
 export default function App() {
-  const [path, setPath] = useState(() => window.location.pathname)
+  const [path, setPath] = useState(() => {
+    const clean = normalizedPath(window.location.pathname)
+    if (clean !== window.location.pathname) window.history.replaceState({}, '', clean)
+    return clean
+  })
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null)
   const [updateReady, setUpdateReady] = useState(false)
@@ -58,7 +65,11 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    const handlePopState = () => setPath(window.location.pathname)
+    const handlePopState = () => {
+      const clean = normalizedPath(window.location.pathname)
+      if (clean !== window.location.pathname) window.history.replaceState({}, '', clean)
+      setPath(clean)
+    }
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
@@ -194,12 +205,7 @@ export default function App() {
   }, [])
 
   if (path === '/callback') {
-    return (
-      <>
-        <BootSplash />
-        <CallbackPage onDone={goHome} />
-      </>
-    )
+    return <CallbackPage onDone={goHome} />
   }
 
   const current = pageFromPath(path)
@@ -207,7 +213,6 @@ export default function App() {
 
   return (
     <div className="app-shell" data-page={active}>
-      <BootSplash />
       {updateReady && (
         <div className="update-banner" role="status">
           <span>Versi baru tersedia</span>
@@ -228,7 +233,6 @@ export default function App() {
           onInstall={() => void handleInstall()}
         />
       )}
-      {active === 'rekomendasi' && <RekomendasiPage key={`rekomendasi-${navReset}`} />}
       {active === 'explore' && <ExplorePage key={`explore-${navReset}`} />}
       {active === 'collection' && (
         <CollectionPage key={`collection-${navReset}`} onBack={() => navigate('home')} />

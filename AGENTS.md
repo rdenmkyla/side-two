@@ -31,3 +31,4 @@
 ## Catatan Tes
 - (arsip v1) Sesi 1–4, PWA, redesign Sonora, verifikasi production, fix sesi habis, kotak cari, navbar reset: lihat riwayat git branch `main` hingga commit `5c57623`.
 - Fase 2 LULUS (31 Des 2026): `side-two:v2` + `migrateLegacy()` idempoten; tes lokal dengan data contoh v1 (`sp:abc` queued+like, `dz:123` queued+dislike, `sp:def` heard+like, `no-detail-xyz` tetap di kunci lama) — muat ulang kedua tetap 3 entri, kunci lama utuh; build + lint lolos (commit fase 2).
+- Fase 3 LULUS (31 Des 2026): navbar 3 menu (Hari ini, Cari, Koleksi); `/rekomendasi` & `/dengaran` dialihkan ke `/`; `RekomendasiPage`, `BootSplash`, `TasteSheet`, `AlbumView`, `lib/recommend`, `lib/active` dihapus; tes lokal route + judul + redirect lolos; build + lint lolos (commit fase 3).

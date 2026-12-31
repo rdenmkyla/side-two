@@ -82,10 +82,10 @@ type Store = { version: 2; entries: Record<string, Entry> }
 - Lolos: data lama tampil; migrasi dua kali tidak menggandakan.
 
 ### Fase 3: navigasi dan bersih-bersih
-- [ ] Tiga menu.
-- [ ] Hapus halaman Rekomendasi, tarik refresh, splash, `TasteSheet` jika tidak dipakai.
-- [ ] `/rekomendasi` dan `/dengaran` diarahkan ke `/`.
-- [ ] Hapus kode mati.
+- [x] Tiga menu.
+- [x] Hapus halaman Rekomendasi, tarik refresh, splash, `TasteSheet` jika tidak dipakai.
+- [x] `/rekomendasi` dan `/dengaran` diarahkan ke `/`.
+- [x] Hapus kode mati.
 - Lolos: tidak ada tautan rusak.
 
 ### Fase 4: Hari ini
