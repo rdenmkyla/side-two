@@ -23,11 +23,11 @@ export class ErrorBoundary extends Component<Props, State> {
           <Brand />
         </header>
         <main className="main">
-          <div className="empty" role="alert">
-            <h1 className="empty-title">Something Went Wrong</h1>
-            <p className="empty-text">Side Two could not open this page. Please reload the application.</p>
+          <div className="state-card" role="alert">
+            <h1>Terjadi kesalahan</h1>
+            <p>Side Two gagal membuka halaman ini. Coba muat ulang.</p>
             <button className="btn btn-primary" type="button" onClick={() => (window.location.href = '/')}>
-              Reload
+              Muat ulang
             </button>
           </div>
         </main>

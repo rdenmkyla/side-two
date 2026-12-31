@@ -257,7 +257,7 @@ async function main() {
         deezerId: catalogEntry.deezerId ?? null,
         title: catalogEntry.title,
         artist: catalogEntry.artist,
-        year: catalogEntry.year ?? item.year ?? null,
+        year: item.year ?? catalogEntry.year ?? null,
         kind: catalogEntry.kind,
         coverUrl: catalogEntry.coverUrl ?? null,
         genres,
@@ -270,7 +270,7 @@ async function main() {
     const cached = cachedByRank.get(item.rank)
     if (cached && cached.title && cached.artist) {
       fromCache += 1
-      return { ...cached, spotifyUrl: spotifyUrl ?? cached.spotifyUrl ?? null, rank: item.rank }
+      return { ...cached, year: item.year ?? cached.year ?? null, spotifyUrl: spotifyUrl ?? cached.spotifyUrl ?? null, rank: item.rank }
     }
 
     const sourceGenres = mapSourceGenres(item.genre).filter((genre) => validGenres.has(genre))
@@ -300,7 +300,7 @@ async function main() {
           deezerId: String(detail.id),
           title: (typeof detail.title === 'string' && detail.title.trim()) || item.title,
           artist: (typeof detail.artist?.name === 'string' && detail.artist.name.trim()) || item.artist,
-          year: releaseDate ? releaseDate.slice(0, 4) : item.year ?? null,
+          year: item.year ?? (releaseDate ? releaseDate.slice(0, 4) : null),
           kind,
           coverUrl: detail.cover_big ?? detail.cover_xl ?? detail.cover_medium ?? null,
           genres,

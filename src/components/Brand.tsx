@@ -2,7 +2,7 @@ export function BrandMark() {
   return (
     <svg className="brand-mark" width="26" height="26" viewBox="0 0 512 512" aria-hidden="true">
       <circle cx="256" cy="276" r="176" fill="#14233b" />
-      <circle cx="256" cy="256" r="176" fill="#27446b" stroke="#8aa9cc" strokeOpacity="0.32" strokeWidth="10" />
+      <circle cx="256" cy="256" r="176" fill="#27446b" />
       <circle cx="256" cy="256" r="132" fill="none" stroke="#41618c" strokeWidth="12" />
       <circle cx="256" cy="264" r="92" fill="#e3b866" />
       <circle cx="222" cy="244" r="17" fill="#14233b" />

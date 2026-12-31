@@ -1,29 +1,26 @@
 # Side Two
 
-Album recommendations based on the music you listen to, plus the 500 greatest albums ever made. Open any album in Spotify.
+Satu album atau EP pilihan setiap hari. Buka di Spotify atau tekan Acak lagi untuk melihat album lain.
 
-## Features
+## Fitur
 
-- **For You** (`/`): focused recommendation with Like, Queue, and Add to Collection (each with confirmation), Back/Next navigation, and an Up Next strip. Fits 360x640 without vertical scrolling.
-- **Best** (`/best`): Rolling Stone 500 Greatest Albums of All Time (2020), 3-column compact grid, genre filter with Confirm, sorted by our personal score.
-- **You** (`/you`): edit genres with Confirm, view Queue, Collection (listened), and Liked albums, remove items with Confirm, reset taste and history with Confirm.
-- **Album page** (`/album/:id`): release date, artist, type, genres, track count, duration, label, Open in Spotify, and tracklist.
-- Dark navy and gold mobile-first UI, boot animation, smooth transitions, offline PWA support.
+- Layar utama (`/`): logo + tanggal hari ini, cover besar, judul, artis, tahun rilis, genre, tombol **Buka Spotify** dan **Acak lagi**.
+- Bahasa Indonesia, tema terang (`#f7f5f0` / `#14233b`), tanpa navbar, onboarding, Up Next, Like, Queue, Collection, halaman Best/You, atau pop-up.
+- Semua alamat lama diarahkan ke `/`.
 
-## Data & scripts
+## Sumber data & tahun
 
-- `public/catalog.json`, `public/best.json`, `public/schedule.json`.
-- `scripts/update-catalog.mjs`, `scripts/update-best.mjs`, `scripts/best-source.json`.
-- GitHub Actions `.github/workflows/update-catalog.yml` runs every Monday and manually.
-- `side-two:profile` in `localStorage`; legacy keys are preserved and migrated.
+- `public/catalog.json` (katalog Deezer) dan `public/best.json` (Rolling Stone 500 Greatest Albums 2020) digabung sebagai sumber album. Rolling Stone hanya sumber album, bukan halaman.
+- Tahun album Rolling Stone memakai tahun rilis asli dataset; tahun album katalog disembunyikan jika ada indikasi remaster/edisi/live/kompilasi/duplikat tahun berbeda atau tidak valid.
+- `scripts/update-catalog.mjs` dan `scripts/update-best.mjs` memperbarui data; workflow GitHub Actions jalan tiap Senin dan bisa manual.
 
-## Local development (Windows)
+## Menjalankan lokal (Windows)
 
 ```bash
 npm.cmd install
 npm.cmd run dev
 ```
 
-Open `http://127.0.0.1:5173`. Commands: `npm.cmd run build`, `npm.cmd run lint`, `npm.cmd run preview`, `node scripts/update-catalog.mjs`, `node scripts/update-best.mjs`.
+Buka `http://127.0.0.1:5173`. Perintah lain: `npm.cmd run build`, `npm.cmd run lint`, `npm.cmd run preview`.
 
-Service worker `public/sw.js` uses cache `side-two-v32` with network-first for `catalog.json`, `schedule.json`, and `best.json`. Push to `main` deploys to Vercel.
+Service worker `public/sw.js` memakai cache `side-two-v33`; push ke `main` otomatis deploy ke Vercel.

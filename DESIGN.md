@@ -1,19 +1,17 @@
 # Side Two - DESIGN.md
 
 ## Arah
-Total redesign v9: tema gelap "listening lounge" yang rapi dan mobile-first. Latar navy gelap `#0d1728`, kartu `#13233b`/`#1a2f4d`, teks krem `#f7f5f0`, aksen emas `#e3b866`, teks redup `#a3b4ca`, garis transparan krem. Font Nunito lokal (400-800). Tanpa emoji.
+Sederhana, tenang, dan fokus pada satu album. Tema terang: latar `#f7f5f0`, teks `#14233b`, biru `#27446b`, emas `#e3b866`, teks redup `#565f70`, garis `#dcd6c8`. Font Nunito lokal (400-800). Bahasa Indonesia. Tanpa emoji.
 
 ## Layout
-- Mobile-first 360px tanpa geser samping; desktop di tengah maks 440px.
-- **For You**: hero card gelap dengan cover 108px, 3 tombol aksi (Like/Queue/Add to Collection), pager Back/Next, dan strip Up Next horizontal; muat di 360x640 tanpa scroll vertikal.
-- **Best**: daftar chart vertikal (peringkat emas, cover 54px, judul/artis/meta) dalam kartu, filter genre lewat bottom sheet + Confirm.
-- **You**: kartu genre + kartu koleksi dengan tab emas Queue/Collection/Liked, tombol reset ghost.
-- **Album**: header cover 120px di kiri + info di kanan, aksi, kartu metadata 2 kolom, tombol Spotify emas, kartu tracklist.
-- **Onboarding**: chip genre dalam kotak scroll, tombol Confirm emas + Skip.
-- **Confirm & sheet**: dialog/sheet gelap dengan aksen emas dan handle sheet.
+- Mobile-first; konten di tengah (maks 420px), muat 360x640 tanpa scroll.
+- Topbar: logo Side Two di kiri, tanggal hari ini di kanan.
+- Konten utama vertikal di tengah: cover besar persegi (hingga 300px, menyesuaikan tinggi layar), label kecil `ALBUM HARI INI`, judul maksimal 2 baris, artis, lalu tahun dan genre.
+- Dua tombol penuh: **Buka Spotify** (navy penuh, teks putih) dan **Acak lagi** (putih, garis tepi).
+- Status loading memakai skeleton, error memakai kartu dengan tombol Coba lagi, offline memakai banner kecil di bawah.
 
 ## Gerak
-- Boot screen animasi logo + progress bar emas; transisi tombol/chip/nav 150-260ms; entrance bertahap; sheet slide-up; dialog scale; hormati `prefers-reduced-motion`.
+- Transisi halus 150-320ms: halaman masuk, cover fade-in, tombol mengecil saat ditekan, skeleton pulse. Hormati `prefers-reduced-motion`.
 
 ## PWA
-- `theme_color` `#0d1728`; service worker `side-two-v32`; halaman offline gelap; network-first `catalog.json`, `schedule.json`, `best.json`.
+- `theme_color` `#f7f5f0`; manifest bahasa Indonesia; service worker `side-two-v33`; halaman offline terang.

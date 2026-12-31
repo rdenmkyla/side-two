@@ -2,8 +2,8 @@
   "id": "/",
   "name": "Side Two",
   "short_name": "Side Two",
-  "description": "Album recommendations tailored to your taste and the 500 greatest albums ever made. Open in Spotify.",
-  "lang": "en",
+  "description": "Satu album atau EP pilihan setiap hari. Buka di Spotify.",
+  "lang": "id",
   "dir": "ltr",
   "start_url": "/",
   "scope": "/",
@@ -13,8 +13,8 @@
     "minimal-ui"
   ],
   "orientation": "portrait",
-  "background_color": "#0d1728",
-  "theme_color": "#0d1728",
+  "background_color": "#f7f5f0",
+  "theme_color": "#f7f5f0",
   "categories": [
     "music",
     "entertainment"
@@ -41,8 +41,8 @@
   ],
   "shortcuts": [
     {
-      "name": "For You",
-      "short_name": "For You",
+      "name": "Album Hari Ini",
+      "short_name": "Hari Ini",
       "url": "/",
       "icons": [
         {

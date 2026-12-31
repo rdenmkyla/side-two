@@ -1,21 +1,27 @@
 # Side Two - PRD
 
 ## Ringkasan
-Side Two adalah PWA rekomendasi album berbahasa Inggris profesional. Pilih genre yang kamu dengar, tandai album dengan Like, Queue (mau didengarkan), atau Add to Collection (sudah didengar), dan dapatkan rekomendasi yang makin sesuai. Tersedia juga 500 album terbaik Rolling Stone (2020) dengan filter genre.
+Side Two adalah PWA satu layar berbahasa Indonesia: menampilkan satu album atau EP pilihan setiap hari. Tujuan aplikasi hanya satu: buka aplikasi, lihat album hari ini, lalu buka di Spotify atau acak album lain.
 
-## Layar
-- **For You** (`/`): kartu rekomendasi utama dengan cover, judul, artis, meta, 3 tombol aksi (Like, Queue, Add to Collection), tombol Back/Next dengan indikator posisi, dan strip horizontal Up Next. Muat di 360x640 tanpa scroll vertikal.
-- **Best** (`/best`): 500 album terbaik dalam grid 3 kolom, filter genre (sheet + Confirm), urutan skor personal kita, 30 per halaman + Show More.
-- **You** (`/you`): pilih genre (Edit Genres + Confirm), tab Queue / Collection / Liked, hapus item dan reset dengan Confirm.
-- **Album** (`/album/:id`): halaman penuh berisi cover, aksi, metadata (Release Date, Artist, Type, Genres, Tracks, Duration, Label), Open in Spotify, dan Tracklist dari proxy Deezer.
-- **Onboarding**: pilih genre (Confirm and Continue) atau Skip for Now.
-- Semua keputusan user memakai dialog Confirm/Cancel. Alamat lama diarahkan ke rute baru.
+## Layar utama (`/`)
+Urutan isi dari atas:
+1. Logo dan tanggal hari ini (format Indonesia, mis. Kamis, 31 Desember 2026).
+2. Cover besar 1:1.
+3. Judul, artis, tahun rilis, dan genre.
+4. Tombol utama **Buka Spotify**.
+5. Tombol kedua **Acak lagi** (memilih album acak lain; memuat ulang halaman kembali ke album hari ini).
 
-## Data
-- `public/catalog.json`, `public/best.json`, `public/schedule.json`.
-- `localStorage` `side-two:profile`: `{ onboarded, genres, artists, liked, queue, collection, disliked, skipped }`; data lama tetap aman.
+- Tema terang: latar `#f7f5f0`, teks `#14233b`, aksen biru `#27446b` dan emas `#e3b866`.
+- Tanpa navbar, onboarding, Up Next, Like, Queue, Collection, halaman Best, halaman You, atau pop-up.
+- Semua alamat lama diarahkan ke `/`.
+- Tampilan muat di 360x640 tanpa scroll.
+
+## Sumber album & tahun
+- Sumber album: `public/catalog.json` (katalog Deezer) + `public/best.json` (Rolling Stone 500 Greatest Albums 2020) yang digabung menjadi satu kumpulan album. Daftar Rolling Stone hanya menjadi sumber album, bukan halaman terpisah.
+- Album harian dipilih deterministik dari tanggal lokal.
+- Tahun rilis: album dari sumber Rolling Stone memakai tahun rilis asli dari dataset Rolling Stone. Album katalog hanya menampilkan tahun jika tidak ada indikasi remaster/edisi/live/kompilasi/duplikat dengan tahun berbeda dan tahun valid; jika ragu, tahun disembunyikan.
 
 ## Teknis
-- Vite + React 19 + TypeScript, Vercel. Tanpa login/server baru/database.
-- `scripts/update-catalog.mjs`, `scripts/update-best.mjs`, GitHub Actions Senin + manual.
-- Service worker `side-two-v32`, network-first `catalog.json`, `schedule.json`, `best.json`.
+- Vite + React 19 + TypeScript, deploy Vercel. Tanpa login/server baru/database.
+- `scripts/update-catalog.mjs`, `scripts/update-best.mjs`, workflow `.github/workflows/update-catalog.yml` (Senin + manual).
+- Service worker `side-two-v33`, network-first `catalog.json`, `schedule.json`, `best.json`, halaman offline `public/offline.html`.
