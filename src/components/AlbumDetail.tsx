@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CatalogAlbum } from '../lib/catalog'
 import { getAlbumDetails } from '../lib/deezer'
-import { getSpotifyAlbumDetails } from '../lib/spotifyApi'
-import { hasStoredSession } from '../lib/spotifyAuth'
 import { useOverlayBack } from '../lib/useBack'
 import { IconArrowLeft, IconArrowUpRight, IconBookmark, IconCheck, IconNote } from './Icons'
 
@@ -67,10 +65,6 @@ export function AlbumDetail({ album, queued, heard, onClose, onSave, onHeard }: 
           const data = await getAlbumDetails(album.deezerId)
           if (cancelled) return
           setDetails({ releaseDate: data.releaseDate, duration: data.duration, tracks: data.tracks })
-        } else if (album.spotifyId && hasStoredSession()) {
-          const data = await getSpotifyAlbumDetails(album.spotifyId)
-          if (cancelled) return
-          setDetails({ releaseDate: data.releaseDate, duration: data.duration, tracks: data.tracks })
         } else if (!cancelled) {
           setDetails(null)
         }
@@ -83,7 +77,7 @@ export function AlbumDetail({ album, queued, heard, onClose, onSave, onHeard }: 
     return () => {
       cancelled = true
     }
-  }, [album.deezerId, album.spotifyId])
+  }, [album.deezerId])
 
   useEffect(() => {
     const node = dialogRef.current

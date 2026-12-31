@@ -1,33 +1,21 @@
-﻿import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Navbar } from './components/Navbar'
 import { ToastHost } from './components/ToastHost'
 import { migrateLegacy } from './lib/storage'
 import { haptic, showToast } from './lib/toast'
-import { CallbackPage } from './pages/CallbackPage'
 import { CollectionPage } from './pages/CollectionPage'
 import { ExplorePage } from './pages/ExplorePage'
 import { HomePage } from './pages/HomePage'
 
 type Page = 'home' | 'explore' | 'collection'
 
-type InstallPromptEvent = Event & {
-  prompt: () => Promise<void>
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
-}
-
 const PAGE_TITLES: Record<Page, string> = {
-  home: 'Hari ini — Side Two',
+  home: 'Beranda — Side Two',
   explore: 'Cari — Side Two',
   collection: 'Koleksi — Side Two',
 }
 
-const THEME_COLORS: Record<Page, string> = {
-  home: '#f7f5f0',
-  explore: '#f7f5f0',
-  collection: '#f7f5f0',
-}
-
-const REDIRECT_HOME_PATHS = new Set(['/rekomendasi', '/dengaran'])
+const REDIRECT_HOME_PATHS = new Set(['/rekomendasi', '/dengaran', '/callback'])
 
 function normalizedPath(path: string): string {
   if (REDIRECT_HOME_PATHS.has(path)) return '/'
@@ -35,9 +23,8 @@ function normalizedPath(path: string): string {
   return path
 }
 
-function pageFromPath(path: string): Page | 'callback' {
+function pageFromPath(path: string): Page {
   const clean = normalizedPath(path)
-  if (clean === '/callback') return 'callback'
   if (clean === '/jelajah') return 'explore'
   if (clean === '/koleksi') return 'collection'
   return 'home'
@@ -56,7 +43,6 @@ export default function App() {
     return clean
   })
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
-  const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null)
   const [updateReady, setUpdateReady] = useState(false)
   const [navReset, setNavReset] = useState(0)
 
@@ -80,23 +66,11 @@ export default function App() {
       showToast('Kembali online')
     }
     const handleOffline = () => setOnline(false)
-    const handleInstallPrompt = (event: Event) => {
-      event.preventDefault()
-      setInstallEvent(event as InstallPromptEvent)
-    }
-    const handleInstalled = () => {
-      setInstallEvent(null)
-      showToast('Side Two terpasang')
-    }
     window.addEventListener('online', handleOnline)
     window.addEventListener('offline', handleOffline)
-    window.addEventListener('beforeinstallprompt', handleInstallPrompt)
-    window.addEventListener('appinstalled', handleInstalled)
     return () => {
       window.removeEventListener('online', handleOnline)
       window.removeEventListener('offline', handleOffline)
-      window.removeEventListener('beforeinstallprompt', handleInstallPrompt)
-      window.removeEventListener('appinstalled', handleInstalled)
     }
   }, [])
 
@@ -110,7 +84,6 @@ export default function App() {
     const handleControllerChange = () => {
       if (hadController) showUpdate()
     }
-
     navigator.serviceWorker.addEventListener('controllerchange', handleControllerChange)
 
     navigator.serviceWorker.ready
@@ -122,9 +95,7 @@ export default function App() {
           const worker = reg.installing
           if (!worker) return
           worker.addEventListener('statechange', () => {
-            if (worker.state === 'installed' && navigator.serviceWorker.controller) {
-              showUpdate()
-            }
+            if (worker.state === 'installed' && navigator.serviceWorker.controller) showUpdate()
           })
         })
         return reg.update().catch(() => undefined)
@@ -175,20 +146,13 @@ export default function App() {
       .catch(reload)
   }, [])
 
-  const activeForTheme: Page = pageFromPath(path) === 'callback' ? 'home' : (pageFromPath(path) as Page)
+  const active = pageFromPath(path)
 
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', THEME_COLORS[activeForTheme])
-    document.title = PAGE_TITLES[activeForTheme]
-  }, [activeForTheme])
-
-  const handleInstall = useCallback(async () => {
-    if (!installEvent) return
-    await installEvent.prompt()
-    await installEvent.userChoice
-    setInstallEvent(null)
-  }, [installEvent])
+    if (meta) meta.setAttribute('content', '#f7f5f0')
+    document.title = PAGE_TITLES[active]
+  }, [active])
 
   const navigate = useCallback((page: Page) => {
     const next = pathForPage(page)
@@ -198,18 +162,6 @@ export default function App() {
     window.scrollTo({ top: 0 })
     haptic(6)
   }, [])
-
-  const goHome = useCallback(() => {
-    window.history.replaceState({}, '', '/')
-    setPath('/')
-  }, [])
-
-  if (path === '/callback') {
-    return <CallbackPage onDone={goHome} />
-  }
-
-  const current = pageFromPath(path)
-  const active: Page = current === 'callback' ? 'home' : current
 
   return (
     <div className="app-shell" data-page={active}>
@@ -226,21 +178,10 @@ export default function App() {
           Kamu sedang offline.
         </div>
       )}
-      {active === 'home' && (
-        <HomePage
-          key={`home-${navReset}`}
-          canInstall={installEvent !== null}
-          onInstall={() => void handleInstall()}
-          onOpenCollection={() => navigate('collection')}
-        />
-      )}
+      {active === 'home' && <HomePage key={`home-${navReset}`} />}
       {active === 'explore' && <ExplorePage key={`explore-${navReset}`} />}
       {active === 'collection' && (
-        <CollectionPage
-          key={`collection-${navReset}`}
-          onBack={() => navigate('home')}
-          onExplore={() => navigate('explore')}
-        />
+        <CollectionPage key={`collection-${navReset}`} onBack={() => navigate('home')} onExplore={() => navigate('explore')} />
       )}
       <Navbar page={active} onNavigate={navigate} />
       <ToastHost />

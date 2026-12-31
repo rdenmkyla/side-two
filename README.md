@@ -1,15 +1,17 @@
 # Side Two
 
-PWA pribadi untuk menemukan album, mendengarkannya di Spotify, dan mencatat kesanmu. Tidak memutar lagu; semua pemutaran lewat Spotify.
+Generator album & EP dari berbagai genre. Temukan album, dengarkan di Spotify, dan catat kesanmu. Tidak memutar lagu; semua pemutaran lewat Spotify.
 
 ## Fitur
 
-- **Hari ini** (`/`): satu album kurasi Rolling Stone 500 per hari (dipilih dari tanggal lokal, sama sepanjang hari), alasan singkat, Buka Spotify, Aku sudah dengar, Simpan.
-- **Cari** (`/jelajah`): cari musisi, "Mulai dari album ini", dua musisi mirip, "Lihat semua album" (urut tanggal terbaru), dan "Dari dengaranmu" (maks 3 artis teratas Spotify jika login).
-- **Detail album**: cover, daftar lagu, Buka Spotify, Simpan, Aku sudah dengar.
-- **Catatan**: Suka / Biasa / Tidak + satu kalimat (maks 140 karakter), boleh dilewati.
-- **Koleksi** (`/koleksi`): tab Antrean dan Rak, ubah catatan, hapus dengan konfirmasi, kartu bagikan 1080x1920 (Simpan gambar / Web Share), ekspor/impor JSON.
-- Offline: rak dan catatan tetap terbuka; halaman offline ramah saat navigasi gagal.
+- **Beranda** (`/`): rekomendasi album/EP hari ini (satu layar tanpa scroll) dengan tombol **Back** dan **Skip**, ditambah Buka Spotify, Aku sudah dengar, dan Ke Antrean.
+- **Cari** (`/jelajah`): daftar **genre alfabetis** (40 genre) + pencarian **album & EP** (tanpa halaman artis). Klik genre untuk melihat album & EP di genre tersebut.
+- **Koleksi** (`/koleksi`): tab Antrean dan Rak, catatan (Suka/Biasa/Tidak + satu kalimat), edit catatan, hapus dengan konfirmasi, dan kartu bagikan 1080x1920 (Simpan gambar / Web Share).
+- Navbar melayang dengan tiga menu: Beranda, Cari, Koleksi.
+
+## Katalog
+
+`public/catalog.json` berisi katalog gabungan album & EP dari Deezer: **40 genre alfabetis**, **1.446 album & EP** (1.143 album, 303 EP). Setiap genre memiliki album dan EP; setiap album/EP memiliki minimal satu genre. Katalog diambil dari Deezer (pencarian album per artis kurasi genre) dengan filter judul non-studio/remix/reissue. Data ini statis di repo sehingga pencarian dan generator berjalan instan.
 
 ## Menjalankan lokal
 
@@ -22,43 +24,21 @@ npm.cmd run dev
 
 Buka `http://127.0.0.1:5173`.
 
-Perintah lain:
+Perintah lain: `npm.cmd run build`, `npm.cmd run lint`, `npm.cmd run preview`.
 
-- `npm.cmd run build` — cek TypeScript + build production
-- `npm.cmd run lint` — ESLint
-- `npm.cmd run preview` — sajikan hasil build
+Proxy Deezer untuk pengembangan lokal ada di `vite.config.ts` (memakai `netlify/functions/deezer.ts`); di Vercel dipakai `api/deezer.ts`. Dipakai untuk daftar lagu di Detail album dan proxy gambar kartu bagikan.
 
-Proxy Deezer untuk pengembangan lokal ada di `vite.config.ts` (memakai `netlify/functions/deezer.ts`); di Vercel dipakai `api/deezer.ts`. Jangan hapus keduanya.
+## Data
 
-## Login Spotify (opsional)
+Semua data pengguna ada di `localStorage`:
 
-- Isi `VITE_SPOTIFY_CLIENT_ID` di `.env` (jangan pernah commit `.env`).
-- Daftarkan redirect URI di Spotify Developer Dashboard: `http://127.0.0.1:5173/callback` untuk lokal, dan `https://<domain-anda>/callback` untuk production.
-- Login memakai Authorization Code + PKCE (`user-top-read`), tanpa Client Secret. Token disimpan di `localStorage` dan di-refresh otomatis.
-- Tanpa login semua fitur utama tetap jalan, kecuali "Dari dengaranmu".
-
-## Data & cadangan
-
-Semua data pengguna ada di browser (`localStorage`):
-
-- `side-two:v2` — data utama: `{ version: 2, entries: { [id]: { album, status: 'queued' | 'heard', rating?, note?, addedAt, heardAt? } } }`.
-- `side-two:v1` dan `side-two:saved-items` — kunci lama; dimigrasikan otomatis ke `side-two:v2` saat aplikasi dibuka, idempoten, dan tidak pernah dihapus. ID tanpa detail album tetap di kunci lama.
-- `side-two:today-cache` — salinan album Hari ini untuk tampilan saat offline.
-- `side-two:token` — token Spotify (jika login).
-
-**Ekspor:** buka Koleksi → bagian Cadangan → **Ekspor JSON**. File `side-two-cadangan-YYYY-MM-DD.json` berisi seluruh entri Antrean dan Rak beserta catatan.
-
-**Impor:** Koleksi → **Impor JSON** → pilih file cadangan. File divalidasi (`version: 2`, setiap entri lengkap); file tidak valid ditolak dengan pesan. Impor **menggabungkan** tanpa menimpa: entri yang sudah ada dipertahankan, entri baru ditambahkan.
-
-**Pindah HP / reset:** ekspor dulu, lalu impor di perangkat baru. Menghapus data situs di browser akan menghapus `localStorage`; tanpa cadangan JSON, data tidak bisa dipulihkan.
+- `side-two:v2` — datanya `{ version: 2, entries: { [id]: { album, status: 'queued' | 'heard', rating?, note?, addedAt, heardAt? } } }`.
+- `side-two:generator` (sessionStorage) — riwayat Back/Skip generator hari ini.
+- `side-two:v1` dan `side-two:saved-items` — kunci lama; dimigrasikan otomatis ke `side-two:v2` saat aplikasi dibuka (idempoten, kunci lama tidak dihapus).
 
 ## Teknologi
 
 - Vite, React 19, TypeScript, CSS murni.
 - Font Nunito di-host lokal di `public/fonts/`.
-- PWA: `public/manifest.webmanifest`, service worker `public/sw.js` (cache `side-two-v25`), halaman offline `public/offline.html`.
+- PWA: `public/manifest.webmanifest`, service worker `public/sw.js` (cache `side-two-v26`), halaman offline `public/offline.html`.
 - Deploy Vercel; push ke `main` otomatis deploy.
-
-## Catatan tes
-
-Lihat `AGENTS.md` dan `RENCANA.md` untuk catatan per fase. Tes di HP asli (install PWA, login Spotify asli, Web Share) hanya bisa dilakukan pemilik.

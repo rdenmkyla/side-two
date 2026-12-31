@@ -1,4 +1,4 @@
-const CACHE_NAME = 'side-two-v25'
+const CACHE_NAME = 'side-two-v26'
 const IMAGE_CACHE = 'side-two-images-v1'
 const API_CACHE = 'side-two-api-v1'
 const MAX_IMAGE_ENTRIES = 120
@@ -16,6 +16,7 @@ const APP_SHELL = [
   '/icons/icon-maskable-512.png',
   '/logo.svg',
   '/screenshots/home-mobile.png',
+  '/catalog.json',
 ]
 
 self.addEventListener('install', (event) => {

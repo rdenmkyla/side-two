@@ -1,7 +1,3 @@
-import { pickAlbumMatch, type SpotifySearchAlbum } from './match'
-import { searchAlbums } from './spotifyApi'
-import { hasStoredSession } from './spotifyAuth'
-
 export type AlbumKind = 'album' | 'ep'
 
 export type CatalogAlbum = {
@@ -18,84 +14,112 @@ export type CatalogAlbum = {
   releaseDate?: string | null
 }
 
-export type DeezerLikeAlbum = {
-  id?: string
+export type CatalogEntry = {
+  id: string
+  deezerId: string
   title: string
   artist: string
-  genre?: string | null
-  kind?: AlbumKind
-  coverUrl?: string | null
-  year?: string | null
-  releaseDate?: string | null
+  year: string | null
+  kind: AlbumKind
+  coverUrl: string | null
+  genres: string[]
 }
 
-function normalizeKind(kind: string | undefined): AlbumKind {
-  return kind === 'ep' ? 'ep' : 'album'
+export type CatalogData = {
+  genres: string[]
+  albums: CatalogEntry[]
 }
 
-export function deezerToCatalog(album: DeezerLikeAlbum): CatalogAlbum {
-  const artist = album.artist.trim()
-  const kind = normalizeKind(album.kind)
+let catalogPromise: Promise<CatalogData> | null = null
+
+export function normalizeText(value: string): string {
+  return value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .replace(/\s+/g, ' ')
+}
+
+export function loadCatalog(): Promise<CatalogData> {
+  if (!catalogPromise) {
+    catalogPromise = fetch('/catalog.json')
+      .then(async (response) => {
+        if (!response.ok) throw new Error('catalog-failed')
+        const data = (await response.json()) as CatalogData
+        if (!data || !Array.isArray(data.genres) || !Array.isArray(data.albums)) {
+          throw new Error('catalog-invalid')
+        }
+        return data
+      })
+      .catch((error: unknown) => {
+        catalogPromise = null
+        throw error
+      })
+  }
+  return catalogPromise
+}
+
+export function catalogToAlbum(entry: CatalogEntry): CatalogAlbum {
+  const query = [entry.title, entry.artist].filter(Boolean).join(' ')
   return {
-    id: `dz:${album.id ?? `${artist.toLowerCase().replace(/[^a-z0-9]+/g, '')}:${album.title.trim().toLowerCase().replace(/[^a-z0-9]+/g, '')}:${kind}`}`,
-    deezerId: album.id ? String(album.id) : null,
-    title: album.title.trim(),
-    artists: artist ? [artist] : [],
-    year: album.year ?? null,
-    genre: album.genre ?? null,
-    kind,
-    coverUrl: album.coverUrl ?? null,
-    spotifyUrl: null,
+    id: entry.id,
+    deezerId: entry.deezerId,
+    title: entry.title,
+    artists: [entry.artist],
+    year: entry.year,
+    genre: entry.genres[0] ?? null,
+    kind: entry.kind,
+    coverUrl: entry.coverUrl,
+    spotifyUrl: `https://open.spotify.com/search/${encodeURIComponent(query)}`,
     spotifyId: null,
-    releaseDate: album.releaseDate ?? null,
+    releaseDate: null,
   }
 }
 
-function spotifySearchUrl(album: CatalogAlbum): string {
-  const query = [album.title, album.artists[0]].filter(Boolean).join(' ')
-  return `https://open.spotify.com/search/${encodeURIComponent(query)}`
+export function dailyIndexForDate(count: number, date: Date = new Date()): number {
+  if (count <= 0) return 0
+  const dayNumber = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000)
+  return ((dayNumber % count) + count) % count
 }
 
-export function withSearchLink(album: CatalogAlbum): CatalogAlbum {
-  if (album.spotifyUrl) return album
-  return { ...album, spotifyUrl: spotifySearchUrl(album) }
+export function dateKey(date: Date = new Date()): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 
-function spotifyToCatalog(item: SpotifySearchAlbum, fallback: DeezerLikeAlbum): CatalogAlbum {
-  return {
-    id: `sp:${item.id}`,
-    deezerId: fallback.id ? String(fallback.id) : null,
-    title: item.name,
-    artists: (item.artists ?? []).map((artist) => artist.name),
-    year: item.release_date ? item.release_date.slice(0, 4) : fallback.year ?? null,
-    genre: fallback.genre ?? null,
-    kind: fallback.kind ?? 'album',
-    coverUrl: item.images?.[0]?.url ?? fallback.coverUrl ?? null,
-    spotifyUrl: item.external_urls?.spotify ?? `https://open.spotify.com/album/${item.id}`,
-    spotifyId: item.id,
-    releaseDate: item.release_date ?? fallback.releaseDate ?? null,
-  }
-}
-
-function quoteSafe(value: string): string {
-  return value.replace(/"/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100)
-}
-
-export async function matchToSpotify(album: DeezerLikeAlbum): Promise<CatalogAlbum | null> {
-  if (!hasStoredSession()) return null
-  const title = album.title.trim()
-  const artist = album.artist.trim()
-  if (!title || !artist) return null
+export function formatDate(date: Date = new Date()): string {
   try {
-    const strict = await searchAlbums(`album:"${quoteSafe(title)}" artist:"${quoteSafe(artist)}"`)
-    let match = pickAlbumMatch(title, artist, strict)
-    if (!match) {
-      const broad = await searchAlbums(`${quoteSafe(title)} ${quoteSafe(artist)}`)
-      match = pickAlbumMatch(title, artist, broad)
-    }
-    if (!match) return null
-    return spotifyToCatalog(match, album)
+    return new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }).format(date)
   } catch {
-    return null
+    return ''
   }
+}
+
+export function searchCatalog(catalog: CatalogData, query: string, limit = 80): { items: CatalogEntry[]; total: number } {
+  const text = normalizeText(query)
+  if (!text) return { items: [], total: 0 }
+  const tokens = text.split(' ').filter(Boolean)
+  const matches = catalog.albums.filter((entry) => {
+    const haystack = normalizeText(`${entry.title} ${entry.artist} ${entry.genres.join(' ')}`)
+    return tokens.every((token) => haystack.includes(token))
+  })
+  return { items: matches.slice(0, limit), total: matches.length }
+}
+
+export function genreEntries(catalog: CatalogData, genre: string): CatalogEntry[] {
+  return catalog.albums
+    .filter((entry) => entry.genres.includes(genre))
+    .slice()
+    .sort((left, right) => left.title.localeCompare(right.title))
+}
+
+export function genreCounts(catalog: CatalogData): Map<string, number> {
+  const counts = new Map<string, number>()
+  for (const genre of catalog.genres) counts.set(genre, 0)
+  for (const entry of catalog.albums) {
+    for (const genre of entry.genres) counts.set(genre, (counts.get(genre) ?? 0) + 1)
+  }
+  return counts
 }
