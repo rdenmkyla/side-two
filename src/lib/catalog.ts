@@ -23,6 +23,8 @@ export type CatalogEntry = {
   kind: AlbumKind
   coverUrl: string | null
   genres: string[]
+  nbTracks?: number | null
+  duration?: number | null
 }
 
 export type CatalogData = {
@@ -31,17 +33,6 @@ export type CatalogData = {
 }
 
 let catalogPromise: Promise<CatalogData> | null = null
-
-export function normalizeText(value: string): string {
-  return value
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
-    .replace(/\s+/g, ' ')
-}
 
 export function loadCatalog(): Promise<CatalogData> {
   if (!catalogPromise) {
@@ -95,31 +86,4 @@ export function formatDate(date: Date = new Date()): string {
   } catch {
     return ''
   }
-}
-
-export function searchCatalog(catalog: CatalogData, query: string, limit = 80): { items: CatalogEntry[]; total: number } {
-  const text = normalizeText(query)
-  if (!text) return { items: [], total: 0 }
-  const tokens = text.split(' ').filter(Boolean)
-  const matches = catalog.albums.filter((entry) => {
-    const haystack = normalizeText(`${entry.title} ${entry.artist} ${entry.genres.join(' ')}`)
-    return tokens.every((token) => haystack.includes(token))
-  })
-  return { items: matches.slice(0, limit), total: matches.length }
-}
-
-export function genreEntries(catalog: CatalogData, genre: string): CatalogEntry[] {
-  return catalog.albums
-    .filter((entry) => entry.genres.includes(genre))
-    .slice()
-    .sort((left, right) => left.title.localeCompare(right.title))
-}
-
-export function genreCounts(catalog: CatalogData): Map<string, number> {
-  const counts = new Map<string, number>()
-  for (const genre of catalog.genres) counts.set(genre, 0)
-  for (const entry of catalog.albums) {
-    for (const genre of entry.genres) counts.set(genre, (counts.get(genre) ?? 0) + 1)
-  }
-  return counts
 }

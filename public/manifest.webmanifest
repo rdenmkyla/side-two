@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Side Two",
   "short_name": "Side Two",
-  "description": "Generator album & EP dari berbagai genre. Temukan album, dengarkan di Spotify, dan catat kesanmu.",
+  "description": "Satu album atau EP dari berbagai genre setiap hari. Buka di Spotify.",
   "lang": "id",
   "dir": "ltr",
   "start_url": "/",
@@ -39,42 +39,11 @@
       "purpose": "maskable"
     }
   ],
-  "screenshots": [
-    {
-      "src": "/screenshots/home-mobile.png",
-      "sizes": "450x975",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Beranda — rekomendasi album hari ini"
-    }
-  ],
   "shortcuts": [
     {
-      "name": "Beranda",
-      "short_name": "Beranda",
+      "name": "Album hari ini",
+      "short_name": "Hari ini",
       "url": "/",
-      "icons": [
-        {
-          "src": "/icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "Cari album & genre",
-      "short_name": "Cari",
-      "url": "/jelajah",
-      "icons": [
-        {
-          "src": "/icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "Koleksi",
-      "short_name": "Koleksi",
-      "url": "/koleksi",
       "icons": [
         {
           "src": "/icons/icon-192.png",

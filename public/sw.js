@@ -15,7 +15,6 @@ const APP_SHELL = [
   '/fonts/nunito-latin-ext.woff2',
   '/icons/icon-maskable-512.png',
   '/logo.svg',
-  '/screenshots/home-mobile.png',
   '/catalog.json',
 ]
 

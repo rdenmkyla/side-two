@@ -1,22 +1,29 @@
 # Side Two — PRD
 
 ## Ringkasan
-Side Two adalah PWA **album generator**: katalog gabungan album & EP dari Deezer yang dikelompokkan per genre. Beranda menampilkan rekomendasi album hari ini (satu layar, tombol Back & Skip), Cari berisi daftar genre alfabetis + pencarian album/EP, Koleksi menyimpan Antrean dan Rak beserta catatan.
+Side Two adalah PWA **album generator** sederhana: buka aplikasi, dapat satu album atau EP hari ini, lalu buka di Spotify. Katalog gabungan album & EP dari Deezer, ditambah otomatis setiap minggu lewat skrip katalog.
 
 ## Layar
-- **Beranda** (`/`): rekomendasi album/EP hari ini (deterministik dari tanggal lokal) dengan tombol **Back** dan **Skip**, aksi Buka Spotify, Aku sudah dengar, Ke Antrean. Tidak bisa scroll.
-- **Cari** (`/jelajah`): kotak cari album/EP (tanpa hasil artis), daftar **genre alfabetis**; ketuk genre untuk melihat album & EP genre tersebut.
-- **Koleksi** (`/koleksi`): tab Antrean & Rak, catatan (Suka/Biasa/Tidak + maks 140), edit catatan, hapus dengan konfirmasi, Bagikan kartu 1080x1920. Tidak ada tombol Cadangan.
-- **Detail album**: overlay cover, daftar lagu, Buka Spotify, Ke Antrean/Di Antrean, Aku sudah dengar/Ubah catatan.
-- **Catatan**: Suka/Biasa/Tidak, satu kalimat, Simpan ke rak atau Lewati.
+- **Beranda** (`/`): satu layar tanpa scroll.
+  1. Logo dan tanggal.
+  2. Cover besar.
+  3. Judul, artis, tahun, Album atau EP, genre.
+  4. Satu kalimat alasan dari data katalog (tahun, genre, jumlah lagu, durasi).
+  5. Tombol utama **Buka Spotify**.
+  6. Tombol kedua **Lewati** (memilih acak, tidak mengubah album hari ini).
+  7. Ikon **Sebelumnya**.
+- **Filter**: Semua, Album, EP; pilihan diingat di `localStorage`.
+- **Riwayat 7 hari**: panel bawah berisi album harian yang tampil selama 7 hari terakhir.
+- Semua alamat lama diarahkan ke `/`.
 
 ## Data
-- `public/catalog.json`: katalog gabungan 40 genre, 1.446 album & EP dari Deezer; tiap genre punya album & EP; tiap album/EP punya minimal satu genre.
-- `localStorage` `side-two:v2`: `{ version: 2, entries: { [id]: { album, status: 'queued' | 'heard', rating?, note?, addedAt, heardAt? } } }`. Migrasi idempoten dari `side-two:v1` & `side-two:saved-items`; kunci lama tidak dihapus.
-- `sessionStorage` `side-two:generator`: riwayat Back/Skip hari ini.
+- `public/catalog.json`: katalog album & EP Deezer per genre; tiap entri punya `id`, `deezerId`, `title`, `artist`, `year`, `kind`, `coverUrl`, `genres`, `nbTracks`, `duration`. ID lama tidak berubah dan entri lama tidak dihapus.
+- `public/schedule.json`: jadwal album harian 60 hari ke depan; tanggal yang sudah terjadwal tidak berubah. Tidak ada album berulang dalam 365 hari; genre diselingi.
+- `localStorage`: data lama (`side-two:v2`, `side-two:v1`, `side-two:saved-items`) tidak dihapus; tetap dimigrasikan idempoten ke `side-two:v2`. Kunci baru untuk filter dan riwayat 7 hari.
+- `sessionStorage`: riwayat tombol Sebelumnya/Lewati pada hari yang sama.
 
 ## Teknis
-- Vite + React 19 + TypeScript, deploy Vercel. Tanpa server/database baru.
-- Proxy `netlify/functions/deezer.ts` (dipakai `api/deezer.ts` & `vite.config.ts`) untuk daftar lagu dan proxy gambar (`dzcdn.net`, `scdn.co`).
+- Vite + React 19 + TypeScript, deploy Vercel. Tanpa login, server baru, atau database.
+- Aplikasi membaca `catalog.json` dan `schedule.json` dari jaringan dulu, jatuh ke cache service worker saat offline. Jika jadwal tidak tersedia, pilihan harian dibuat deterministik dari tanggal lokal.
+- `scripts/update-catalog.mjs` memperbarui katalog dari API publik Deezer (chart per genre, rilis baru, album artis yang sudah ada) dan membuat jadwal harian. Dijalankan otomatis oleh GitHub Actions tiap Senin dan bisa manual.
 - Tidak memakai Spotify API/login; tautan Spotify memakai halaman pencarian Spotify.
-- Navbar melayang tiga menu: Beranda, Cari, Koleksi.

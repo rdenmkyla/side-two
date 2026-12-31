@@ -1,29 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AlbumDetail } from '../components/AlbumDetail'
 import { Brand } from '../components/Brand'
-import { NoteSheet } from '../components/NoteSheet'
-import { IconArrowLeft, IconArrowUpRight, IconBookmark, IconCheck, IconChevronRight, IconNote } from '../components/Icons'
+import { IconArrowLeft, IconArrowUpRight, IconChevronRight, IconNote } from '../components/Icons'
 import {
   catalogToAlbum,
   dailyIndexForDate,
   dateKey,
   formatDate,
   loadCatalog,
-  type CatalogAlbum,
   type CatalogData,
 } from '../lib/catalog'
-import {
-  markHeard,
-  readStore,
-  removeEntry,
-  restoreEntry,
-  toggleQueued,
-  updateNote,
-  type Entry,
-  type Rating,
-  type Store,
-} from '../lib/storage'
-import { haptic, showToast } from '../lib/toast'
+import { haptic } from '../lib/toast'
 
 type GeneratorState = { date: string; indices: number[] }
 
@@ -35,9 +21,6 @@ export function HomePage() {
   const [retryTick, setRetryTick] = useState(0)
   const [stack, setStack] = useState<number[]>([])
   const [pos, setPos] = useState(0)
-  const [store, setStore] = useState<Store>(() => readStore())
-  const [detailOpen, setDetailOpen] = useState(false)
-  const [noteAlbum, setNoteAlbum] = useState<CatalogAlbum | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -101,9 +84,6 @@ export function HomePage() {
 
   const currentEntry = catalog && stack[pos] !== undefined ? catalog.albums[stack[pos]] : undefined
   const album = useMemo(() => (currentEntry ? catalogToAlbum(currentEntry) : null), [currentEntry])
-  const entry: Entry | undefined = album ? store.entries[album.id] : undefined
-  const queued = entry?.status === 'queued'
-  const heard = entry?.status === 'heard'
 
   function skip() {
     if (!catalog || catalog.albums.length < 2) return
@@ -120,51 +100,13 @@ export function HomePage() {
     }
     setStack((prev) => [...prev.slice(0, pos + 1), next])
     setPos(pos + 1)
-    setDetailOpen(false)
     haptic(6)
   }
 
   function goBack() {
     if (pos <= 0) return
     setPos(pos - 1)
-    setDetailOpen(false)
     haptic(6)
-  }
-
-  function handleQueue() {
-    if (!album) return
-    const before = store.entries[album.id]
-    const nextStore = toggleQueued(album)
-    setStore(nextStore)
-    haptic(8)
-    if (before?.status === 'queued') {
-      showToast('Dihapus dari Antrean', {
-        actionLabel: 'Urungkan',
-        onAction: () => setStore(restoreEntry(before)),
-      })
-    } else {
-      showToast('Disimpan ke Antrean', {
-        actionLabel: 'Urungkan',
-        onAction: () => setStore(removeEntry(album.id)),
-      })
-    }
-  }
-
-  function openNoteFor(target: CatalogAlbum) {
-    haptic(8)
-    setDetailOpen(false)
-    setNoteAlbum(target)
-  }
-
-  function finishHeard(target: CatalogAlbum, rating?: Rating, note?: string) {
-    let nextStore = markHeard(target)
-    if (rating || (note && note.trim())) {
-      nextStore = updateNote(target.id, rating, note ?? '')
-    }
-    setStore(nextStore)
-    setNoteAlbum(null)
-    showToast('Masuk ke Rak')
-    if (target.id === album?.id) skip()
   }
 
   const todayLabel = useMemo(() => formatDate(date), [date])
@@ -182,10 +124,6 @@ export function HomePage() {
             <div className="skeleton gen-line gen-line-title" />
             <div className="skeleton gen-line gen-line-short" />
             <div className="skeleton gen-button gen-button-primary" />
-            <div className="gen-secondary">
-              <div className="skeleton gen-button" />
-              <div className="skeleton gen-button" />
-            </div>
             <div className="gen-nav">
               <div className="skeleton gen-button" />
               <div className="skeleton gen-button" />
@@ -206,12 +144,7 @@ export function HomePage() {
               <span className="gen-date">{todayLabel}</span>
             </div>
 
-            <button
-              className="gen-cover-btn"
-              type="button"
-              onClick={() => setDetailOpen(true)}
-              aria-label={`Lihat detail ${album.title} oleh ${album.artists.join(', ')}`}
-            >
+            <div className="gen-cover-btn">
               {album.coverUrl ? (
                 <img className="gen-cover" src={album.coverUrl} alt={`Sampul ${album.title}`} width={480} height={480} />
               ) : (
@@ -219,7 +152,7 @@ export function HomePage() {
                   <IconNote size={40} />
                 </span>
               )}
-            </button>
+            </div>
 
             <div className="gen-info">
               <h1 className="gen-title">{album.title}</h1>
@@ -245,23 +178,6 @@ export function HomePage() {
                 Buka Spotify
                 <IconArrowUpRight size={18} />
               </a>
-              <div className="gen-secondary">
-                <button className="btn btn-secondary btn-small" type="button" onClick={() => openNoteFor(album)}>
-                  <IconCheck size={16} />
-                  Aku sudah dengar
-                </button>
-                <button
-                  className={`btn btn-secondary btn-small${queued ? ' btn-active' : ''}`}
-                  type="button"
-                  onClick={handleQueue}
-                  aria-pressed={queued}
-                  disabled={heard}
-                  aria-label={queued ? `Hapus ${album.title} dari Antrean` : `Simpan ${album.title} ke Antrean`}
-                >
-                  <IconBookmark size={16} filled={queued} />
-                  {queued ? 'Di Antrean' : 'Ke Antrean'}
-                </button>
-              </div>
             </div>
 
             <div className="gen-nav">
@@ -277,27 +193,6 @@ export function HomePage() {
           </section>
         ) : null}
       </main>
-
-      {detailOpen && album && (
-        <AlbumDetail
-          album={album}
-          queued={queued}
-          heard={heard}
-          onClose={() => setDetailOpen(false)}
-          onSave={handleQueue}
-          onHeard={() => openNoteFor(album)}
-        />
-      )}
-
-      {noteAlbum && (
-        <NoteSheet
-          album={noteAlbum}
-          mode="heard"
-          onClose={() => setNoteAlbum(null)}
-          onSave={(rating, note) => finishHeard(noteAlbum, rating, note)}
-          onSkip={() => finishHeard(noteAlbum)}
-        />
-      )}
     </div>
   )
 }

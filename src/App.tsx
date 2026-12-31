@@ -1,60 +1,29 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Navbar } from './components/Navbar'
 import { ToastHost } from './components/ToastHost'
 import { migrateLegacy } from './lib/storage'
-import { haptic, showToast } from './lib/toast'
-import { CollectionPage } from './pages/CollectionPage'
-import { ExplorePage } from './pages/ExplorePage'
+import { showToast } from './lib/toast'
 import { HomePage } from './pages/HomePage'
 
-type Page = 'home' | 'explore' | 'collection'
-
-const PAGE_TITLES: Record<Page, string> = {
-  home: 'Beranda — Side Two',
-  explore: 'Cari — Side Two',
-  collection: 'Koleksi — Side Two',
-}
-
-const REDIRECT_HOME_PATHS = new Set(['/rekomendasi', '/dengaran', '/callback'])
-
-function normalizedPath(path: string): string {
-  if (REDIRECT_HOME_PATHS.has(path)) return '/'
-  if (path === '/explore') return '/jelajah'
-  return path
-}
-
-function pageFromPath(path: string): Page {
-  const clean = normalizedPath(path)
-  if (clean === '/jelajah') return 'explore'
-  if (clean === '/koleksi') return 'collection'
-  return 'home'
-}
-
-function pathForPage(page: Page): string {
-  if (page === 'explore') return '/jelajah'
-  if (page === 'collection') return '/koleksi'
+function normalizePath(): string {
+  if (window.location.pathname !== '/') {
+    window.history.replaceState({}, '', '/')
+  }
   return '/'
 }
 
 export default function App() {
-  const [path, setPath] = useState(() => {
-    const clean = normalizedPath(window.location.pathname)
-    if (clean !== window.location.pathname) window.history.replaceState({}, '', clean)
-    return clean
-  })
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
   const [updateReady, setUpdateReady] = useState(false)
-  const [navReset, setNavReset] = useState(0)
 
   useEffect(() => {
+    normalizePath()
     migrateLegacy()
+    document.title = 'Side Two — Album hari ini'
   }, [])
 
   useEffect(() => {
     const handlePopState = () => {
-      const clean = normalizedPath(window.location.pathname)
-      if (clean !== window.location.pathname) window.history.replaceState({}, '', clean)
-      setPath(clean)
+      normalizePath()
     }
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
@@ -146,25 +115,8 @@ export default function App() {
       .catch(reload)
   }, [])
 
-  const active = pageFromPath(path)
-
-  useEffect(() => {
-    const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', '#f7f5f0')
-    document.title = PAGE_TITLES[active]
-  }, [active])
-
-  const navigate = useCallback((page: Page) => {
-    const next = pathForPage(page)
-    window.history.pushState({}, '', next)
-    setPath(next)
-    setNavReset((value) => value + 1)
-    window.scrollTo({ top: 0 })
-    haptic(6)
-  }, [])
-
   return (
-    <div className="app-shell" data-page={active}>
+    <div className="app-shell" data-page="home">
       {updateReady && (
         <div className="update-banner" role="status">
           <span>Versi baru tersedia</span>
@@ -175,15 +127,10 @@ export default function App() {
       )}
       {!online && (
         <div className="offline-banner" role="status">
-          Kamu sedang offline.
+          Kamu sedang offline. Album yang tersimpan tetap bisa dibuka.
         </div>
       )}
-      {active === 'home' && <HomePage key={`home-${navReset}`} />}
-      {active === 'explore' && <ExplorePage key={`explore-${navReset}`} />}
-      {active === 'collection' && (
-        <CollectionPage key={`collection-${navReset}`} onBack={() => navigate('home')} onExplore={() => navigate('explore')} />
-      )}
-      <Navbar page={active} onNavigate={navigate} />
+      <HomePage />
       <ToastHost />
     </div>
   )
