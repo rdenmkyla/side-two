@@ -32,7 +32,7 @@ Proxy Deezer lokal ada di `vite.config.ts` (memakai `netlify/functions/deezer.ts
 Data pengguna di `localStorage` tidak dihapus:
 
 - `side-two:v2` — penyimpanan lama; tetap dimigrasikan idempoten dari `side-two:v1` dan `side-two:saved-items`.
-- Kunci filter dan riwayat 7 hari ditambahkan terpisah.
+- `side-two:filter` — pilihan filter Semua/Album/EP (diingat). Riwayat 7 hari dihitung dari jadwal/tanggal.
 - `sessionStorage` `side-two:generator` — riwayat Sebelumnya/Lewati hari ini.
 
 ## Teknologi

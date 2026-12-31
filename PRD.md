@@ -19,7 +19,7 @@ Side Two adalah PWA **album generator** sederhana: buka aplikasi, dapat satu alb
 ## Data
 - `public/catalog.json`: katalog album & EP Deezer per genre; tiap entri punya `id`, `deezerId`, `title`, `artist`, `year`, `kind`, `coverUrl`, `genres`, `nbTracks`, `duration`. ID lama tidak berubah dan entri lama tidak dihapus.
 - `public/schedule.json`: jadwal album harian 60 hari ke depan; tanggal yang sudah terjadwal tidak berubah. Tidak ada album berulang dalam 365 hari; genre diselingi.
-- `localStorage`: data lama (`side-two:v2`, `side-two:v1`, `side-two:saved-items`) tidak dihapus; tetap dimigrasikan idempoten ke `side-two:v2`. Kunci baru untuk filter dan riwayat 7 hari.
+- `localStorage`: data lama (`side-two:v2`, `side-two:v1`, `side-two:saved-items`) tidak dihapus; tetap dimigrasikan idempoten ke `side-two:v2`. Kunci baru `side-two:filter` menyimpan pilihan filter.
 - `sessionStorage`: riwayat tombol Sebelumnya/Lewati pada hari yang sama.
 
 ## Teknis

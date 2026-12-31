@@ -30,10 +30,21 @@ export function IconArrowLeft({ size = 18, className }: IconProps) {
   )
 }
 
-export function IconChevronRight({ size = 18, className }: IconProps) {
+export function IconClose({ size = 18, className }: IconProps) {
   return (
     <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...base}>
-      <path d="m9 6 6 6-6 6" />
+      <path d="M6 6l12 12" />
+      <path d="M18 6 6 18" />
+    </svg>
+  )
+}
+
+export function IconHistory({ size = 18, className }: IconProps) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...base}>
+      <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" />
+      <path d="M3.5 4.5V9H8" />
+      <path d="M12 7.5V12l3 2" />
     </svg>
   )
 }

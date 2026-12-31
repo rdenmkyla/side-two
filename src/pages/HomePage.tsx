@@ -1,26 +1,70 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Brand } from '../components/Brand'
-import { IconArrowLeft, IconArrowUpRight, IconChevronRight, IconNote } from '../components/Icons'
+import { IconArrowLeft, IconArrowUpRight, IconClose, IconHistory, IconNote } from '../components/Icons'
 import {
   catalogToAlbum,
-  dailyIndexForDate,
   dateKey,
   formatDate,
   loadCatalog,
   type CatalogData,
+  type CatalogEntry,
 } from '../lib/catalog'
+import {
+  entriesForFilter,
+  formatHistoryDate,
+  pickDailyEntry,
+  readFilter,
+  reasonForEntry,
+  shiftDate,
+  writeFilter,
+  type AlbumFilter,
+} from '../lib/generator'
 import { haptic } from '../lib/toast'
+import { useOverlayBack } from '../lib/useBack'
 
-type GeneratorState = { date: string; indices: number[] }
+const FILTERS: { value: AlbumFilter; label: string }[] = [
+  { value: 'all', label: 'Semua' },
+  { value: 'album', label: 'Album' },
+  { value: 'ep', label: 'EP' },
+]
+
+type GeneratorState = { date: string; filter: AlbumFilter; stack: string[] }
+
+function HistoryThumb({ entry }: { entry: CatalogEntry }) {
+  const [failed, setFailed] = useState(false)
+  if (!entry.coverUrl || failed) {
+    return (
+      <span className="history-cover history-cover-empty" aria-hidden="true">
+        <IconNote size={20} />
+      </span>
+    )
+  }
+  return (
+    <img
+      className="history-cover"
+      src={entry.coverUrl}
+      alt=""
+      width={48}
+      height={48}
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  )
+}
 
 export function HomePage() {
   const [date] = useState(() => new Date())
+  const [filter, setFilter] = useState<AlbumFilter>(() => readFilter())
+  const filterRef = useRef<AlbumFilter>(filter)
   const [catalog, setCatalog] = useState<CatalogData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [retryTick, setRetryTick] = useState(0)
-  const [stack, setStack] = useState<number[]>([])
+  const [stack, setStack] = useState<string[]>([])
   const [pos, setPos] = useState(0)
+  const [failedCoverId, setFailedCoverId] = useState<string | null>(null)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -33,28 +77,30 @@ export function HomePage() {
         const data = await loadCatalog()
         if (cancelled) return
         if (data.albums.length === 0) throw new Error('empty-catalog')
-        setCatalog(data)
-        const total = data.albums.length
-        let restored: number[] | null = null
-        try {
-          const raw = sessionStorage.getItem('side-two:generator')
-          if (raw) {
-            const parsed = JSON.parse(raw) as { date?: string; indices?: unknown }
-            if (parsed.date === dateKey(date) && Array.isArray(parsed.indices)) {
-              const indices = parsed.indices.filter(
-                (n): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < total,
-              )
-              if (indices.length > 0) restored = indices
+        const activeFilter = filterRef.current
+        const daily = pickDailyEntry(data, date, activeFilter)
+        let restored: string[] | null = null
+        if (daily) {
+          try {
+            const raw = sessionStorage.getItem('side-two:generator')
+            if (raw) {
+              const parsed = JSON.parse(raw) as { date?: string; filter?: AlbumFilter; stack?: unknown }
+              if (parsed.date === dateKey(date) && parsed.filter === activeFilter && Array.isArray(parsed.stack)) {
+                const ids = parsed.stack.filter((id): id is string => typeof id === 'string')
+                const valid = ids.length > 0 && ids[0] === daily.id && ids.every((id) => data.albums.some((entry) => entry.id === id))
+                if (valid) restored = ids
+              }
             }
+          } catch {
+            restored = null
           }
-        } catch {
-          restored = null
         }
+        setCatalog(data)
         if (restored) {
           setStack(restored)
           setPos(restored.length - 1)
         } else {
-          setStack([dailyIndexForDate(total, date)])
+          setStack(daily ? [daily.id] : [])
           setPos(0)
         }
       } catch {
@@ -71,34 +117,82 @@ export function HomePage() {
   }, [retryTick, date])
 
   useEffect(() => {
-    if (stack.length === 0) return
+    if (!catalog || stack.length === 0) return
     try {
       sessionStorage.setItem(
         'side-two:generator',
-        JSON.stringify({ date: dateKey(date), indices: stack } satisfies GeneratorState),
+        JSON.stringify({ date: dateKey(date), filter, stack } satisfies GeneratorState),
       )
     } catch {
       // abaikan
     }
-  }, [stack, date])
+  }, [stack, date, filter, catalog])
 
-  const currentEntry = catalog && stack[pos] !== undefined ? catalog.albums[stack[pos]] : undefined
+  const currentEntry = useMemo(() => {
+    const id = stack[pos]
+    if (!catalog || !id) return undefined
+    return catalog.albums.find((entry) => entry.id === id)
+  }, [catalog, stack, pos])
+
   const album = useMemo(() => (currentEntry ? catalogToAlbum(currentEntry) : null), [currentEntry])
 
+  const todayLabel = useMemo(() => formatDate(date), [date])
+
+  const historyItems = useMemo(() => {
+    if (!catalog) return []
+    const items: { key: string; date: Date; entry: CatalogEntry }[] = []
+    for (let offset = 0; offset < 7; offset += 1) {
+      const day = shiftDate(date, -offset)
+      const entry = pickDailyEntry(catalog, day, filter)
+      if (entry) items.push({ key: dateKey(day), date: day, entry })
+    }
+    return items
+  }, [catalog, date, filter])
+
+  const closeHistory = useCallback(() => setHistoryOpen(false), [])
+  const requestHistoryBack = useOverlayBack(historyOpen, closeHistory)
+
+  useEffect(() => {
+    if (!historyOpen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    closeButtonRef.current?.focus()
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') requestHistoryBack()
+    }
+    document.addEventListener('keydown', handleKey)
+    return () => {
+      document.removeEventListener('keydown', handleKey)
+      document.body.style.overflow = previousOverflow
+    }
+  }, [historyOpen, requestHistoryBack])
+
+  function changeFilter(next: AlbumFilter) {
+    if (next === filter) return
+    setFilter(next)
+    filterRef.current = next
+    writeFilter(next)
+    haptic(6)
+    if (!catalog) return
+    const daily = pickDailyEntry(catalog, date, next)
+    setStack(daily ? [daily.id] : [])
+    setPos(0)
+  }
+
   function skip() {
-    if (!catalog || catalog.albums.length < 2) return
-    const total = catalog.albums.length
-    const current = stack[pos] ?? 0
+    if (!catalog) return
+    const pool = entriesForFilter(catalog, filter)
+    if (pool.length < 2 || !currentEntry) return
     const recent = new Set(stack.slice(Math.max(0, pos - 3), pos + 1))
-    let next = (current + 1) % total
+    let next = pool.find((entry) => entry.id !== currentEntry.id && !recent.has(entry.id)) ?? pool[0]
     for (let attempt = 0; attempt < 24; attempt += 1) {
-      const candidate = Math.floor(Math.random() * total)
-      if (candidate !== current && !recent.has(candidate)) {
+      const candidate = pool[Math.floor(Math.random() * pool.length)]
+      if (candidate && candidate.id !== currentEntry.id && !recent.has(candidate.id)) {
         next = candidate
         break
       }
     }
-    setStack((prev) => [...prev.slice(0, pos + 1), next])
+    setStack((prev) => [...prev.slice(0, pos + 1), next.id])
     setPos(pos + 1)
     haptic(6)
   }
@@ -109,28 +203,37 @@ export function HomePage() {
     haptic(6)
   }
 
-  const todayLabel = useMemo(() => formatDate(date), [date])
+  const showCover = Boolean(album?.coverUrl) && failedCoverId !== currentEntry?.id
+  const activeFilterLabel = FILTERS.find((item) => item.value === filter)?.label ?? 'Semua'
+  const canSkip = catalog ? entriesForFilter(catalog, filter).length >= 2 : false
 
   return (
     <div className="shell shell-home">
       <header className="topbar">
         <Brand />
+        <span className="today-date">{todayLabel}</span>
       </header>
 
       <main className="main home-main">
         {loading ? (
-          <section className="generator generator-skeleton" aria-busy="true">
+          <section className="generator generator-skeleton" aria-busy="true" aria-label="Memuat album hari ini">
+            <div className="skeleton gen-filter-skeleton" />
             <div className="skeleton gen-cover-skeleton" />
-            <div className="skeleton gen-line gen-line-title" />
-            <div className="skeleton gen-line gen-line-short" />
+            <div className="gen-info">
+              <div className="skeleton gen-line gen-line-title" />
+              <div className="skeleton gen-line gen-line-short" />
+              <div className="skeleton gen-line gen-line-meta" />
+            </div>
+            <div className="skeleton gen-line gen-line-reason" />
             <div className="skeleton gen-button gen-button-primary" />
-            <div className="gen-nav">
-              <div className="skeleton gen-button" />
-              <div className="skeleton gen-button" />
+            <div className="skeleton gen-button" />
+            <div className="gen-bottom">
+              <div className="skeleton gen-button gen-button-history" />
+              <div className="skeleton gen-button gen-button-icon" />
             </div>
           </section>
         ) : error ? (
-          <div className="empty">
+          <div className="empty" role="alert">
             <h1 className="empty-title">Katalog belum termuat</h1>
             <p className="empty-text">{error}</p>
             <button className="btn btn-primary" type="button" onClick={() => setRetryTick((n) => n + 1)}>
@@ -138,19 +241,35 @@ export function HomePage() {
             </button>
           </div>
         ) : currentEntry && album ? (
-          <section className="generator" aria-label="Rekomendasi album hari ini">
-            <div className="gen-head">
-              <p className="eyebrow">Rekomendasi hari ini</p>
-              <span className="gen-date">{todayLabel}</span>
+          <section className="generator" aria-label="Album hari ini">
+            <div className="filter" role="group" aria-label="Saring jenis rilis">
+              {FILTERS.map((item) => (
+                <button
+                  key={item.value}
+                  className={`filter-btn${filter === item.value ? ' filter-btn-active' : ''}`}
+                  type="button"
+                  aria-pressed={filter === item.value}
+                  onClick={() => changeFilter(item.value)}
+                >
+                  {item.label}
+                </button>
+              ))}
             </div>
 
-            <div className="gen-cover-btn">
-              {album.coverUrl ? (
-                <img className="gen-cover" src={album.coverUrl} alt={`Sampul ${album.title}`} width={480} height={480} />
+            <div className="gen-cover-wrap">
+              {showCover ? (
+                <img
+                  className="gen-cover"
+                  src={album.coverUrl ?? ''}
+                  alt={`Sampul ${album.title}`}
+                  width={480}
+                  height={480}
+                  onError={() => setFailedCoverId(currentEntry.id)}
+                />
               ) : (
-                <span className="gen-cover gen-cover-empty" aria-hidden="true">
-                  <IconNote size={40} />
-                </span>
+                <div className="gen-cover gen-cover-empty" role="img" aria-label={`Sampul ${album.title} tidak tersedia`}>
+                  <IconNote size={44} />
+                </div>
               )}
             </div>
 
@@ -168,9 +287,11 @@ export function HomePage() {
               </p>
             </div>
 
+            <p className="gen-reason">{reasonForEntry(currentEntry)}</p>
+
             <div className="gen-actions">
               <a
-                className="btn btn-primary btn-block"
+                className="btn btn-primary btn-block btn-spotify"
                 href={album.spotifyUrl ?? '#'}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -178,21 +299,80 @@ export function HomePage() {
                 Buka Spotify
                 <IconArrowUpRight size={18} />
               </a>
+              <button className="btn btn-secondary btn-block" type="button" onClick={skip} disabled={!canSkip}>
+                Lewati
+              </button>
             </div>
 
-            <div className="gen-nav">
-              <button className="btn btn-secondary btn-small" type="button" onClick={goBack} disabled={pos === 0}>
-                <IconArrowLeft size={16} />
-                Back
+            <div className="gen-bottom">
+              <button className="btn btn-secondary btn-small gen-history-btn" type="button" onClick={() => setHistoryOpen(true)}>
+                <IconHistory size={16} />
+                Riwayat 7 hari
               </button>
-              <button className="btn btn-secondary btn-small" type="button" onClick={skip}>
-                Skip
-                <IconChevronRight size={16} />
+              <button
+                className="icon-btn gen-prev-btn"
+                type="button"
+                onClick={goBack}
+                disabled={pos === 0}
+                aria-label="Sebelumnya"
+                title="Sebelumnya"
+              >
+                <IconArrowLeft size={18} />
               </button>
             </div>
           </section>
-        ) : null}
+        ) : (
+          <div className="empty">
+            <h1 className="empty-title">Belum ada album</h1>
+            <p className="empty-text">Tidak ada album atau EP untuk filter {activeFilterLabel}.</p>
+            <button className="btn btn-primary" type="button" onClick={() => changeFilter('all')}>
+              Lihat semua
+            </button>
+          </div>
+        )}
       </main>
+
+      {historyOpen && (
+        <div className="sheet-backdrop" role="presentation" onClick={closeHistory}>
+          <section
+            className="sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="history-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="sheet-top">
+              <h2 className="section-title" id="history-title">
+                Riwayat 7 hari
+              </h2>
+              <button
+                className="icon-btn"
+                type="button"
+                onClick={requestHistoryBack}
+                aria-label="Tutup riwayat"
+                title="Tutup"
+                ref={closeButtonRef}
+              >
+                <IconClose size={18} />
+              </button>
+            </div>
+            <ul className="history-list">
+              {historyItems.map(({ key, date: itemDate, entry: itemEntry }) => (
+                <li className="history-row" key={key}>
+                  <HistoryThumb entry={itemEntry} />
+                  <span className="history-body">
+                    <span className="history-title">{itemEntry.title}</span>
+                    <span className="history-meta">
+                      {itemEntry.artist} · {itemEntry.kind === 'ep' ? 'EP' : 'Album'}
+                    </span>
+                  </span>
+                  <span className="history-date">{formatHistoryDate(itemDate, date)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      )}
     </div>
   )
 }
