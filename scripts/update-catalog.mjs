@@ -1,6 +1,7 @@
 import { readFile, rename, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { EXTRA_GENRES, EXTRA_GENRE_NAMES, applyExtraGenres } from './extra-genres.mjs'
 
 const API = 'https://api.deezer.com'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -309,7 +310,33 @@ async function writeScheduleOnly() {
   console.log(`Jadwal ditulis: ${Object.keys(days).length} hari (${generated} baru)`)
 }
 
+async function writeGenresOnly() {
+  const oldCatalog = JSON.parse(await readFile(CATALOG_PATH, 'utf8'))
+  validateCatalog(oldCatalog)
+  const genreNames = [...new Set([...oldCatalog.genres, ...EXTRA_GENRE_NAMES])].sort((a, b) => a.localeCompare(b))
+  const valid = new Set(genreNames)
+  const albums = oldCatalog.albums.map((entry) => ({
+    ...entry,
+    genres: Array.isArray(entry.genres) ? [...new Set(entry.genres.filter((genre) => valid.has(genre)))] : [],
+  }))
+  const result = applyExtraGenres(albums)
+  const payload = {
+    generatedAt: new Date().toISOString(),
+    genres: genreNames,
+    artistIds: oldCatalog.artistIds ?? {},
+    albums,
+  }
+  const tempPath = `${CATALOG_PATH}.tmp`
+  await writeFile(tempPath, `${JSON.stringify(payload)}\n`, 'utf8')
+  await rename(tempPath, CATALOG_PATH)
+  console.log(`Genre diperluas: ${genreNames.length} genre, ${albums.length} album, ${result.tagged} album dapat tag baru (+${result.added} tag)`)
+}
+
 async function main() {
+  if (process.argv.includes('--genres-only')) {
+    await writeGenresOnly()
+    return
+  }
   if (process.argv.includes('--schedule-only')) {
     await writeScheduleOnly()
     return
@@ -319,7 +346,7 @@ async function main() {
   const oldCatalog = JSON.parse(rawOld)
   validateCatalog(oldCatalog)
 
-  const genreNames = [...new Set([...oldCatalog.genres, ...GENRE_DEFINITIONS.map((genre) => genre.name)])].sort((a, b) =>
+  const genreNames = [...new Set([...oldCatalog.genres, ...GENRE_DEFINITIONS.map((genre) => genre.name), ...EXTRA_GENRE_NAMES])].sort((a, b) =>
     a.localeCompare(b),
   )
   const validGenres = new Set(genreNames)
@@ -475,7 +502,7 @@ async function main() {
   console.log('Mengumpulkan kandidat dari Deezer...')
 
   // 2a/2b. Chart per genre, editorial, dan rilis baru.
-  for (const genre of GENRE_DEFINITIONS) {
+  for (const genre of [...GENRE_DEFINITIONS, ...EXTRA_GENRES]) {
     if (genre.deezerId) {
       const chart = await deezerGetOptional(`/chart/${genre.deezerId}/albums?limit=50`)
       for (const album of chart?.data ?? []) addCandidate(album, genre.name)
@@ -614,6 +641,9 @@ async function main() {
     albums.push(entry)
     addedCount += 1
   })
+
+  const extraGenreResult = applyExtraGenres(albums)
+  console.log(`Genre tambahan diterapkan: ${extraGenreResult.tagged} album, +${extraGenreResult.added} tag`)
 
   // 4. Validasi sebelum menulis.
   if (albums.length < oldCount) {

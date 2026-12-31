@@ -10,9 +10,9 @@ Satu album atau EP pilihan setiap hari, plus koleksi pribadi album yang mau dide
 
 ## Data & tahun
 
-- `public/catalog.json` (katalog Deezer, album & EP, tanpa duplikat) dan `public/best.json` (Rolling Stone 500, hanya sumber album).
+- `public/catalog.json` (6.777 album & EP Deezer, 99 genre, tanpa duplikat) dan `public/best.json` (Rolling Stone 500, hanya sumber album).
 - Tahun rilis asli untuk album source Rolling Stone; tahun katalog/Deezer disembunyikan jika ragu (remaster/edisi/live/kompilasi/tahun bentrok).
-- `scripts/update-catalog.mjs` dan `scripts/update-best.mjs`; GitHub Actions Senin + manual, commit hanya jika berubah dan tidak commit saat gagal.
+- `scripts/update-catalog.mjs` (dengan `scripts/extra-genres.mjs` untuk 99 genre) dan `scripts/update-best.mjs`; GitHub Actions Senin + manual, commit hanya jika berubah dan tidak commit saat gagal.
 
 ## Menjalankan lokal (Windows)
 
@@ -23,4 +23,4 @@ npm.cmd run dev
 
 Perintah lain: `npm.cmd run build`, `npm.cmd run lint`, `npm.cmd run preview`.
 
-Service worker `public/sw.js` memakai cache `side-two-v34`. Push ke `main` deploy ke Vercel.
+Service worker `public/sw.js` memakai cache `side-two-v35`. Push ke `main` deploy ke Vercel.

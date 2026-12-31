@@ -22,7 +22,7 @@ Side Two adalah PWA album/EP generator pribadi: satu album untuk hari ini + hala
 - Semua alamat lama diarahkan ke `/`.
 
 ## Data & tahun
-- Sumber: `public/catalog.json` (4.xxx album/EP Deezer, tanpa duplikat) + `public/best.json` (Rolling Stone 500, hanya sumber album).
+- Sumber: `public/catalog.json` (6.777 album/EP Deezer, 99 genre, tanpa duplikat) + `public/best.json` (Rolling Stone 500, hanya sumber album).
 - Tahun rilis memakai tahun asli; untuk album Rolling Stone memakai tahun dataset asli, untuk katalog/Deezer tahun disembunyikan jika ada indikasi remaster/edisi/live/kompilasi/duplikat tahun berbeda.
 - localStorage: `side-two:collection` (baru), `side-two:today-genres`, `side-two:daily-picks`, `side-two:similar-cache`; data lama (`side-two:profile`, `side-two:v2`, `side-two:saved-items`, dll.) tidak dihapus dan dimigrasikan aman ke koleksi baru saat pertama kali.
 - GitHub Action mingguan (bisa manual) menambah rilis/artis baru dari Deezer, tidak menghapus entri lama, commit hanya jika berubah dan tidak commit saat gagal.
@@ -30,4 +30,4 @@ Side Two adalah PWA album/EP generator pribadi: satu album untuk hari ini + hala
 ## Teknis
 - Vite + React 19 + TypeScript, Vercel. Tema terang `#f7f5f0` / `#14233b` / aksen `#e3b866`, font Nunito, semua teks & tanggal English.
 - Proxy `netlify/functions/deezer.ts` (dev/preview via `vite.config.ts`, produksi `api/deezer.ts`).
-- Service worker `side-two-v34`; Today + Collection + data tetap jalan offline.
+- Service worker `side-two-v35`; Today + Collection + data tetap jalan offline.
