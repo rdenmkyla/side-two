@@ -15,4 +15,4 @@ Light theme bersih: latar `#f7f5f0`, teks `#14233b`, aksen `#e3b866`, biru `#274
 - Transisi 150-300ms (rise, fade, sheet-up, toast-in), tombol mengecil saat ditekan, hormati `prefers-reduced-motion`.
 
 ## PWA
-- `theme_color` `#f7f5f0`; manifest English; service worker `side-two-v36`; offline page English.
+- `theme_color` `#f7f5f0`; manifest English; service worker `side-two-v37`; offline page English.

@@ -35,6 +35,7 @@
 - Setelah perubahan: build + lint + tes manual di browser + commit.
 
 ## Catatan Tes
-- Rombak v13 (31 Des 2026) - tombol Previous digabung ke baris aksi bawah (4 tombol ikon+label: Previous, Shuffle, Save, Listened), tombol Genre di tengah di atas cover, ukuran cover disesuaikan agar tidak menabrak; SW `side-two-v36`.
-- Rombak v12 (31 Des 2026) - pilihan genre diperluas dari 40 menjadi 99 genre (59 genre tambahan via `scripts/extra-genres.mjs`, 1.988 album mendapat tag baru, semua genre terisi); SW `side-two-v36`.
-- Rombak v11 (31 Des 2026) - Today + Collection (English, light theme): filter genre multi-select tersimpan + album harian stabil; Save/Listened + Shuffle/Previous + Undo; Collection 2 tab, search, filter genre, Add album via proxy, Find similar + cache, Export/Import JSON; migrasi data lama; tahun asli/tersembunyi; katalog dedupe; SW `side-two-v36`. Tes lokal 33/33 + 25/25 lolos.
+- Rombak v14 (31 Des 2026) - tombol Genre dipindah ke pojok kanan atas topbar; tanggal pindah ke baris tengah di bawah header; cover lebih besar (240px di 360x640) tanpa tabrakan; SW `side-two-v37`.
+- Rombak v13 (31 Des 2026) - tombol Previous digabung ke baris aksi bawah (4 tombol ikon+label: Previous, Shuffle, Save, Listened), tombol Genre di tengah di atas cover, ukuran cover disesuaikan agar tidak menabrak; SW `side-two-v37`.
+- Rombak v12 (31 Des 2026) - pilihan genre diperluas dari 40 menjadi 99 genre (59 genre tambahan via `scripts/extra-genres.mjs`, 1.988 album mendapat tag baru, semua genre terisi); SW `side-two-v37`.
+- Rombak v11 (31 Des 2026) - Today + Collection (English, light theme): filter genre multi-select tersimpan + album harian stabil; Save/Listened + Shuffle/Previous + Undo; Collection 2 tab, search, filter genre, Add album via proxy, Find similar + cache, Export/Import JSON; migrasi data lama; tahun asli/tersembunyi; katalog dedupe; SW `side-two-v37`. Tes lokal 33/33 + 25/25 lolos.

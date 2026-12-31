@@ -1,17 +1,16 @@
 import { CoverArt } from '../components/CoverArt'
-import { IconArrowLeft, IconArrowUpRight, IconBookmark, IconCheck, IconFilter, IconShuffle } from '../components/Icons'
+import { IconArrowLeft, IconArrowUpRight, IconBookmark, IconCheck, IconShuffle } from '../components/Icons'
 import { displayYear, genreLabel, kindLabel, spotifyUrlFor, type Album } from '../lib/albums'
 
 type Props = {
   album: Album | null
   emptyReason: 'no-match' | 'all-listened' | null
   filterActive: boolean
-  genreCount: number
+  dateLabel: string
   canPrevious: boolean
   canShuffle: boolean
   saved: boolean
   listened: boolean
-  onOpenGenre: () => void
   onPrevious: () => void
   onShuffle: () => void
   onSave: () => void
@@ -24,12 +23,11 @@ export function TodayPage({
   album,
   emptyReason,
   filterActive,
-  genreCount,
+  dateLabel,
   canPrevious,
   canShuffle,
   saved,
   listened,
-  onOpenGenre,
   onPrevious,
   onShuffle,
   onSave,
@@ -44,14 +42,7 @@ export function TodayPage({
 
   return (
     <section className="today" aria-label="Album of the day">
-      <div className="today-toolbar">
-        <button className="tool-btn genre-tool" type="button" onClick={onOpenGenre}>
-          <IconFilter size={16} />
-          <span>Genre</span>
-          {genreCount > 0 ? <span className="tool-count">{genreCount}</span> : null}
-        </button>
-      </div>
-
+      <p className="today-date today-date-line">{dateLabel}</p>
       {album ? (
         <>
           <div className="cover-wrap" key={album.id}>

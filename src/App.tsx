@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { BottomNav, type Route } from './components/BottomNav'
 import { Brand } from './components/Brand'
 import { GenreSheet } from './components/GenreSheet'
+import { IconFilter } from './components/Icons'
 import { UndoToast } from './components/UndoToast'
 import {
   dateKeyLocal,
@@ -374,12 +375,11 @@ export default function App() {
         album={currentAlbum}
         emptyReason={currentAlbum ? null : emptyReason}
         filterActive={filterActive}
-        genreCount={genreCount}
+        dateLabel={dateLabel}
         canPrevious={canPrevious}
         canShuffle={canShuffle}
         saved={saved}
         listened={listened}
-        onOpenGenre={() => setGenreSheetOpen(true)}
         onPrevious={handlePrevious}
         onShuffle={handleShuffle}
         onSave={handleSave}
@@ -411,7 +411,15 @@ export default function App() {
       <div className={`shell ${route === 'today' ? 'today-shell' : 'collection-shell'}`}>
         <header className="topbar">
           <Brand />
-          <span className="today-date">{dateLabel}</span>
+          {route === 'today' ? (
+            <button className="tool-btn genre-tool" type="button" onClick={() => setGenreSheetOpen(true)}>
+              <IconFilter size={16} />
+              <span>Genre</span>
+              {genreCount > 0 ? <span className="tool-count">{genreCount}</span> : null}
+            </button>
+          ) : (
+            <span className="today-date">{dateLabel}</span>
+          )}
         </header>
         <main className="main">{mainContent}</main>
       </div>
