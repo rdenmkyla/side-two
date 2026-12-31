@@ -17,7 +17,7 @@
 - `node scripts/update-best.mjs` — perbarui metadata 500 album terbaik
 
 ## Arsitektur
-- `public/catalog.json` — katalog 4.225 album & EP Deezer per 40 genre (year, kind, nbTracks, duration).
+- `public/catalog.json` — katalog 6.849 album & EP Deezer per 40 genre (terus bertambah tiap Senin) (year, kind, nbTracks, duration).
 - `public/schedule.json` — jadwal album harian 60 hari ke depan.
 - `public/best.json` — 500 album terbaik Rolling Stone (2020) dengan peringkat, cover, genre, Spotify.
 - `scripts/update-catalog.mjs` — pembaruan katalog dari Deezer + pembuat jadwal.

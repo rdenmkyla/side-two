@@ -12,7 +12,7 @@ Rekomendasi album berdasarkan musik yang kamu dengar, plus 500 album terbaik yan
 
 ## Data
 
-- `public/catalog.json` — 4.225 album & EP Deezer (3.588 album, 637 EP) dalam 40 genre, lengkap dengan `year`, `kind`, `nbTracks`, `duration`.
+- `public/catalog.json` — 6.849 album & EP Deezer (5.766 album, 1.083 EP) dalam 40 genre, lengkap dengan `year`, `kind`, `nbTracks`, `duration`.
 - `public/best.json` — 500 album terbaik Rolling Stone (2020) dengan peringkat, cover, genre, Spotify; sumber di `scripts/best-source.json`, diperbarui `scripts/update-best.mjs`.
 - `public/schedule.json` — jadwal album harian 60 hari.
 - `side-two:profile` (`localStorage`) — `{ onboarded, genres, artists, liked, disliked, skipped }`; data lama (`side-two:v2`, `side-two:v1`, `side-two:saved-items`) tidak dihapus dan tetap dimigrasikan.

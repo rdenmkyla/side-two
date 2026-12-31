@@ -17,7 +17,7 @@ Side Two adalah PWA rekomendasi album: buka aplikasi, pilih musik yang kamu deng
 - Navigasi bawah tiga tab: Untukmu, Terbaik, Selera. Alamat lama diarahkan ke `/`.
 
 ## Data & Personalisasi
-- `public/catalog.json`: katalog album & EP Deezer per 40 genre (4.225 entri saat rilis; year, kind, nbTracks, duration).
+- `public/catalog.json`: katalog album & EP Deezer per 40 genre (6.849 entri saat rilis dan terus bertambah tiap Senin; year, kind, nbTracks, duration).
 - `public/best.json`: 500 album terbaik dari Rolling Stone 500 Greatest Albums of All Time (2020), dengan cover, genre, tautan Spotify album, dan peringkat.
 - `localStorage` `side-two:profile`: `{ onboarded, genres: string[], artists: string[], liked: string[], disliked: string[], skipped: string[] }`. Data lama (`side-two:v2`, `side-two:v1`, `side-two:saved-items`) tidak dihapus dan tetap dimigrasikan idempoten.
 - Rekomendasi: skor dari bobot genre/artis yang dipilih + album yang disukai/tidak disukai + boost album terbaik; album yang sudah disukai, tidak disukai, atau disembunyikan tidak muncul lagi. Alasan selalu menyebut fakta dari data (nama artis/genre yang cocok, peringkat terbaik).
