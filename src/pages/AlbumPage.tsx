@@ -53,30 +53,31 @@ export function AlbumPage({ album, liked, queued, collected, onAction, onBack }:
   const tracks = details?.tracks ?? []
 
   return (
-    <div className="shell detail-shell">
-      <header className="topbar">
+    <div className="shell album-shell">
+      <header className="topbar album-topbar">
         <button className="icon-btn" type="button" onClick={onBack} aria-label="Back" title="Back">
-          <IconArrowLeft size={17} />
+          <IconArrowLeft size={18} />
         </button>
         <Brand />
       </header>
 
-      <main className="main detail-main">
-        <div className="detail-cover-wrap">
-          <CoverArt src={album.coverUrl} title={album.title} className="detail-cover" iconSize={36} eager />
-        </div>
-
-        <div className="detail-head">
-          {album.bestRank ? (
-            <span className="rank-pill">#{album.bestRank} in Rolling Stone 500 Greatest Albums</span>
-          ) : null}
-          <h1 className="detail-title">{album.title}</h1>
-          <p className="detail-artist">{album.artist}</p>
+      <main className="main album-main">
+        <div className="album-header">
+          <CoverArt src={album.coverUrl} title={album.title} className="album-cover" iconSize={34} eager />
+          <div className="album-head">
+            {album.bestRank ? <span className="rank-pill">#{album.bestRank} Rolling Stone 500</span> : null}
+            <h1 className="album-title">{album.title}</h1>
+            <p className="album-artist">{album.artist}</p>
+            <p className="album-quick">
+              {album.kind === 'ep' ? 'EP' : 'Album'}
+              {album.year ? ' \u00b7 ' + album.year : ''}
+            </p>
+          </div>
         </div>
 
         <AlbumActions liked={liked} queued={queued} collected={collected} onAction={onAction} />
 
-        <dl className="meta-grid">
+        <dl className="meta-card">
           <div className="meta-item">
             <dt>Release Date</dt>
             <dd>{releaseLabel}</dd>
@@ -109,17 +110,21 @@ export function AlbumPage({ album, liked, queued, collected, onAction, onBack }:
           ) : null}
         </dl>
 
-        <a className="btn btn-primary btn-block" href={spotifyUrl} target="_blank" rel="noopener noreferrer">
+        <a className="btn btn-primary btn-block spotify-btn" href={spotifyUrl} target="_blank" rel="noopener noreferrer">
           Open in Spotify
-          <IconArrowUpRight size={16} />
+          <IconArrowUpRight size={17} />
         </a>
 
-        <section className="tracklist-section" aria-labelledby="tracklist-title">
-          <div className="section-row">
+        <section className="tracklist-card" aria-labelledby="tracklist-title">
+          <div className="tracklist-head">
             <h2 className="section-title" id="tracklist-title">
               Tracklist
             </h2>
-            {loading ? <span className="muted small">Loading...</span> : null}
+            {loading ? (
+              <span className="muted small">Loading...</span>
+            ) : trackCount ? (
+              <span className="muted small">{trackCount} tracks</span>
+            ) : null}
           </div>
 
           {loading ? (

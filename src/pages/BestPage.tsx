@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CoverArt } from '../components/CoverArt'
 import { IconClose, IconFilter } from '../components/Icons'
+import { albumMeta } from '../lib/format'
 import type { LibraryAlbum, LibraryData } from '../lib/library'
 import { hasTaste, rankBestAlbums, type Profile } from '../lib/recommend'
 import { haptic } from '../lib/toast'
@@ -13,7 +14,7 @@ type Props = {
   onOpenAlbum: (album: LibraryAlbum) => void
 }
 
-const PAGE_SIZE = 30
+const PAGE_SIZE = 25
 
 export function BestPage({ library, profile, date, onOpenAlbum }: Props) {
   const [genre, setGenre] = useState<string | null>(null)
@@ -54,11 +55,11 @@ export function BestPage({ library, profile, date, onOpenAlbum }: Props) {
           </h1>
         </div>
       </div>
-      <p className="muted small">{library.bestSource}</p>
+      <p className="muted source-line">{library.bestSource}</p>
 
-      <div className="toolbar">
+      <div className="best-toolbar">
         <button className="filter-button" type="button" onClick={openSheet}>
-          <IconFilter size={14} />
+          <IconFilter size={15} />
           <span>Genre: {genre ?? 'All Genres'}</span>
         </button>
         <span className="sort-label">{hasTaste(profile) ? 'Sorted for you' : 'Sorted by our ranking'}</span>
@@ -74,21 +75,22 @@ export function BestPage({ library, profile, date, onOpenAlbum }: Props) {
         </div>
       ) : (
         <>
-          <ul className="album-grid">
+          <ul className="best-list">
             {list.slice(0, visible).map((item, index) => (
-              <li key={item.album.id} className="grid-item" style={{ animationDelay: `${Math.min(index, 11) * 20}ms` }}>
+              <li key={item.album.id} className="best-row" style={{ animationDelay: `${Math.min(index, 9) * 24}ms` }}>
                 <button
-                  className="tile"
+                  className="best-row-main"
                   type="button"
                   onClick={() => onOpenAlbum(item.album)}
                   aria-label={`Open ${item.album.title} by ${item.album.artist}`}
                 >
-                  <span className="tile-cover-wrap">
-                    <CoverArt src={item.album.coverUrl} title={item.album.title} className="tile-cover" iconSize={22} />
-                    {item.album.bestRank ? <span className="tile-rank">#{item.album.bestRank}</span> : null}
+                  <span className="best-rank">#{item.album.bestRank}</span>
+                  <CoverArt src={item.album.coverUrl} title={item.album.title} className="best-cover" iconSize={20} />
+                  <span className="best-body">
+                    <span className="best-title">{item.album.title}</span>
+                    <span className="best-artist">{item.album.artist}</span>
+                    <span className="best-meta">{albumMeta(item.album)}</span>
                   </span>
-                  <span className="tile-title">{item.album.title}</span>
-                  <span className="tile-artist">{item.album.artist}</span>
                 </button>
               </li>
             ))}
@@ -115,31 +117,33 @@ export function BestPage({ library, profile, date, onOpenAlbum }: Props) {
                 Filter by Genre
               </h2>
               <button className="icon-btn" type="button" onClick={requestSheetBack} aria-label="Close filter">
-                <IconClose size={16} />
+                <IconClose size={17} />
               </button>
             </div>
-            <div className="chip-wrap chips-scroll">
-              <button
-                className={`chip${draftGenre === null ? ' chip-active' : ''}`}
-                type="button"
-                aria-pressed={draftGenre === null}
-                onClick={() => setDraftGenre(null)}
-              >
-                All Genres
-              </button>
-              {library.genres.map((item) => (
+            <div className="sheet-scroll-box">
+              <div className="chip-wrap">
                 <button
-                  key={item}
-                  className={`chip${draftGenre === item ? ' chip-active' : ''}`}
+                  className={`chip${draftGenre === null ? ' chip-active' : ''}`}
                   type="button"
-                  aria-pressed={draftGenre === item}
-                  onClick={() => setDraftGenre(item)}
+                  aria-pressed={draftGenre === null}
+                  onClick={() => setDraftGenre(null)}
                 >
-                  {item}
+                  All Genres
                 </button>
-              ))}
+                {library.genres.map((item) => (
+                  <button
+                    key={item}
+                    className={`chip${draftGenre === item ? ' chip-active' : ''}`}
+                    type="button"
+                    aria-pressed={draftGenre === item}
+                    onClick={() => setDraftGenre(item)}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="sheet-confirm-row">
+            <div className="sheet-actions">
               <button className="btn btn-secondary" type="button" onClick={requestSheetBack}>
                 Cancel
               </button>

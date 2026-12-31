@@ -180,7 +180,7 @@ export default function App() {
 
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', '#f7f5f0')
+    if (meta) meta.setAttribute('content', '#0d1728')
     if (path.startsWith('/album/')) document.title = activeAlbum ? `${activeAlbum.title} - Side Two` : 'Album - Side Two'
     else document.title = PAGE_TITLES[activeTab]
   }, [path, activeTab, activeAlbum])
@@ -406,7 +406,7 @@ export default function App() {
     )
   } else if (!profile.onboarded) {
     content = (
-      <div className="shell">
+      <div className="shell onboarding-shell">
         <header className="topbar">
           <Brand />
         </header>

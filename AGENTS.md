@@ -36,4 +36,4 @@
 - Setelah perubahan: build + lint + tes manual di browser + commit.
 
 ## Catatan Tes
-- Rombak v8 (31 Des 2026) - frontend dibangun ulang dari awal (src bersih): compact UI bahasa Inggris, For You 3 aksi + Confirm + Back/Next, halaman album penuh + tracklist, Best grid 3 kolom + filter genre, halaman You koleksi Queue/Collection/Liked + Confirm, boot & animasi halus, SW `side-two-v31`. Tes lokal 44/44 lolos.
+- Rombak v9 (31 Des 2026) - total UI/UX overhaul: tema gelap navy + emas, layout mobile-first bersih, Best jadi daftar chart vertikal, halaman album header horizontal + kartu metadata + tracklist, You dengan kartu genre & koleksi, onboarding chip scroll + bottom actions, sheet/dialog gelap, SW `side-two-v32`. Tes lokal 44/44 lolos.

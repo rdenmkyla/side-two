@@ -18,4 +18,4 @@ Side Two adalah PWA rekomendasi album berbahasa Inggris profesional. Pilih genre
 ## Teknis
 - Vite + React 19 + TypeScript, Vercel. Tanpa login/server baru/database.
 - `scripts/update-catalog.mjs`, `scripts/update-best.mjs`, GitHub Actions Senin + manual.
-- Service worker `side-two-v31`, network-first `catalog.json`, `schedule.json`, `best.json`.
+- Service worker `side-two-v32`, network-first `catalog.json`, `schedule.json`, `best.json`.

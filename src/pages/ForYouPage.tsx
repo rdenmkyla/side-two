@@ -51,7 +51,7 @@ export function ForYouPage({ library, profile, date, onOpenAlbum, onAction }: Pr
               onClick={() => onOpenAlbum(hero.album)}
               aria-label={`Open ${hero.album.title} by ${hero.album.artist}`}
             >
-              <CoverArt src={hero.album.coverUrl} title={hero.album.title} className="hero-cover" iconSize={24} eager />
+              <CoverArt src={hero.album.coverUrl} title={hero.album.title} className="hero-cover" iconSize={28} eager />
               <span className="hero-body">
                 {hero.album.bestRank ? <span className="rank-pill">#{hero.album.bestRank} Best Albums</span> : null}
                 <span className="hero-title">{hero.album.title}</span>
@@ -74,11 +74,11 @@ export function ForYouPage({ library, profile, date, onOpenAlbum, onAction }: Pr
                 onClick={() => setIndex(Math.max(0, currentIndex - 1))}
                 disabled={currentIndex === 0}
               >
-                <IconArrowLeft size={14} />
+                <IconArrowLeft size={15} />
                 Back
               </button>
               <span className="pager-count" aria-live="polite">
-                {currentIndex + 1} of {total}
+                {currentIndex + 1} / {total}
               </span>
               <button
                 className="btn btn-secondary pager-btn"
@@ -87,20 +87,20 @@ export function ForYouPage({ library, profile, date, onOpenAlbum, onAction }: Pr
                 disabled={currentIndex >= total - 1}
               >
                 Next
-                <IconArrowRight size={14} />
+                <IconArrowRight size={15} />
               </button>
             </div>
           </article>
 
           {upNext.length > 0 && (
-            <div className="h-section">
-              <div className="h-head">
+            <div className="upnext-section">
+              <div className="upnext-head">
                 <h2 className="section-title">Up Next</h2>
-                <span className="muted small">Tap to open</span>
+                <span className="muted small">Tap an album to open</span>
               </div>
-              <ul className="h-scroll">
+              <ul className="upnext-scroll">
                 {upNext.map((item, tileIndex) => (
-                  <li key={item.album.id} className="h-item" style={{ animationDelay: `${Math.min(tileIndex, 7) * 28}ms` }}>
+                  <li key={item.album.id} className="upnext-item" style={{ animationDelay: `${Math.min(tileIndex, 7) * 32}ms` }}>
                     <button
                       className="tile"
                       type="button"
@@ -108,7 +108,7 @@ export function ForYouPage({ library, profile, date, onOpenAlbum, onAction }: Pr
                       aria-label={`Open ${item.album.title} by ${item.album.artist}`}
                     >
                       <span className="tile-cover-wrap">
-                        <CoverArt src={item.album.coverUrl} title={item.album.title} className="tile-cover" iconSize={20} />
+                        <CoverArt src={item.album.coverUrl} title={item.album.title} className="tile-cover" iconSize={22} />
                         {item.album.bestRank ? <span className="tile-rank">#{item.album.bestRank}</span> : null}
                       </span>
                       <span className="tile-title">{item.album.title}</span>

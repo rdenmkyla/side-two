@@ -17,17 +17,15 @@ export function OnboardingPage({ library, onConfirm, onSkip }: Props) {
   }
 
   return (
-    <section className="page-section onboarding" aria-labelledby="onboarding-title">
-      <div className="page-head">
-        <div>
-          <p className="eyebrow">Welcome to Side Two</p>
-          <h1 className="page-title" id="onboarding-title">
-            What do you listen to?
-          </h1>
-        </div>
+    <section className="onboarding" aria-labelledby="onboarding-title">
+      <div className="onboarding-head">
+        <p className="eyebrow">Welcome to Side Two</p>
+        <h1 className="page-title" id="onboarding-title">
+          What do you listen to?
+        </h1>
+        <p className="muted">Pick the genres you enjoy most. You can change them anytime in You. Your picks adapt as you like, queue, and collect albums.</p>
       </div>
-      <p className="muted">Pick the genres you enjoy most. You can refine them anytime in You. Your recommendations adapt as you like, queue, and collect albums.</p>
-      <div className="chip-wrap chips-scroll">
+      <div className="chip-box" role="group" aria-label="Genres">
         {library.genres.map((genre) => {
           const active = selected.includes(genre)
           return (
@@ -47,7 +45,7 @@ export function OnboardingPage({ library, onConfirm, onSkip }: Props) {
         <button className="btn btn-primary btn-block" type="button" onClick={() => onConfirm(selected)}>
           Confirm and Continue
         </button>
-        <button className="btn btn-secondary btn-block" type="button" onClick={onSkip}>
+        <button className="btn btn-ghost btn-block" type="button" onClick={onSkip}>
           Skip for Now
         </button>
       </div>

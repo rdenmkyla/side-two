@@ -75,11 +75,11 @@ export function YouPage({ library, profile, onUpdateGenres, onAction, onRequestR
         </div>
       </div>
 
-      <div className="you-section">
+      <div className="card taste-card">
         <div className="section-row">
           <h2 className="section-title">Genres You Listen To</h2>
           <button className="link-button" type="button" onClick={openSheet}>
-            <IconFilter size={13} />
+            <IconFilter size={14} />
             Edit Genres
           </button>
         </div>
@@ -96,7 +96,7 @@ export function YouPage({ library, profile, onUpdateGenres, onAction, onRequestR
         )}
       </div>
 
-      <div className="you-section">
+      <div className="card collection-card">
         <div className="tabs" role="tablist" aria-label="Your albums">
           {TABS.map((item) => (
             <button
@@ -117,7 +117,7 @@ export function YouPage({ library, profile, onUpdateGenres, onAction, onRequestR
         </div>
 
         {items.length === 0 ? (
-          <div className="empty compact">
+          <div className="collection-empty">
             <h3 className="empty-title">{EMPTY[tab].title}</h3>
             <p className="empty-text">{EMPTY[tab].text}</p>
           </div>
@@ -131,7 +131,7 @@ export function YouPage({ library, profile, onUpdateGenres, onAction, onRequestR
                   onClick={() => onOpenAlbum(album)}
                   aria-label={`Open ${album.title} by ${album.artist}`}
                 >
-                  <CoverArt src={album.coverUrl} title={album.title} className="collection-cover" iconSize={16} />
+                  <CoverArt src={album.coverUrl} title={album.title} className="collection-cover" iconSize={18} />
                   <span className="collection-body">
                     <span className="collection-title">{album.title}</span>
                     <span className="collection-artist">{album.artist}</span>
@@ -143,7 +143,7 @@ export function YouPage({ library, profile, onUpdateGenres, onAction, onRequestR
                   onClick={() => onAction(album, activeTab.action)}
                   aria-label={`Remove ${album.title} from ${activeTab.label}`}
                 >
-                  <IconClose size={13} />
+                  <IconClose size={15} />
                 </button>
               </li>
             ))}
@@ -151,7 +151,7 @@ export function YouPage({ library, profile, onUpdateGenres, onAction, onRequestR
         )}
       </div>
 
-      <button className="btn btn-secondary btn-block" type="button" onClick={onRequestReset}>
+      <button className="btn btn-ghost btn-block" type="button" onClick={onRequestReset}>
         Reset Taste and History
       </button>
 
@@ -169,26 +169,28 @@ export function YouPage({ library, profile, onUpdateGenres, onAction, onRequestR
                 Choose Genres
               </h2>
               <button className="icon-btn" type="button" onClick={requestSheetBack} aria-label="Close genre picker">
-                <IconClose size={16} />
+                <IconClose size={17} />
               </button>
             </div>
-            <div className="chip-wrap chips-scroll">
-              {library.genres.map((genre) => {
-                const active = draft.includes(genre)
-                return (
-                  <button
-                    key={genre}
-                    className={`chip${active ? ' chip-active' : ''}`}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => toggleDraft(genre)}
-                  >
-                    {genre}
-                  </button>
-                )
-              })}
+            <div className="sheet-scroll-box">
+              <div className="chip-wrap">
+                {library.genres.map((genre) => {
+                  const active = draft.includes(genre)
+                  return (
+                    <button
+                      key={genre}
+                      className={`chip${active ? ' chip-active' : ''}`}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => toggleDraft(genre)}
+                    >
+                      {genre}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
-            <div className="sheet-confirm-row">
+            <div className="sheet-actions">
               <button className="btn btn-secondary" type="button" onClick={requestSheetBack}>
                 Cancel
               </button>

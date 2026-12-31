@@ -8,7 +8,7 @@ Album recommendations based on the music you listen to, plus the 500 greatest al
 - **Best** (`/best`): Rolling Stone 500 Greatest Albums of All Time (2020), 3-column compact grid, genre filter with Confirm, sorted by our personal score.
 - **You** (`/you`): edit genres with Confirm, view Queue, Collection (listened), and Liked albums, remove items with Confirm, reset taste and history with Confirm.
 - **Album page** (`/album/:id`): release date, artist, type, genres, track count, duration, label, Open in Spotify, and tracklist.
-- English professional UI, boot animation, smooth transitions, offline PWA support.
+- Dark navy and gold mobile-first UI, boot animation, smooth transitions, offline PWA support.
 
 ## Data & scripts
 
@@ -26,4 +26,4 @@ npm.cmd run dev
 
 Open `http://127.0.0.1:5173`. Commands: `npm.cmd run build`, `npm.cmd run lint`, `npm.cmd run preview`, `node scripts/update-catalog.mjs`, `node scripts/update-best.mjs`.
 
-Service worker `public/sw.js` uses cache `side-two-v31` with network-first for `catalog.json`, `schedule.json`, and `best.json`. Push to `main` deploys to Vercel.
+Service worker `public/sw.js` uses cache `side-two-v32` with network-first for `catalog.json`, `schedule.json`, and `best.json`. Push to `main` deploys to Vercel.
