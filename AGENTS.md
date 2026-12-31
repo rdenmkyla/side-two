@@ -70,3 +70,4 @@
 - [x] `SetupPanel.tsx` dihapus, diganti `TasteSheet.tsx`; komponen baru `Icons.tsx`, `Brand.tsx`.
 - [x] `public/sw.js` CACHE_NAME dinaikkan ke `side-two-v3`; `theme-color` index.html jadi `#f5f2ec`.
 - Tes: lint + build lolos (exit 0); preview statis 4 layar dicek visual.
+- Verifikasi production + fix sesi habis (31 Des 2026): Home tanpa scroll (`scrollH === innerHeight`) + efek melar, halaman cari (1 tombol X, histori campuran, "Musisi serupa"), mock login Rekomendasi 3 shelf tanpa duplikat + "Lebih banyak" → detail shelf, sesi kedaluwarsa di Rekomendasi menampilkan prompt masuk kembali (commit `051b1b7`).
