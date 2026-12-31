@@ -111,6 +111,15 @@ export function IconStack({ size = 18, className }: IconProps) {
   )
 }
 
+export function IconReload({ size = 18, className }: IconProps) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...base}>
+      <path d="M20 11a8 8 0 1 0-2.3 6.3" />
+      <path d="M20 4v7h-7" />
+    </svg>
+  )
+}
+
 export function IconPlus({ size = 18, className }: IconProps) {
   return (
     <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...base}>

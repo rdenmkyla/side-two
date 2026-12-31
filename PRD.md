@@ -9,23 +9,23 @@ Side Two adalah PWA album/EP generator pribadi: satu album untuk hari ini di hal
 - Sukses: pengguna bisa membuka Spotify dari Today, menyimpan/menandai album dengan Undo, dan mengelola koleksi (cari, filter genre, pindah tab, hapus, tambah dari Deezer, cari kemiripan, export/import) tanpa kehilangan data lama.
 
 ## Fitur Wajib
-- [x] Today menampilkan tanggal, cover besar, judul, artis, tahun (disembunyikan jika tidak yakin), Album/EP, genre; tombol **Open in Spotify** utama dan **Previous, Shuffle, Save, Listened** di baris aksi bawah; tombol **Genre** di pojok kanan atas — muat di 360x640 tanpa scroll dan tanpa tumpang tindih.
+- [x] For You (`/`) menampilkan cover besar dengan badge **Daily pick** + kartu sleeve bertumpuk + garis aksen emas di bawah judul, judul, artis, tahun (disembunyikan jika tidak yakin), Album/EP, genre; tanpa teks tanggal; tombol **Open in Spotify** utama dan **Previous, Shuffle, Save, Listened** di baris aksi bawah; tombol **Reload** dan **Genre** di pojok kanan atas — muat di 360x640 tanpa scroll dan tanpa tumpang tindih.
 - [x] Filter multi-genre (99 genre + **All genres**) di bottom sheet, pilihan diingat (`side-two:today-genres`); album harian stabil untuk tanggal + filter yang sama meski katalog berubah (`side-two:daily-picks`).
 - [x] Shuffle dan pick harian melewati album berstatus Listened; setelah Listened langsung ke album berikutnya dengan **Undo**.
-- [x] Collection: bottom nav hanya **Today** dan **Collection**; tab **Want to listen** dan **Listened** (satu album hanya di satu tab); baris berisi cover kecil, judul, artis, tahun, tombol Spotify, **Move**, **Remove** dengan Undo, dan **Find similar**.
+- [x] Collection: bottom nav hanya **For You** dan **Collection**; tab **Want to listen** dan **Listened** (satu album hanya di satu tab); baris berisi cover kecil, judul, artis, tahun, tombol Spotify, **Move**, **Remove** dengan Undo, dan **Find similar**.
 - [x] Pencarian judul/artis + filter genre di Collection; empty state per tab dan saat pencarian kosong.
 - [x] **Add album**: cari album/EP di Deezer lewat proxy (judul/artis), tambahkan ke Want to listen atau Listened.
 - [x] **Find similar**: maksimal 6 album/EP dari related artists Deezer, genre sama didahulukan, album Listened dilewati, label **From similar artists**, hasil di-cache di `side-two:similar-cache`.
 - [x] Export/Import JSON: validasi ketat, merge tanpa menimpa data yang ada, file tidak valid ditolak dengan pesan; Undo setelah import.
 - [x] Migrasi aman data lama (`side-two:profile`, `side-two:v2`, `side-two:saved-items`, `side-two:search-history`, `side-two:v1`) ke `side-two:collection` tanpa menghapus kunci lama.
-- [x] PWA installable, Today + Collection + data tetap jalan offline; service worker `side-two-v39`.
+- [x] PWA installable, Today + Collection + data tetap jalan offline; service worker `side-two-v40`; tombol **Reload** di topbar memeriksa update service worker lalu memuat ulang app tanpa uninstall.
 - [x] Katalog 6.777 album/EP tanpa duplikat, 99 genre (semua terisi); tahun rilis asli untuk sumber Rolling Stone, tahun lain disembunyikan jika ragu; GitHub Action mingguan/manual menambah rilis & artis baru dari Deezer tanpa menghapus entri lama, commit hanya jika berubah dan tidak commit saat gagal.
 
 ## Bukan Cakupan
-- Login/akun, database/server baru, Spotify API/OAuth, halaman Best/You/Onboarding, Like/Up Next, navbar lebih dari Today/Collection, jadwal album harian statis (`schedule.json` sudah dihapus).
+- Login/akun, database/server baru, Spotify API/OAuth, halaman Best/You/Onboarding, Like/Up Next, navbar lebih dari For You/Collection, jadwal album harian statis (`schedule.json` sudah dihapus).
 
 ## Data & Halaman
-- Halaman: `/` (Today), `/collection` (Collection).
+- Halaman: `/` (For You), `/collection` (Collection).
 - `public/catalog.json` (6.777 album/EP, 99 genre), `public/best.json` (Rolling Stone 500 sebagai sumber album).
 - localStorage: `side-two:collection` (want/listened), `side-two:today-genres`, `side-two:daily-picks`, `side-two:similar-cache`; kunci lama tidak dihapus.
 

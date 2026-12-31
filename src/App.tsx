@@ -2,12 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BottomNav, type Route } from './components/BottomNav'
 import { Brand } from './components/Brand'
 import { GenreSheet } from './components/GenreSheet'
-import { IconFilter } from './components/Icons'
+import { IconFilter, IconReload } from './components/Icons'
 import { UndoToast } from './components/UndoToast'
 import {
   dateKeyLocal,
   filterAlbumsByGenres,
-  formatTodayId,
   loadAlbumPool,
   pickAlbumForDate,
   pickRandomAlbum,
@@ -328,6 +327,26 @@ export default function App() {
     showToast(`Removed from ${from === 'want' ? 'Want to listen' : 'Listened'}`, () => commitCollection(previous))
   }
 
+  async function handleReload() {
+    showToast('Reloading...')
+    if (navigator.onLine && 'serviceWorker' in navigator) {
+      try {
+        const registration = await navigator.serviceWorker.getRegistration()
+        if (registration) {
+          if (registration.waiting) registration.waiting.postMessage({ type: 'SKIP_WAITING' })
+          await Promise.race([
+            registration.update().catch(() => null),
+            new Promise<void>((resolve) => window.setTimeout(resolve, 1200)),
+          ])
+          if (registration.waiting) registration.waiting.postMessage({ type: 'SKIP_WAITING' })
+        }
+      } catch {
+        // Tetap muat ulang; data online akan diambil segar.
+      }
+    }
+    window.setTimeout(() => window.location.reload(), 250)
+  }
+
   function handleExport() {
     try {
       const blob = new Blob([serializeCollection(collection)], { type: 'application/json' })
@@ -366,7 +385,6 @@ export default function App() {
   }
 
   const route: Route = path === '/collection' ? 'collection' : 'today'
-  const dateLabel = formatTodayId(date)
   const genreCount = selectedGenres.length
   const filterActive = genreCount > 0
 
@@ -375,7 +393,10 @@ export default function App() {
     mainContent =
       route === 'today' ? (
         <section className="today today-skeleton" aria-busy="true" aria-label="Loading today's album">
-          <div className="skeleton cover-skeleton" />
+          <div className="skeleton badge-skeleton" />
+          <div className="cover-stage" aria-hidden="true">
+            <div className="skeleton cover-skeleton" />
+          </div>
           <div className="skeleton line-title" />
           <div className="skeleton line-artist" />
           <div className="skeleton line-meta" />
@@ -405,7 +426,6 @@ export default function App() {
         album={currentAlbum}
         emptyReason={currentAlbum ? null : emptyReason}
         filterActive={filterActive}
-        dateLabel={dateLabel}
         canPrevious={canPrevious}
         canShuffle={canShuffle}
         saved={saved}
@@ -441,20 +461,30 @@ export default function App() {
       <div className={`shell ${route === 'today' ? 'today-shell' : 'collection-shell'}`}>
         <header className="topbar">
           <Brand />
-          {route === 'today' ? (
+          <div className="topbar-actions">
             <button
-              className="tool-btn genre-tool"
+              className="tool-btn reload-btn"
               type="button"
-              onClick={() => setGenreSheetOpen(true)}
-              disabled={!pool || loading}
+              onClick={() => void handleReload()}
+              aria-label="Reload app"
+              title="Reload app"
             >
-              <IconFilter size={16} />
-              <span>Genre</span>
-              {genreCount > 0 ? <span className="tool-count">{genreCount}</span> : null}
+              <IconReload size={15} />
+              <span>Reload</span>
             </button>
-          ) : (
-            <span className="today-date">{dateLabel}</span>
-          )}
+            {route === 'today' ? (
+              <button
+                className="tool-btn genre-tool"
+                type="button"
+                onClick={() => setGenreSheetOpen(true)}
+                disabled={!pool || loading}
+              >
+                <IconFilter size={16} />
+                <span>Genre</span>
+                {genreCount > 0 ? <span className="tool-count">{genreCount}</span> : null}
+              </button>
+            ) : null}
+          </div>
         </header>
         <main className="main">{mainContent}</main>
       </div>

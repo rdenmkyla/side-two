@@ -6,7 +6,6 @@ type Props = {
   album: Album | null
   emptyReason: 'no-match' | 'all-listened' | null
   filterActive: boolean
-  dateLabel: string
   canPrevious: boolean
   canShuffle: boolean
   saved: boolean
@@ -23,7 +22,6 @@ export function TodayPage({
   album,
   emptyReason,
   filterActive,
-  dateLabel,
   canPrevious,
   canShuffle,
   saved,
@@ -42,15 +40,18 @@ export function TodayPage({
 
   return (
     <section className="today" aria-label="Album of the day">
-      <p className="today-date today-date-line">{dateLabel}</p>
       {album ? (
         <>
-          <div className="cover-wrap" key={album.id}>
-            <CoverArt src={album.coverUrl} title={album.title} className="cover" iconSize={44} eager />
+          <p className="daily-badge">Daily pick</p>
+          <div className="cover-stage" key={album.id}>
+            <div className="cover-wrap">
+              <CoverArt src={album.coverUrl} title={album.title} className="cover" iconSize={44} eager />
+            </div>
           </div>
 
           <div className="album-info">
             <h1 className="album-title">{album.title}</h1>
+            <span className="title-rule" aria-hidden="true" />
             <p className="album-artist">{album.artist}</p>
             {parts.length > 0 ? <p className="album-meta">{parts.join(' \u00b7 ')}</p> : null}
           </div>

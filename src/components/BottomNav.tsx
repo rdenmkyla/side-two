@@ -17,7 +17,7 @@ export function BottomNav({ active, onNavigate }: Props) {
         onClick={() => onNavigate('today')}
       >
         <IconNote size={18} />
-        <span>Today</span>
+        <span>For You</span>
       </button>
       <button
         className={`nav-item${active === 'collection' ? ' nav-item-active' : ''}`}

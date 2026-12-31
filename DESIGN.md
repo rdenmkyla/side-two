@@ -9,7 +9,7 @@ Bersih, tenang, mobile-first: satu album besar sebagai fokus utama per layar, ak
 - [Letterboxd](https://letterboxd.com) diary/collection: tab want/listened dan daftar personal; kita ambil pola koleksi dua tab, buang rating bintang/sosial.
 
 ## Signature
-- Kartu Today: cover persegi besar di tengah, tanggal tipis di tengah, tombol emas/navy, dan baris aksi 4 tombol ikon+label (Previous, Shuffle, Save, Listened).
+- Kartu For You: badge kecil **Daily pick** di atas cover, cover persegi besar di tengah dengan kartu sleeve krem bertumpuk miring di belakangnya, garis aksen emas tipis di bawah judul, tanpa tanggal, tombol emas/navy, dan baris aksi 4 tombol ikon+label (Previous, Shuffle, Save, Listened).
 
 ## Font
 - Nunito (lokal, weight 400-800) karena punya karakter bulat hangat dan sesuai identitas awal; satu keluarga saja.
@@ -34,7 +34,7 @@ Bersih, tenang, mobile-first: satu album besar sebagai fokus utama per layar, ak
 
 ## Layout
 - Mobile-first, lebar konten maks 440px di tengah; breakpoint 560px (sheet jadi center) dan 768px.
-- Today muat di 360x640 tanpa scroll: topbar 44px (logo kiri, Genre kanan atas), tanggal di baris tengah, cover `min(68vw, calc(100dvh - 400px), 300px)`, tombol utama 50px, aksi sekunder 56px, bottom nav 60px.
+- For You muat di 360x640 tanpa scroll: topbar 44px (logo kiri, Reload + Genre kanan atas), badge Daily pick, cover `min(68vw, calc(100dvh - 382px), 300px)` dengan kartu sleeve bertumpuk di belakang, garis aksen emas di bawah judul, tombol utama 50px, aksi sekunder 56px, bottom nav 60px (label For You & Collection).
 - Collection: scroll vertikal, header + search + toolbar + tab + kartu list.
 
 ## Ikon
@@ -49,8 +49,7 @@ Bersih, tenang, mobile-first: satu album besar sebagai fokus utama per layar, ak
 - Toast Undo: pill navy di atas bottom nav.
 
 ## Konten
-- Semua teks UI dan tanggal English: Today, Collection, Genre, All genres, Open in Spotify, Shuffle, Save, Listened, Previous, Want to listen, Add album, Find similar, From similar artists, Export, Import, Undo, Cancel, Apply.
-- Tanggal contoh: "Thursday, December 31, 2026".
+- Semua teks UI English: For You, Collection, Reload, Genre, All genres, Open in Spotify, Shuffle, Save, Listened, Previous, Want to listen, Add album, Find similar, From similar artists, Export, Import, Undo, Cancel, Apply.
 
 ## Larangan & Pengecualian
 - Tanpa gradient, glassmorphism, emoji, font default tanpa alasan, shadow berlebihan, atau radius acak.
