@@ -1,3 +1,6 @@
+import { isSpotifyQuotaError, lookupSpotifyAlbum, spotifyQuotaExhausted } from './spotify.mjs'
+
+let spotifyQuotaWarned = false
 const MB_API = 'https://musicbrainz.org/ws/2'
 const MB_USER_AGENT = 'SideTwoCatalogUpdater/1.0 (https://github.com/rdenmkyla/side-two)'
 const ITUNES_API = 'https://itunes.apple.com/search'
@@ -227,6 +230,21 @@ export async function lookupFallbackAlbum(title, artist) {
     if (mb) return mb
   } catch (error) {
     console.warn(`Fallback MusicBrainz gagal (${cleanTitle}): ${error.message}`)
+  }
+  if (!spotifyQuotaExhausted()) {
+    try {
+      const spotify = await lookupSpotifyAlbum(cleanTitle, cleanArtist)
+      if (spotify) return spotify
+    } catch (error) {
+      if (isSpotifyQuotaError(error)) {
+        if (!spotifyQuotaWarned) {
+          spotifyQuotaWarned = true
+          console.warn(`Fallback Spotify dilewati: ${error.message}`)
+        }
+      } else {
+        console.warn(`Fallback Spotify gagal (${cleanTitle}): ${error.message}`)
+      }
+    }
   }
   try {
     const itunes = await lookupItunes(cleanTitle, cleanArtist)

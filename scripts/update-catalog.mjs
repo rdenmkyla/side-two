@@ -3,6 +3,12 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { EXTRA_GENRES, EXTRA_GENRE_NAMES, applyExtraGenres } from './extra-genres.mjs'
 import { lookupFallbackAlbum } from './fallback-sources.mjs'
+import {
+  getSpotifyAlbums,
+  isSpotifyQuotaError,
+  searchAllSpotifyAlbumsByArtist,
+  spotifyConfigured,
+} from './spotify.mjs'
 
 const API = 'https://api.deezer.com'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -117,6 +123,20 @@ function normalizeName(value) {
 
 function dedupeKey(title, artist) {
   return `${normalizeText(title)}|${normalizeText(artist)}`
+}
+
+function looseTitleKey(title) {
+  const base = normalizeText(title)
+  const cleaned = base
+    .replace(/\b(remaster(ed)?|deluxe|anniversary|expanded|edition|special|bonus|reissue|remixes?|version|mono|stereo)\b/g, ' ')
+    .replace(/\b(19|20)\d{2}\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return cleaned || base
+}
+
+function looseAlbumKey(title, artist) {
+  return `${looseTitleKey(title)}|${normalizeText(artist)}`
 }
 
 function albumKind(recordType) {
@@ -241,6 +261,11 @@ async function main() {
   const oldCount = albums.length
   const existingById = new Map(albums.map((entry) => [entry.id, entry]))
   const existingByKey = new Map(albums.map((entry) => [dedupeKey(entry.title, entry.artist), entry]))
+  const existingByLooseKey = new Map()
+  for (const entry of albums) {
+    const looseKey = looseAlbumKey(entry.title, entry.artist)
+    if (!existingByLooseKey.has(looseKey)) existingByLooseKey.set(looseKey, entry)
+  }
   const artistIds = new Map(Object.entries(oldCatalog.artistIds ?? {}).map(([name, id]) => [name, String(id)]))
 
   console.log(`Katalog awal: ${oldCount} album/EP, ${genreNames.length} genre`)
@@ -248,8 +273,8 @@ async function main() {
   // 1. Lengkapi data lama dari detail album Deezer.
   const incomplete = albums.filter(
     (entry) =>
+      (entry.id.startsWith('dz:') && !entry.deezerId) ||
       !entry.year ||
-      !entry.deezerId ||
       !Number.isFinite(Number(entry.nbTracks)) ||
       !Number.isFinite(Number(entry.duration)) ||
       (entry.kind !== 'album' && entry.kind !== 'ep'),
@@ -458,6 +483,55 @@ async function main() {
 
   console.log(`Kandidat unik terkumpul: ${candidateById.size}`)
 
+  // 2d. Kandidat dari Spotify (album/EP) jika kredensial tersedia.
+  const spotifyCandidates = new Map()
+  const spotifyMaxArtists = Number(process.env.SPOTIFY_MAX_ARTISTS ?? 0)
+  if (spotifyConfigured()) {
+    const spotifyArtistJobs = [...artistJobsByName.values()].filter((job) =>
+      [...job.genres].some((genre) => validGenres.has(genre)),
+    )
+    const limitedJobs = spotifyMaxArtists > 0 ? spotifyArtistJobs.slice(0, spotifyMaxArtists) : spotifyArtistJobs
+    console.log(`Mengumpulkan kandidat album dari Spotify untuk ${limitedJobs.length} artis...`)
+    let spotifyArtistsDone = 0
+    for (const job of limitedJobs) {
+      spotifyArtistsDone += 1
+      try {
+        const spotifyAlbums = await searchAllSpotifyAlbumsByArtist(job.name, { maxPages: 2 })
+        for (const album of spotifyAlbums) {
+          if (!album || !album.spotifyId || album.albumType === 'compilation') continue
+          const isAlbum = album.albumType === 'album'
+          const isEp =
+            album.albumType === 'single' && album.nbTracks !== null && album.nbTracks >= 4 && album.nbTracks <= 6
+          if (!isAlbum && !isEp) continue
+          const candidate = spotifyCandidates.get(album.spotifyId) ?? {
+            spotifyId: album.spotifyId,
+            spotifyUrl: album.spotifyUrl,
+            title: album.title,
+            artist: album.artist,
+            year: album.year,
+            kind: isEp ? 'ep' : 'album',
+            coverUrl: album.coverUrl,
+            nbTracks: album.nbTracks,
+            duration: null,
+            genres: new Set(),
+          }
+          for (const genre of job.genres) {
+            if (validGenres.has(genre)) candidate.genres.add(genre)
+          }
+          spotifyCandidates.set(album.spotifyId, candidate)
+        }
+      } catch (error) {
+        if (isSpotifyQuotaError(error)) {
+          console.warn(`Spotify dilewati: ${error.message}`)
+          break
+        }
+        console.warn(`Spotify artis gagal ${job.name}: ${error.message}`)
+      }
+      if (spotifyArtistsDone % 100 === 0) console.log(`Spotify: ${spotifyArtistsDone}/${limitedJobs.length} artis...`)
+    }
+    console.log(`Kandidat Spotify terkumpul: ${spotifyCandidates.size} album/EP`)
+  }
+
   // 3. Gabungkan kandidat ke katalog (dedupe ID / judul+artis, buang single).
   const pendingByKey = new Map()
   const pending = []
@@ -524,6 +598,8 @@ async function main() {
         }
         existingById.set(id, entry)
         existingByKey.set(key, entry)
+        const looseKey = looseAlbumKey(title, artist)
+        if (!existingByLooseKey.has(looseKey)) existingByLooseKey.set(looseKey, entry)
         albums.push(entry)
         addedCount += 1
         return
@@ -547,6 +623,7 @@ async function main() {
       genres,
       nbTracks: fallback.nbTracks ?? candidate.nbTracks ?? null,
       duration: null,
+      spotifyUrl: fallback.spotifyUrl ?? null,
     }
     existingById.set(entry.id, entry)
     existingByKey.set(key, entry)
@@ -554,6 +631,85 @@ async function main() {
     addedCount += 1
     addedByFallback += 1
   })
+
+  // 3b. Gabungkan kandidat Spotify: lengkapi spotifyUrl pada entri lama, tambah album/EP baru.
+  let addedBySpotify = 0
+  if (spotifyCandidates.size > 0) {
+    const pendingSpotifyByKey = new Map()
+    for (const candidate of spotifyCandidates.values()) {
+      const id = `spotify:${candidate.spotifyId}`
+      const existingByIdEntry = existingById.get(id)
+      if (existingByIdEntry) {
+        if (!existingByIdEntry.spotifyUrl && candidate.spotifyUrl) existingByIdEntry.spotifyUrl = candidate.spotifyUrl
+        for (const genre of candidate.genres) {
+          if (validGenres.has(genre) && !existingByIdEntry.genres.includes(genre)) existingByIdEntry.genres.push(genre)
+        }
+        continue
+      }
+      const key = dedupeKey(candidate.title, candidate.artist)
+      const looseKey = looseAlbumKey(candidate.title, candidate.artist)
+      const existing = existingByKey.get(key) ?? existingByLooseKey.get(looseKey)
+      if (existing) {
+        if (!existing.spotifyUrl && candidate.spotifyUrl) existing.spotifyUrl = candidate.spotifyUrl
+        for (const genre of candidate.genres) {
+          if (validGenres.has(genre) && !existing.genres.includes(genre)) existing.genres.push(genre)
+        }
+        continue
+      }
+      const duplicate = pendingSpotifyByKey.get(key)
+      if (duplicate) {
+        for (const genre of candidate.genres) duplicate.genres.add(genre)
+        continue
+      }
+      pendingSpotifyByKey.set(key, candidate)
+    }
+    const spotifyNew = [...pendingSpotifyByKey.values()]
+    if (spotifyNew.length > 0) {
+      console.log(`Mengambil detail ${spotifyNew.length} kandidat Spotify...`)
+      let spotifyDetails = []
+      try {
+        spotifyDetails = await getSpotifyAlbums(spotifyNew.map((candidate) => candidate.spotifyId))
+      } catch (error) {
+        console.warn(`Detail Spotify gagal: ${error.message}`)
+      }
+      const detailById = new Map(spotifyDetails.map((album) => [album.spotifyId, album]))
+      for (const candidate of spotifyNew) {
+        const id = `spotify:${candidate.spotifyId}`
+        if (existingById.has(id)) continue
+        const detail = detailById.get(candidate.spotifyId)
+        const title = detail?.title || candidate.title
+        const artist = detail?.artist || candidate.artist
+        const key = dedupeKey(title, artist)
+        const looseKey = looseAlbumKey(title, artist)
+        const existing = existingByKey.get(key) ?? existingByLooseKey.get(looseKey)
+        if (existing) {
+          if (!existing.spotifyUrl) existing.spotifyUrl = detail?.spotifyUrl ?? candidate.spotifyUrl ?? null
+          continue
+        }
+        const genres = [...candidate.genres].filter((genre) => validGenres.has(genre))
+        if (genres.length === 0) continue
+        const entry = {
+          id,
+          deezerId: null,
+          title,
+          artist,
+          year: detail?.year ?? candidate.year ?? null,
+          kind: detail?.kind === 'ep' ? 'ep' : candidate.kind,
+          coverUrl: detail?.coverUrl ?? candidate.coverUrl ?? null,
+          genres,
+          nbTracks: detail?.nbTracks ?? candidate.nbTracks ?? null,
+          duration: detail?.duration ?? null,
+          spotifyUrl: detail?.spotifyUrl ?? candidate.spotifyUrl ?? null,
+        }
+        existingById.set(id, entry)
+        existingByKey.set(key, entry)
+        if (!existingByLooseKey.has(looseKey)) existingByLooseKey.set(looseKey, entry)
+        albums.push(entry)
+        addedCount += 1
+        addedBySpotify += 1
+      }
+    }
+  }
 
   const extraGenreResult = applyExtraGenres(albums)
   console.log(`Genre tambahan diterapkan: ${extraGenreResult.tagged} album, +${extraGenreResult.added} tag`)
@@ -614,7 +770,9 @@ async function main() {
   for (const entry of albums) for (const genre of entry.genres) genreCounts.set(genre, (genreCounts.get(genre) ?? 0) + 1)
   const elapsed = ((Date.now() - startedAt) / 1000).toFixed(1)
   console.log(`Selesai dalam ${elapsed}s`)
-  console.log(`Album/EP: ${oldCount} -> ${albums.length} (+${addedCount} baru, ${addedByFallback} via fallback non-Deezer)`)
+  console.log(
+    `Album/EP: ${oldCount} -> ${albums.length} (+${addedCount} baru, ${addedByFallback} via fallback non-Deezer, ${addedBySpotify} via Spotify)`,
+  )
   console.log(`Tahun terisi: ${withYear}/${albums.length}; durasi terisi: ${withDuration}/${albums.length}`)
   console.log(`Request sukses: ${stats.requests}, gagal: ${stats.failures}, tidak ditemukan: ${stats.notFound}`)
   console.log(

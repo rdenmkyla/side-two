@@ -13,6 +13,7 @@ Satu album atau EP pilihan setiap hari, plus koleksi pribadi album yang mau dide
 - `public/catalog.json` — 10.234 album/EP (Deezer + fallback MusicBrainz/iTunes), 99 genre, tanpa duplikat.
 - `public/best.json` — Rolling Stone 500 (sumber album, bukan halaman).
 - Tahun rilis asli dari sumber Rolling Stone; tahun katalog/Deezer disembunyikan jika ragu.
+- Banyak entri punya `spotifyUrl` langsung (diisi lewat Spotify API); sisanya memakai link pencarian Spotify.
 - `scripts/update-catalog.mjs` (+ `scripts/extra-genres.mjs`), `scripts/update-best.mjs`; GitHub Actions tiap Senin + manual, commit hanya jika berubah dan batal commit jika gagal.
 
 ## Menjalankan lokal (Windows)
@@ -29,4 +30,5 @@ Database album ada di `public/catalog.json` (10.234 album/EP, 99 genre) dan `pub
 - **Otomatis**: GitHub Actions `.github/workflows/update-catalog.yml` berjalan **setiap Senin 02:00 UTC (09:00 WIB)**.
 - **Manual lewat GitHub**: buka https://github.com/rdenmkyla/side-two/actions/workflows/update-catalog.yml → **Run workflow**. Workflow menjalankan `update-catalog.mjs` + `update-best.mjs`, memvalidasi tidak ada entri lama yang hilang/duplikat, lalu commit & push hanya jika berubah; push memicu deploy Vercel.
 - **Lokal**: `node scripts/update-catalog.mjs` lalu `node scripts/update-best.mjs`; cek `git diff public/catalog.json public/best.json`, lalu commit & push ke `main`.
-- **Fallback**: bila detail Deezer gagal, script memakai **MusicBrainz API + Cover Art Archive** lalu **iTunes Search API** (keduanya gratis tanpa API key; MusicBrainz wajib User-Agent dan ±1 request/detik). Sumber lain yang bisa ditambahkan nanti: TheAudioDB, Spotify Web API (butuh Client Credentials), Discogs (butuh token).
+- **Spotify**: jika `SPOTIFY_CLIENT_ID` dan `SPOTIFY_CLIENT_SECRET` tersedia (di `.env` lokal atau GitHub Secrets), script update juga mencari album/EP per artis dari Spotify, menambahkan rilisan yang belum ada, dan mengisi `spotifyUrl` langsung pada album yang cocok. Jalankan `npm.cmd run enrich-spotify` untuk melengkapi link Spotify pada katalog yang sudah ada. Bila kuota harian Spotify habis (`429 QUOTA_EXCEEDED`), script berhenti dengan rapi dan lanjut memakai fallback lain tanpa menggantung.
+- **Fallback**: bila detail Deezer gagal, script memakai **MusicBrainz API + Cover Art Archive**, lalu **Spotify** (jika dikonfigurasi), lalu **iTunes Search API** (gratis tanpa API key; MusicBrainz wajib User-Agent dan ±1 request/detik).

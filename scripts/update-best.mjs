@@ -265,7 +265,7 @@ async function main() {
         genres,
         nbTracks: catalogEntry.nbTracks ?? null,
         duration: catalogEntry.duration ?? null,
-        spotifyUrl,
+        spotifyUrl: spotifyUrl ?? catalogEntry.spotifyUrl ?? null,
       }
     }
 
@@ -328,7 +328,7 @@ async function main() {
         genres: sourceGenres,
         nbTracks: sourceMatch.nbTracks ?? null,
         duration: null,
-        spotifyUrl,
+        spotifyUrl: spotifyUrl ?? sourceMatch.spotifyUrl ?? null,
       }
     }
 
@@ -384,7 +384,7 @@ async function main() {
   const elapsed = ((Date.now() - startedAt) / 1000).toFixed(1)
   console.log(`Selesai dalam ${elapsed}s`)
   console.log(
-    `Sumber katalog: ${fromCatalog}, cache: ${fromCache}, Deezer: ${fromDeezer}, MusicBrainz/iTunes: ${fromOtherSources}, fallback tanpa cover: ${fallback}`,
+    `Sumber katalog: ${fromCatalog}, cache: ${fromCache}, Deezer: ${fromDeezer}, MusicBrainz/Spotify/iTunes: ${fromOtherSources}, fallback tanpa cover: ${fallback}`,
   )
   console.log(`Cover terisi: ${withCover}/500; genre terisi: ${withGenres}/500`)
   console.log(`Request sukses: ${stats.requests}, gagal: ${stats.failures}, tidak ditemukan: ${stats.notFound}`)
