@@ -35,7 +35,7 @@
 - Setelah perubahan: `npm.cmd run build`, `npm.cmd run lint`, tes alur utama di browser, lalu commit.
 
 ## Handoff (sesi v32 - History + Studio only)
-- Selesai: filter live di rekomendasi (`isLiveTitle`/`studioOnly`, termasuk live/unplugged/concert/acoustic/session; EP studio tetap masuk); tombol History ikon-only di topbar (mencatat album yang dibuka di Spotify dari For You/Collection/History, `side-two:open-history`, sheet berisi cover/judul/artis/meta + Clear history); toggle Studio only di sheet Genre (default ON, `side-two:studio-only`); badge angka dihapus dari tombol Genre/History; History & Genre sejajar satu baris di topbar; SW `side-two-v57`.
+- Selesai: filter live di rekomendasi (`isLiveTitle`/`studioOnly`, termasuk live/unplugged/concert/acoustic/session; EP studio tetap masuk); tombol History ikon-only di topbar (mencatat album yang dibuka di Spotify dari For You/Collection/History, `side-two:open-history`, sheet berisi cover/judul/artis/meta + Clear history); toggle Studio only di sheet Genre (default ON, `side-two:studio-only`); badge angka dihapus dari tombol Genre/History; History & Genre sejajar satu baris di topbar; SW `side-two-v58`.
 - Belum: tes di HP Android asli (instalasi PWA, tombol back perangkat, offline nyata); run manual GitHub Action; tambahkan GitHub Secrets `SPOTIFY_CLIENT_ID`/`SPOTIFY_CLIENT_SECRET` (gh belum login).
 
 ## Handoff (sesi v31 - integrasi Spotify di update database)
