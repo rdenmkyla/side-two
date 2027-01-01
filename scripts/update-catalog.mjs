@@ -2,6 +2,7 @@ import { readFile, rename, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { EXTRA_GENRES, EXTRA_GENRE_NAMES, applyExtraGenres } from './extra-genres.mjs'
+import { lookupFallbackAlbum } from './fallback-sources.mjs'
 
 const API = 'https://api.deezer.com'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -255,31 +256,43 @@ async function main() {
   )
   console.log(`Melengkapi data ${incomplete.length} entri lama...`)
   let enriched = 0
+  let enrichedByFallback = 0
   await mapLimit(incomplete, CONCURRENCY, async (entry) => {
-    if (!entry.deezerId) return
-    let detail
-    try {
-      detail = await deezerGet(`/album/${encodeURIComponent(entry.deezerId)}`)
-    } catch (error) {
-      if (!(error && error.notFound)) console.warn(`Detail lama gagal ${entry.id}: ${error.message}`)
+    let detail = null
+    if (entry.deezerId) {
+      try {
+        detail = await deezerGet(`/album/${encodeURIComponent(entry.deezerId)}`)
+      } catch (error) {
+        if (!(error && error.notFound)) console.warn(`Detail lama gagal ${entry.id}: ${error.message}`)
+      }
+    }
+    if (detail && detail.id) {
+      const releaseDate = typeof detail.release_date === 'string' ? detail.release_date : ''
+      if (releaseDate) entry.year = releaseDate.slice(0, 4)
+      const kind = albumKind(detail.record_type)
+      if (kind) entry.kind = kind
+      const nbTracks = Number(detail.nb_tracks)
+      if (Number.isFinite(nbTracks) && nbTracks > 0) entry.nbTracks = nbTracks
+      const duration = Number(detail.duration)
+      if (Number.isFinite(duration) && duration > 0) entry.duration = duration
+      if (!entry.coverUrl) entry.coverUrl = detail.cover_big ?? detail.cover_xl ?? detail.cover_medium ?? null
+      const artistName = typeof detail.artist?.name === 'string' ? detail.artist.name.trim() : ''
+      const artistId = detail.artist?.id
+      if (artistName && artistId) artistIds.set(artistName, String(artistId))
+      enriched += 1
       return
     }
-    if (!detail || !detail.id) return
-    const releaseDate = typeof detail.release_date === 'string' ? detail.release_date : ''
-    if (releaseDate) entry.year = releaseDate.slice(0, 4)
-    const kind = albumKind(detail.record_type)
-    if (kind) entry.kind = kind
-    const nbTracks = Number(detail.nb_tracks)
-    if (Number.isFinite(nbTracks) && nbTracks > 0) entry.nbTracks = nbTracks
-    const duration = Number(detail.duration)
-    if (Number.isFinite(duration) && duration > 0) entry.duration = duration
-    if (!entry.coverUrl) entry.coverUrl = detail.cover_big ?? detail.cover_xl ?? detail.cover_medium ?? null
-    const artistName = typeof detail.artist?.name === 'string' ? detail.artist.name.trim() : ''
-    const artistId = detail.artist?.id
-    if (artistName && artistId) artistIds.set(artistName, String(artistId))
+    const fallback = await lookupFallbackAlbum(entry.title, entry.artist)
+    if (!fallback) return
+    if (!entry.year && fallback.year) entry.year = fallback.year
+    if (!entry.coverUrl && fallback.coverUrl) entry.coverUrl = fallback.coverUrl
+    if (!Number.isFinite(Number(entry.nbTracks)) && fallback.nbTracks) entry.nbTracks = fallback.nbTracks
+    if (!Number.isFinite(Number(entry.duration)) && fallback.duration) entry.duration = fallback.duration
+    if (entry.kind !== 'album' && entry.kind !== 'ep' && fallback.kind) entry.kind = fallback.kind
     enriched += 1
+    enrichedByFallback += 1
   })
-  console.log(`Entri lama selesai dilengkapi: ${enriched}/${incomplete.length}`)
+  console.log(`Entri lama selesai dilengkapi: ${enriched}/${incomplete.length} (fallback non-Deezer: ${enrichedByFallback})`)
 
   // 2. Kumpulkan kandidat baru.
   const candidateById = new Map()
@@ -472,46 +485,74 @@ async function main() {
   console.log(`Mengambil detail ${pending.length} kandidat album/EP...
 `)
   let addedCount = 0
+  let addedByFallback = 0
   await mapLimit(pending, CONCURRENCY, async (candidate) => {
-    let detail
+    let detail = null
     try {
       detail = await deezerGet(`/album/${encodeURIComponent(candidate.deezerId)}`)
     } catch (error) {
       if (!(error && error.notFound)) console.warn(`Detail kandidat gagal ${candidate.deezerId}: ${error.message}`)
-      return
     }
-    if (!detail || detail.id === undefined || detail.id === null) return
-    const kind = albumKind(detail.record_type)
-    if (!kind) return
-    const deezerId = String(detail.id)
-    const id = `dz:${deezerId}`
-    if (existingById.has(id)) return
-    const title = typeof detail.title === 'string' && detail.title.trim() ? detail.title.trim() : candidate.title
-    const artist =
-      (typeof detail.artist?.name === 'string' && detail.artist.name.trim()) || candidate.artist
-    const key = dedupeKey(title, artist)
-    if (existingByKey.has(key)) return
     const genres = [...candidate.genres].filter((genre) => validGenres.has(genre))
     if (genres.length === 0) return
-    const releaseDate = typeof detail.release_date === 'string' && detail.release_date ? detail.release_date : candidate.releaseDate
-    const nbTracks = Number(detail.nb_tracks) > 0 ? Number(detail.nb_tracks) : candidate.nbTracks
-    const duration = Number(detail.duration) > 0 ? Number(detail.duration) : null
+    if (detail && detail.id !== undefined && detail.id !== null) {
+      const kind = albumKind(detail.record_type)
+      if (kind) {
+        const deezerId = String(detail.id)
+        const id = `dz:${deezerId}`
+        if (existingById.has(id)) return
+        const title = typeof detail.title === 'string' && detail.title.trim() ? detail.title.trim() : candidate.title
+        const artist =
+          (typeof detail.artist?.name === 'string' && detail.artist.name.trim()) || candidate.artist
+        const key = dedupeKey(title, artist)
+        if (existingByKey.has(key)) return
+        const releaseDate =
+          typeof detail.release_date === 'string' && detail.release_date ? detail.release_date : candidate.releaseDate
+        const nbTracks = Number(detail.nb_tracks) > 0 ? Number(detail.nb_tracks) : candidate.nbTracks
+        const duration = Number(detail.duration) > 0 ? Number(detail.duration) : null
+        const entry = {
+          id,
+          deezerId,
+          title,
+          artist,
+          year: releaseDate ? String(releaseDate).slice(0, 4) : null,
+          kind,
+          coverUrl: detail.cover_big ?? detail.cover_xl ?? detail.cover_medium ?? candidate.coverUrl ?? null,
+          genres,
+          nbTracks: nbTracks ?? null,
+          duration,
+        }
+        existingById.set(id, entry)
+        existingByKey.set(key, entry)
+        albums.push(entry)
+        addedCount += 1
+        return
+      }
+    }
+    const fallback = await lookupFallbackAlbum(candidate.title, candidate.artist)
+    if (!fallback) return
+    if (existingById.has(fallback.id)) return
+    const title = fallback.title || candidate.title
+    const artist = fallback.artist || candidate.artist
+    const key = dedupeKey(title, artist)
+    if (existingByKey.has(key)) return
     const entry = {
-      id,
-      deezerId,
+      id: fallback.id,
+      deezerId: null,
       title,
       artist,
-      year: releaseDate ? String(releaseDate).slice(0, 4) : null,
-      kind,
-      coverUrl: detail.cover_big ?? detail.cover_xl ?? detail.cover_medium ?? candidate.coverUrl ?? null,
+      year: fallback.year ?? (candidate.releaseDate ? String(candidate.releaseDate).slice(0, 4) : null),
+      kind: fallback.kind === 'ep' ? 'ep' : 'album',
+      coverUrl: fallback.coverUrl ?? candidate.coverUrl ?? null,
       genres,
-      nbTracks: nbTracks ?? null,
-      duration,
+      nbTracks: fallback.nbTracks ?? candidate.nbTracks ?? null,
+      duration: null,
     }
-    existingById.set(id, entry)
+    existingById.set(entry.id, entry)
     existingByKey.set(key, entry)
     albums.push(entry)
     addedCount += 1
+    addedByFallback += 1
   })
 
   const extraGenreResult = applyExtraGenres(albums)
@@ -573,7 +614,7 @@ async function main() {
   for (const entry of albums) for (const genre of entry.genres) genreCounts.set(genre, (genreCounts.get(genre) ?? 0) + 1)
   const elapsed = ((Date.now() - startedAt) / 1000).toFixed(1)
   console.log(`Selesai dalam ${elapsed}s`)
-  console.log(`Album/EP: ${oldCount} -> ${albums.length} (+${addedCount} baru)`)
+  console.log(`Album/EP: ${oldCount} -> ${albums.length} (+${addedCount} baru, ${addedByFallback} via fallback non-Deezer)`)
   console.log(`Tahun terisi: ${withYear}/${albums.length}; durasi terisi: ${withDuration}/${albums.length}`)
   console.log(`Request sukses: ${stats.requests}, gagal: ${stats.failures}, tidak ditemukan: ${stats.notFound}`)
   console.log(

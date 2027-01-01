@@ -18,15 +18,15 @@ Side Two adalah PWA album/EP generator pribadi: satu album untuk hari ini di hal
 - [x] **Add album**: cari album/EP di Deezer lewat proxy (judul/artis), tambahkan ke Want to listen atau Listened.
 - [x] Export/Import JSON: validasi ketat, merge tanpa menimpa data yang ada, file tidak valid ditolak dengan pesan; Undo setelah import.
 - [x] Migrasi aman data lama (`side-two:profile`, `side-two:v2`, `side-two:saved-items`, `side-two:search-history`, `side-two:v1`) ke `side-two:collection` tanpa menghapus kunci lama.
-- [x] PWA installable, Today + Collection + data tetap jalan offline; service worker `side-two-v49`; saat ada update, notifikasi **Update available** muncul di atas dengan tombol **Reload** (dan bisa ditutup) agar update tidak perlu uninstall.
-- [x] Katalog 6.777 album/EP tanpa duplikat, 99 genre (semua terisi); tahun rilis asli untuk sumber Rolling Stone, tahun lain disembunyikan jika ragu; GitHub Action mingguan/manual menambah rilis & artis baru dari Deezer tanpa menghapus entri lama, commit hanya jika berubah dan tidak commit saat gagal. Cara update database ada di README (Actions → Update catalog → Run workflow, atau `node scripts/update-catalog.mjs` lalu `node scripts/update-best.mjs`).
+- [x] PWA installable, Today + Collection + data tetap jalan offline; service worker `side-two-v50`; saat ada update, notifikasi **Update available** muncul di atas dengan tombol **Reload** (dan bisa ditutup) agar update tidak perlu uninstall.
+- [x] Katalog 10.234 album/EP tanpa duplikat, 99 genre (semua terisi); tahun rilis asli untuk sumber Rolling Stone, tahun lain disembunyikan jika ragu; GitHub Action berjalan setiap Senin 02:00 UTC (09:00 WIB) dan bisa manual (Actions → Update catalog → Run workflow) menambah rilis & artis baru dari Deezer tanpa menghapus entri lama, dengan fallback MusicBrainz + iTunes bila Deezer gagal, commit hanya jika berubah dan tidak commit saat gagal.
 
 ## Bukan Cakupan
 - Login/akun, database/server baru, Spotify API/OAuth, halaman Best/You/Onboarding, Like/Up Next, Find similar, navbar lebih dari For You/Collection, jadwal album harian statis (`schedule.json` sudah dihapus).
 
 ## Data & Halaman
 - Halaman: `/` (For You), `/collection` (Collection).
-- `public/catalog.json` (6.777 album/EP, 99 genre), `public/best.json` (Rolling Stone 500 sebagai sumber album).
+- `public/catalog.json` (10.234 album/EP, 99 genre), `public/best.json` (Rolling Stone 500 sebagai sumber album).
 - localStorage: `side-two:collection` (want/listened), `side-two:today-genres`, `side-two:last-picks`, `side-two:last-genres`; kunci lama tidak dihapus (termasuk `side-two:daily-picks` dan `side-two:similar-cache` lama yang dibiarkan).
 
 ## Stack & Perintah

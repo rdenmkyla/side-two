@@ -10,7 +10,7 @@ Satu album atau EP pilihan setiap hari, plus koleksi pribadi album yang mau dide
 - Saat update tersedia, muncul notifikasi **Update available** di atas dengan tombol **Reload** (bisa ditutup), jadi update tidak perlu uninstall PWA.
 
 ## Data
-- `public/catalog.json` — 6.777 album/EP Deezer, 99 genre, tanpa duplikat.
+- `public/catalog.json` — 10.234 album/EP (Deezer + fallback MusicBrainz/iTunes), 99 genre, tanpa duplikat.
 - `public/best.json` — Rolling Stone 500 (sumber album, bukan halaman).
 - Tahun rilis asli dari sumber Rolling Stone; tahun katalog/Deezer disembunyikan jika ragu.
 - `scripts/update-catalog.mjs` (+ `scripts/extra-genres.mjs`), `scripts/update-best.mjs`; GitHub Actions tiap Senin + manual, commit hanya jika berubah dan batal commit jika gagal.
@@ -22,10 +22,11 @@ npm.cmd run dev
 ```
 Perintah lain: `npm.cmd run build`, `npm.cmd run lint`, `npm.cmd run preview`.
 
-Service worker `public/sw.js` memakai cache `side-two-v49` dan network-first untuk `catalog.json` dan `best.json`. Push ke `main` deploy ke Vercel.
+Service worker `public/sw.js` memakai cache `side-two-v50` dan network-first untuk `catalog.json` dan `best.json`. Push ke `main` deploy ke Vercel.
 
 ## Update database album
-Database album ada di `public/catalog.json` (6.777 album/EP, 99 genre) dan `public/best.json` (Rolling Stone 500).
-- **Lewat GitHub Actions (disarankan)**: buka https://github.com/rdenmkyla/side-two/actions/workflows/update-catalog.yml → **Run workflow** (atau tunggu jadwal Senin 02:00 UTC). Workflow menjalankan `update-catalog.mjs` + `update-best.mjs`, memvalidasi tidak ada entri lama yang hilang/duplikat, lalu commit & push hanya jika berubah; push memicu deploy Vercel.
+Database album ada di `public/catalog.json` (10.234 album/EP, 99 genre) dan `public/best.json` (Rolling Stone 500).
+- **Otomatis**: GitHub Actions `.github/workflows/update-catalog.yml` berjalan **setiap Senin 02:00 UTC (09:00 WIB)**.
+- **Manual lewat GitHub**: buka https://github.com/rdenmkyla/side-two/actions/workflows/update-catalog.yml → **Run workflow**. Workflow menjalankan `update-catalog.mjs` + `update-best.mjs`, memvalidasi tidak ada entri lama yang hilang/duplikat, lalu commit & push hanya jika berubah; push memicu deploy Vercel.
 - **Lokal**: `node scripts/update-catalog.mjs` lalu `node scripts/update-best.mjs`; cek `git diff public/catalog.json public/best.json`, lalu commit & push ke `main`.
-- **Sumber data alternatif** (jika Deezer rate-limit): MusicBrainz API + Cover Art Archive (gratis, tanpa key, wajib User-Agent dan ±1 request/detik), iTunes Search API (gratis), TheAudioDB, atau Spotify Web API (butuh Client Credentials). Saat ini script memakai Deezer tanpa auth.
+- **Fallback**: bila detail Deezer gagal, script memakai **MusicBrainz API + Cover Art Archive** lalu **iTunes Search API** (keduanya gratis tanpa API key; MusicBrainz wajib User-Agent dan ±1 request/detik). Sumber lain yang bisa ditambahkan nanti: TheAudioDB, Spotify Web API (butuh Client Credentials), Discogs (butuh token).

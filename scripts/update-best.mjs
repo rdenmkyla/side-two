@@ -1,6 +1,7 @@
 import { readFile, rename, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { lookupFallbackAlbum } from './fallback-sources.mjs'
 
 const API = 'https://api.deezer.com'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -243,6 +244,7 @@ async function main() {
   let fromCatalog = 0
   let fromCache = 0
   let fromDeezer = 0
+  let fromOtherSources = 0
   let fallback = 0
 
   const results = await mapLimit(source, CONCURRENCY, async (item) => {
@@ -311,6 +313,25 @@ async function main() {
       }
     }
 
+    const sourceMatch = await lookupFallbackAlbum(item.title, item.artist)
+    if (sourceMatch) {
+      fromOtherSources += 1
+      return {
+        rank: item.rank,
+        id: sourceMatch.id,
+        deezerId: null,
+        title: sourceMatch.title || item.title,
+        artist: sourceMatch.artist || item.artist,
+        year: item.year ?? sourceMatch.year ?? null,
+        kind: sourceMatch.kind === 'ep' ? 'ep' : 'album',
+        coverUrl: sourceMatch.coverUrl ?? null,
+        genres: sourceGenres,
+        nbTracks: sourceMatch.nbTracks ?? null,
+        duration: null,
+        spotifyUrl,
+      }
+    }
+
     fallback += 1
     return {
       rank: item.rank,
@@ -362,7 +383,9 @@ async function main() {
   const withGenres = albums.filter((album) => album.genres.length > 0).length
   const elapsed = ((Date.now() - startedAt) / 1000).toFixed(1)
   console.log(`Selesai dalam ${elapsed}s`)
-  console.log(`Sumber katalog: ${fromCatalog}, cache: ${fromCache}, Deezer: ${fromDeezer}, fallback tanpa cover: ${fallback}`)
+  console.log(
+    `Sumber katalog: ${fromCatalog}, cache: ${fromCache}, Deezer: ${fromDeezer}, MusicBrainz/iTunes: ${fromOtherSources}, fallback tanpa cover: ${fallback}`,
+  )
   console.log(`Cover terisi: ${withCover}/500; genre terisi: ${withGenres}/500`)
   console.log(`Request sukses: ${stats.requests}, gagal: ${stats.failures}, tidak ditemukan: ${stats.notFound}`)
 }
