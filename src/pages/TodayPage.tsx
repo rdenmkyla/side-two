@@ -49,7 +49,7 @@ export function TodayPage({
             </div>
           </div>
 
-          <div className="album-info">
+          <div className="album-info" key={album.id}>
             <h1 className="album-title">{album.title}</h1>
             <p className="album-artist">{album.artist}</p>
             {parts.length > 0 ? <p className="album-meta">{parts.join(' \u00b7 ')}</p> : null}

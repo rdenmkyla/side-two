@@ -165,10 +165,14 @@ export function CollectionPage({ collection, allGenres, onAddAlbum, onMoveAlbum,
         </div>
       ) : (
         <ul className="collection-list">
-          {filtered.map((album) => {
+          {filtered.map((album, index) => {
             const year = displayYear(album)
             return (
-              <li className="collection-card" key={album.id}>
+              <li
+                className="collection-card"
+                key={album.id}
+                style={{ animationDelay: `${Math.min(index, 10) * 30}ms` }}
+              >
                 <CoverArt src={album.coverUrl} title={album.title} className="collection-cover" iconSize={22} />
                 <div className="collection-info">
                   <h2 className="collection-title">{album.title}</h2>

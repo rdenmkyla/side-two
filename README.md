@@ -23,7 +23,7 @@ npm.cmd run dev
 ```
 Perintah lain: `npm.cmd run build`, `npm.cmd run lint`, `npm.cmd run preview`.
 
-Service worker `public/sw.js` memakai cache `side-two-v60` dan network-first untuk `catalog.json` dan `best.json`. Push ke `main` deploy ke Vercel.
+Service worker `public/sw.js` memakai cache `side-two-v61` dan network-first untuk `catalog.json` dan `best.json`. Push ke `main` deploy ke Vercel.
 
 ## Update database album
 Database album ada di `public/catalog.json` (10.234 album/EP, 99 genre) dan `public/best.json` (Rolling Stone 500).
