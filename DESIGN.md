@@ -34,7 +34,7 @@ Bersih, tenang, mobile-first: satu album besar sebagai fokus utama per layar, ak
 
 ## Layout
 - Mobile-first, lebar konten maks 440px di tengah; breakpoint 560px (sheet jadi center) dan 768px.
-- For You muat di 360x640 tanpa scroll di semua tinggi layar: topbar 44px (logo kiri, Genre kanan atas), cover `min(70vw, calc(100dvh - 405px), 310px)` tanpa shadow, info judul/artis/tahun/genre, baris utama 50px (Open in Spotify + Previous 50px + Shuffle 50px) berjarak 16px, baris kecil Save/Listened 44px berjarak 16px, bottom nav 60px; route Today memakai `no-scroll` + `.today` `overflow: hidden`.
+- For You muat di 360x640 tanpa scroll di semua tinggi layar: topbar 44px (logo kiri, Genre kanan atas), cover `min(70vw, calc(100dvh - 405px), 310px)` tanpa shadow, info judul/artis/tahun/genre, baris utama 50px (Open in Spotify + Previous 50px + Shuffle 50px) berjarak 10px, jarak ke baris kecil 12px, baris kecil Save/Listened 44px berjarak 10px, bottom nav 60px; route Today memakai `no-scroll` + `.today` `overflow: hidden`.
 - Notifikasi update: pill navy di atas (fixed) dengan ikon, teks Update available, tombol emas Reload, dan tombol tutup 44px.
 - Collection: halaman bisa di-scroll vertikal (document scroll) dengan bottom nav tetap fixed; header judul Collection + tombol ⋯ dan + (44px); baris cari + Genre; tabs; kartu satu baris (cover 56px, judul, artis · tahun, Spotify, ⋯). For You memakai `body.no-scroll` sehingga tidak bisa di-scroll.
 
