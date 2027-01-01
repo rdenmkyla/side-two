@@ -19,9 +19,9 @@
 ## Arsitektur
 - `public/catalog.json` (10.234 album/EP, 99 genre, tanpa duplikat), `public/best.json` (Rolling Stone 500, hanya sumber album).
 - `scripts/update-catalog.mjs`, `scripts/update-best.mjs`, `scripts/extra-genres.mjs`, `scripts/fallback-sources.mjs` (MusicBrainz + Cover Art Archive + Spotify + iTunes), `scripts/spotify.mjs` (Client Credentials, search, batch album detail), `scripts/enrich-spotify.mjs` (isi `spotifyUrl` dari artis), `scripts/best-source.json`, `.github/workflows/update-catalog.yml` (Senin 02:00 UTC + manual, env `SPOTIFY_CLIENT_ID`/`SPOTIFY_CLIENT_SECRET` dari GitHub Secrets, menjalankan update-catalog → update-best → enrich-spotify).
-- `src/App.tsx` - routing `/` (Today) & `/collection`; state album harian, filter genre, koleksi, undo toast, export/import, offline banner, bottom nav.
-- `src/lib/albums.ts` - loader katalog + Rolling Stone, aturan tahun rilis asli, filter genre, pick harian/acak.
-- `src/lib/collection.ts` - `side-two:collection`, migrasi kunci lama tanpa menghapus, export/import/merge, daily picks, genre filter.
+- `src/App.tsx` - routing `/` (Today) & `/collection`; state album harian, filter genre, koleksi, toggle Studio-only (`side-two:studio-only`, default ON), History album dibuka (`side-two:open-history`, maks 100), undo toast, export/import, offline banner, bottom nav.
+- `src/lib/albums.ts` - loader katalog + Rolling Stone, aturan tahun rilis asli, filter genre, pick harian/acak, `isLiveTitle()`/`studioOnly()` untuk menyaring versi live/non-studio dari rekomendasi (EP studio tetap masuk).
+- `src/lib/collection.ts` - `side-two:collection`, migrasi kunci lama tanpa menghapus, export/import/merge, daily picks, genre filter, persistensi `side-two:studio-only` & `side-two:open-history`.
 - `src/lib/deezer.ts` - pencarian album via proxy `/api/deezer` (Find similar sudah dihapus).
 - `src/components/` - `Sheet`, `GenreSheet`, `AddAlbumSheet`, `BottomNav`, `UndoToast`, `CoverArt`, `Brand`, `Icons`, `ErrorBoundary`.
 - `src/pages/` - `TodayPage.tsx`, `CollectionPage.tsx`.
@@ -33,6 +33,10 @@
 - Rahasia di `.env`; jangan commit.
 - Perubahan desain mengikuti `DESIGN.md`; teks UI/dates English.
 - Setelah perubahan: `npm.cmd run build`, `npm.cmd run lint`, tes alur utama di browser, lalu commit.
+
+## Handoff (sesi v32 - History + Studio only)
+- Selesai: filter live di rekomendasi (`isLiveTitle`/`studioOnly`, termasuk live/unplugged/concert/acoustic/session; EP studio tetap masuk); tombol History ikon-only di topbar (mencatat album yang dibuka di Spotify dari For You/Collection/History, `side-two:open-history`, sheet berisi cover/judul/artis/meta + Clear history); toggle Studio only di sheet Genre (default ON, `side-two:studio-only`); badge angka dihapus dari tombol Genre/History; History & Genre sejajar satu baris di topbar; SW `side-two-v57`.
+- Belum: tes di HP Android asli (instalasi PWA, tombol back perangkat, offline nyata); run manual GitHub Action; tambahkan GitHub Secrets `SPOTIFY_CLIENT_ID`/`SPOTIFY_CLIENT_SECRET` (gh belum login).
 
 ## Handoff (sesi v31 - integrasi Spotify di update database)
 - Selesai: `scripts/spotify.mjs` (Client Credentials + .env loader, search album limit max 10, batch `/albums` untuk durasi, rate limit 260ms + retry 429); fallback chain jadi MusicBrainz → Spotify → iTunes; `update-catalog.mjs` mencari album/EP per artis dari Spotify (filter album + EP 4-6 track, hindari compilation), menggabungkan via cocok longgar judul/artis, mengisi `spotifyUrl` entri lama, dan menambah rilis Spotify baru (id `spotify:...`, `deezerId: null`); `update-best.mjs` memakai `spotifyUrl` dari fallback Spotify; `scripts/enrich-spotify.mjs` + `npm run enrich-spotify` untuk melengkapi `spotifyUrl` katalog/best per artis; workflow meneruskan GitHub Secrets `SPOTIFY_CLIENT_ID`/`SPOTIFY_CLIENT_SECRET`; kredensial lokal ada di `.env` (ignored, jangan commit).

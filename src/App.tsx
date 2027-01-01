@@ -12,6 +12,7 @@ import {
   directSpotifyUrl,
   filterAlbumsByGenres,
   loadAlbumPool,
+  metaLine,
   spotifyUrlFor,
   studioOnly as studioOnlyAlbums,
   type Album,
@@ -328,13 +329,13 @@ export default function App() {
     writeStudioOnly(next)
     if (!pool) return
     const nextPool = next ? studioOnlyAlbums(pool) : pool
-    if (
-      currentAlbum &&
-      !inListened(collection, currentAlbum) &&
-      nextPool.some((album) => album.id === currentAlbum.id)
-    ) {
-      setHistory([currentAlbum])
-      setIndex(0)
+    const allowedHistory = history.filter((album) => nextPool.some((item) => item.id === album.id))
+    const currentIndex = currentAlbum
+      ? allowedHistory.findIndex((album) => album.id === currentAlbum.id)
+      : -1
+    if (currentAlbum && currentIndex >= 0 && !inListened(collection, currentAlbum)) {
+      setHistory(allowedHistory)
+      setIndex(currentIndex)
       setEmptyReason(null)
       return
     }
@@ -677,6 +678,7 @@ export default function App() {
                   <div className="sheet-row-info">
                     <span className="sheet-row-title">{album.title}</span>
                     <span className="sheet-row-artist">{album.artist}</span>
+                    <span className="sheet-row-meta">{metaLine(album)}</span>
                   </div>
                   <a
                     className="icon-btn spotify-link"

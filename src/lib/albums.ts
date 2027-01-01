@@ -309,12 +309,17 @@ const LIVE_TITLE_PATTERNS: RegExp[] = [
   /\bblues\s+alive\b/i,
   /\bit'?s\s+alive\b/i,
   /\bcovered:\s*alive\b/i,
+  /\b(?:en|ao)\s+vivo\b/i,
+  /\ben\s+directo\b/i,
+  /\bacoustic\b/i,
+  /\bsessions?\b/i,
 ]
 
 export function isLiveTitle(title: string): boolean {
   const value = String(title ?? '')
   if (!value) return false
   if (/\b(?:to|you|shall|we|they|who|long|i|will)\s+live[.]?\s*$/i.test(value)) return false
+  if (/\bacoustic\s+instruments\b/i.test(value)) return false
   return LIVE_TITLE_PATTERNS.some((pattern) => pattern.test(value))
 }
 
