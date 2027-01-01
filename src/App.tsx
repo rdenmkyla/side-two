@@ -588,11 +588,11 @@ export default function App() {
       {updateReady && !updateDismissed && (
         <div className="update-banner" role="status" aria-live="polite">
           <span className="update-banner-text">
-            <IconReload size={15} />
             <span>Update available</span>
           </span>
           <button className="update-reload" type="button" onClick={() => void applyUpdate()}>
-            Reload
+            <IconReload size={15} />
+            <span>Reload</span>
           </button>
           <button
             className="update-dismiss"

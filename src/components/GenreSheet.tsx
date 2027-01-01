@@ -80,7 +80,7 @@ export function GenreSheet({ genres, selected, title = 'Filter by Genre', studio
         >
           <span className="studio-toggle-text">
             <span className="studio-toggle-title">Studio only</span>
-            <span className="studio-toggle-hint">Hide live versions and non-studio albums</span>
+            <span className="studio-toggle-hint">Hide live, acoustic, sessions and soundtracks</span>
           </span>
           <span className="studio-toggle-track" aria-hidden="true">
             <span className="studio-toggle-thumb" />

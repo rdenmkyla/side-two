@@ -3,7 +3,7 @@
 Satu album atau EP pilihan setiap hari, plus koleksi pribadi album yang mau didengar dan sudah didengar. UI berbahasa Inggris, tema terang.
 
 ## Fitur
-- **For You** (`/`): cover besar tanpa shadow; di bawah cover cukup judul, artis, tahun, genre; **Open in Spotify** (tombol utama) + **Previous** dan **Shuffle** ikon di sampingnya (Previous di kiri Shuffle); **Save** dan **Listened** jadi baris kecil di bawah; tombol **Genre** dan ikon **History** di pojok kanan atas (Genre: kotak cari + genre terpilih di depan; 99 genre + All genres, diingat; History: daftar album yang pernah dibuka di Spotify). Toggle **Studio only** di sheet Genre (default ON) menyembunyikan versi live/non-studio; EP studio tetap ikut rekomendasi. Setiap kali app dibuka, album For You dipilih acak berbeda dari album terakhir, melewati album Listened, dan genre dipilih adil dulu agar tidak condong ke genre dominan; setelah Listened lanjut ke album berikutnya dengan **Undo**.
+- **For You** (`/`): cover besar tanpa shadow; di bawah cover cukup judul, artis, tahun, genre; **Open in Spotify** (tombol utama) + **Previous** dan **Shuffle** ikon di sampingnya (Previous di kiri Shuffle); **Save** dan **Listened** jadi baris kecil di bawah; tombol **Genre** dan ikon **History** di pojok kanan atas (Genre: kotak cari + genre terpilih di depan; 99 genre + All genres, diingat; History: daftar album yang pernah dibuka di Spotify). Toggle **Studio only** di sheet Genre (default ON) menyembunyikan versi live/non-studio dan soundtrack/OST/score; EP studio tetap ikut rekomendasi. Setiap kali app dibuka, album For You dipilih acak berbeda dari album terakhir, melewati album Listened, dan genre dipilih adil dulu agar tidak condong ke genre dominan; setelah Listened lanjut ke album berikutnya dengan **Undo**.
 - **Boot & konfirmasi**: animasi boot-up singkat saat app dibuka; popup konfirmasi Cancel/Confirm saat menandai/menghapus **Listened**, **Move**, dan **Remove** album.
 - **Collection** (`/collection`): halaman bisa di-scroll (navbar tetap fixed), judul + ikon **+** Add album di kanan, menu **⋯** untuk Export/Import JSON (validasi, merge tanpa menimpa), kotak cari + **Genre** satu baris dengan sheet genre yang sama seperti For You, tabs **Want to listen**/**Listened**, kartu album satu baris (cover, judul, artis · tahun, ikon Spotify, menu **⋯** berisi Move/Remove + Undo).
 - Bottom nav hanya **For You** dan **Collection**; data lama di localStorage utuh dan dimigrasikan.
@@ -23,7 +23,7 @@ npm.cmd run dev
 ```
 Perintah lain: `npm.cmd run build`, `npm.cmd run lint`, `npm.cmd run preview`.
 
-Service worker `public/sw.js` memakai cache `side-two-v58` dan network-first untuk `catalog.json` dan `best.json`. Push ke `main` deploy ke Vercel.
+Service worker `public/sw.js` memakai cache `side-two-v59` dan network-first untuk `catalog.json` dan `best.json`. Push ke `main` deploy ke Vercel.
 
 ## Update database album
 Database album ada di `public/catalog.json` (10.234 album/EP, 99 genre) dan `public/best.json` (Rolling Stone 500).

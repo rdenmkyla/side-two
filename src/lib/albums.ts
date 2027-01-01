@@ -323,6 +323,22 @@ export function isLiveTitle(title: string): boolean {
   return LIVE_TITLE_PATTERNS.some((pattern) => pattern.test(value))
 }
 
+const SOUNDTRACK_TITLE_PATTERNS: RegExp[] = [
+  /\bsoundtracks?\b/i,
+  /\bo\.?s\.?t\.?\b/i,
+  /\bscore\b/i,
+  /\bmusic\s+from\b/i,
+  /\boriginal\s+score\b/i,
+  /\b(?:original\s+)?(?:motion\s+picture|film|movie|television|tv|video\s+game|game)\s+score\b/i,
+  /\b(?:original\s+)?cast\s+recording\b/i,
+]
+
+export function isSoundtrackTitle(title: string): boolean {
+  const value = String(title ?? '')
+  if (!value) return false
+  return SOUNDTRACK_TITLE_PATTERNS.some((pattern) => pattern.test(value))
+}
+
 export function studioOnly(albums: Album[]): Album[] {
-  return albums.filter((album) => !isLiveTitle(album.title))
+  return albums.filter((album) => !isLiveTitle(album.title) && !isSoundtrackTitle(album.title))
 }
