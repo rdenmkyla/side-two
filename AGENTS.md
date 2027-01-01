@@ -34,7 +34,7 @@
 - Perubahan desain mengikuti `DESIGN.md`; teks UI/dates English.
 - Setelah perubahan: `npm.cmd run build`, `npm.cmd run lint`, tes alur utama di browser, lalu commit.
 
-## Handoff (sesi v27 - rapatkan jarak tombol For You)
-- Selesai: jarak antar tombol For You dirapatkan: baris utama 10px, jarak baris utama ke Save/Listened 12px, jarak Save/Listened 10px (spacing halaman tetap 16px); Previous tetap di kiri Shuffle, album For You acak tiap buka, Collection scroll + navbar fixed, For You anti-scroll, Genre Collection sama dengan For You; SW `side-two-v47`.
+## Handoff (sesi v28 - pastikan Collection scroll & update cepat terdeteksi)
+- Selesai: verifikasi production Collection bisa di-scroll (desktop + sentuh mobile) dan For You tetap terkunci; unlock `no-scroll` dilakukan sinkron saat navigasi ke Collection; pengecekan update SW dijalankan saat load, fokus, online, kembali aktif, dan tiap 10 menit; SW `side-two-v48`.
 - Belum: tes di HP Android asli (instalasi PWA, tombol back perangkat, offline nyata); run manual GitHub Action.
 - Keputusan: tanggal tidak ditampilkan di UI; update tidak auto-skipWaiting agar user mendapat notifikasi dan memilih Reload; cover tanpa shadow/dekorasi latar; For You tidak boleh di-scroll; Collection bisa di-scroll dengan navbar fixed; album For You selalu berbeda tiap buka (bukan stabil per tanggal lagi).

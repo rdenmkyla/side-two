@@ -34,10 +34,13 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
           if (navigator.onLine === false) return
           registration.update().catch(() => {})
         }
+        checkForUpdate()
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') checkForUpdate()
         })
-        window.setInterval(checkForUpdate, 30 * 60 * 1000)
+        window.addEventListener('focus', checkForUpdate)
+        window.addEventListener('online', checkForUpdate)
+        window.setInterval(checkForUpdate, 10 * 60 * 1000)
       })
       .catch(() => {
         // PWA bersifat opsional; abaikan kegagalan registrasi.

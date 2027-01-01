@@ -216,6 +216,10 @@ export default function App() {
       if (next === path) return
       window.history.pushState({}, '', next)
       pathRef.current = next
+      if (route === 'collection') {
+        document.documentElement.classList.remove('no-scroll')
+        document.body.classList.remove('no-scroll')
+      }
       setPath(next)
       window.scrollTo({ top: 0 })
       if (route === 'today' && pool && (!currentAlbum || inListened(collection, currentAlbum))) {
