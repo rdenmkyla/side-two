@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "update-catalog": "node scripts/update-catalog.mjs",
     "update-best": "node scripts/update-best.mjs",
-    "enrich-spotify": "node scripts/enrich-spotify.mjs"
+    "enrich-spotify": "node scripts/enrich-spotify.mjs",
+    "test": "node --test tests/"
   },
   "dependencies": {
     "react": "^19.3.1",

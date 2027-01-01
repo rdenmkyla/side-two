@@ -179,7 +179,6 @@ h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
 .tool-btn:hover:not(:disabled) { border-color: var(--line-strong); background: #fbf9f5; }
 .tool-btn:active:not(:disabled) { transform: scale(0.97); }
 .tool-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-.tool-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--gold); color: var(--ink); font-size: 11px; font-weight: 800; }
 .topbar-tools { display: flex; flex-direction: row; align-items: center; gap: 8px; }
 .topbar-tools .tool-btn { min-height: 44px; }
 .tool-btn.icon-tool-btn { width: 44px; min-width: 44px; padding: 0; }

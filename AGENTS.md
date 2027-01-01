@@ -13,6 +13,7 @@
 - `npm.cmd run dev` - `http://127.0.0.1:5173`
 - `npm.cmd run build` - TypeScript + build production
 - `npm.cmd run lint` - ESLint
+- `npm.cmd test` - unit test (node:test) untuk filter live/soundtrack, studioOnly, collection & history
 - `node scripts/update-catalog.mjs` - perbarui katalog dari Deezer (+ `--genres-only` untuk backfill genre)
 - `node scripts/update-best.mjs` - perbarui metadata 500 album terbaik
 
@@ -25,6 +26,7 @@
 - `src/lib/deezer.ts` - pencarian album via proxy `/api/deezer` (Find similar sudah dihapus).
 - `src/components/` - `Sheet`, `GenreSheet`, `AddAlbumSheet`, `BottomNav`, `UndoToast`, `CoverArt`, `Brand`, `Icons`, `ErrorBoundary`.
 - `src/pages/` - `TodayPage.tsx`, `CollectionPage.tsx`.
+- `tests/` - unit test `node:test` (`albums.test.mjs`, `collection.test.mjs`); jalankan `npm.cmd test`.
 - `api/deezer.ts` + `netlify/functions/deezer.ts` (dipakai `vite.config.ts` dev/preview & Vercel) dipertahankan.
 - Tanpa Spotify API/login.
 
@@ -35,7 +37,8 @@
 - Setelah perubahan: `npm.cmd run build`, `npm.cmd run lint`, tes alur utama di browser, lalu commit.
 
 ## Handoff (sesi v32 - History + Studio only)
-- Selesai: filter live di rekomendasi (`isLiveTitle`/`studioOnly`, termasuk live/unplugged/concert/acoustic/session; EP studio tetap masuk); tombol History ikon-only di topbar (mencatat album yang dibuka di Spotify dari For You/Collection/History, `side-two:open-history`, sheet berisi cover/judul/artis/meta + Clear history); toggle Studio only di sheet Genre (default ON, `side-two:studio-only`); badge angka dihapus dari tombol Genre/History; History & Genre sejajar satu baris di topbar; Film/soundtrack filter (soundtrack, OST, score, music from, cast recording) digabung ke toggle Studio only; tombol Reload di update banner didesain ulang (ikon + pill emas); SW `side-two-v59`.
+- Selesai: filter live di rekomendasi (`isLiveTitle`/`studioOnly`, termasuk live/unplugged/concert/acoustic/session; EP studio tetap masuk); tombol History ikon-only di topbar (mencatat album yang dibuka di Spotify dari For You/Collection/History, `side-two:open-history`, sheet berisi cover/judul/artis/meta + Clear history); toggle Studio only di sheet Genre (default ON, `side-two:studio-only`); badge angka dihapus dari tombol Genre/History; History & Genre sejajar satu baris di topbar; Film/soundtrack filter (soundtrack, OST, score, music from, cast recording) digabung ke toggle Studio only; tombol Reload di update banner didesain ulang (ikon + pill emas); SW `side-two-v60`.
+- CI: `.github/workflows/ci.yml` menjalankan build + lint + test pada push/PR.
 - Belum: tes di HP Android asli (instalasi PWA, tombol back perangkat, offline nyata); run manual GitHub Action; tambahkan GitHub Secrets `SPOTIFY_CLIENT_ID`/`SPOTIFY_CLIENT_SECRET` (gh belum login).
 
 ## Handoff (sesi v31 - integrasi Spotify di update database)

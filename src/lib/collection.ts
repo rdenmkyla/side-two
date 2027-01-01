@@ -8,7 +8,7 @@ import {
   pickRandomAlbum,
   validYear,
   type Album,
-} from './albums'
+} from './albums.ts'
 
 export type CollectionState = {
   version: 1
