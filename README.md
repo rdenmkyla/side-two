@@ -3,7 +3,8 @@
 Satu album atau EP pilihan setiap hari, plus koleksi pribadi album yang mau didengar dan sudah didengar. UI berbahasa Inggris, tema terang.
 
 ## Fitur
-- **For You** (`/`): cover besar tanpa shadow; di bawah cover cukup judul, artis, tahun, genre; **Open in Spotify** (tombol utama) + **Previous** dan **Shuffle** ikon di sampingnya (Previous di kiri Shuffle); **Save** dan **Listened** jadi baris kecil di bawah; tombol **Genre** di pojok kanan atas (kotak cari + genre terpilih di depan; 99 genre + All genres, diingat). Setiap kali app dibuka, album For You dipilih acak berbeda dari album terakhir dan melewati album Listened; setelah Listened lanjut ke album berikutnya dengan **Undo**.
+- **For You** (`/`): cover besar tanpa shadow; di bawah cover cukup judul, artis, tahun, genre; **Open in Spotify** (tombol utama) + **Previous** dan **Shuffle** ikon di sampingnya (Previous di kiri Shuffle); **Save** dan **Listened** jadi baris kecil di bawah; tombol **Genre** di pojok kanan atas (kotak cari + genre terpilih di depan; 99 genre + All genres, diingat). Setiap kali app dibuka, album For You dipilih acak berbeda dari album terakhir, melewati album Listened, dan genre dipilih adil dulu agar tidak condong ke genre dominan; setelah Listened lanjut ke album berikutnya dengan **Undo**.
+- **Boot & konfirmasi**: animasi boot-up singkat saat app dibuka; popup konfirmasi Cancel/Confirm saat menandai/menghapus **Listened**, **Move**, dan **Remove** album.
 - **Collection** (`/collection`): halaman bisa di-scroll (navbar tetap fixed), judul + ikon **+** Add album di kanan, menu **⋯** untuk Export/Import JSON (validasi, merge tanpa menimpa), kotak cari + **Genre** satu baris dengan sheet genre yang sama seperti For You, tabs **Want to listen**/**Listened**, kartu album satu baris (cover, judul, artis · tahun, ikon Spotify, menu **⋯** berisi Move/Remove + Undo).
 - Bottom nav hanya **For You** dan **Collection**; data lama di localStorage utuh dan dimigrasikan.
 - Saat update tersedia, muncul notifikasi **Update available** di atas dengan tombol **Reload** (bisa ditutup), jadi update tidak perlu uninstall PWA.
@@ -21,4 +22,10 @@ npm.cmd run dev
 ```
 Perintah lain: `npm.cmd run build`, `npm.cmd run lint`, `npm.cmd run preview`.
 
-Service worker `public/sw.js` memakai cache `side-two-v48` dan network-first untuk `catalog.json` dan `best.json`. Push ke `main` deploy ke Vercel.
+Service worker `public/sw.js` memakai cache `side-two-v49` dan network-first untuk `catalog.json` dan `best.json`. Push ke `main` deploy ke Vercel.
+
+## Update database album
+Database album ada di `public/catalog.json` (6.777 album/EP, 99 genre) dan `public/best.json` (Rolling Stone 500).
+- **Lewat GitHub Actions (disarankan)**: buka https://github.com/rdenmkyla/side-two/actions/workflows/update-catalog.yml → **Run workflow** (atau tunggu jadwal Senin 02:00 UTC). Workflow menjalankan `update-catalog.mjs` + `update-best.mjs`, memvalidasi tidak ada entri lama yang hilang/duplikat, lalu commit & push hanya jika berubah; push memicu deploy Vercel.
+- **Lokal**: `node scripts/update-catalog.mjs` lalu `node scripts/update-best.mjs`; cek `git diff public/catalog.json public/best.json`, lalu commit & push ke `main`.
+- **Sumber data alternatif** (jika Deezer rate-limit): MusicBrainz API + Cover Art Archive (gratis, tanpa key, wajib User-Agent dan ±1 request/detik), iTunes Search API (gratis), TheAudioDB, atau Spotify Web API (butuh Client Credentials). Saat ini script memakai Deezer tanpa auth.

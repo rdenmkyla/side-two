@@ -49,6 +49,8 @@ Bersih, tenang, mobile-first: satu album besar sebagai fokus utama per layar, ak
 - Kartu koleksi: satu baris cover 56px, info, tombol Spotify, tombol ⋯ (Move/Remove di sheet Options).
 - Toast Undo: pill navy di atas bottom nav.
 - Update banner: pill navy di atas dengan tombol emas Reload + dismiss.
+- Boot screen: overlay cream penuh dengan logo Side Two, tagline, dan progress bar emas; fade keluar setelah data siap.
+- Confirm sheet: bottom sheet dengan pesan keputusan + footer Cancel/Confirm; aksi destruktif memakai tombol danger merah.
 
 ## Konten
 - Semua teks UI English: For You, Collection, Genre, All genres, Search genres, Open in Spotify, Shuffle, Save, Listened, Previous, Want to listen, Add album, Options, Move to ..., Remove, Export, Import, Undo, Cancel, Apply, Update available, Reload.

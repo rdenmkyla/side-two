@@ -10,15 +10,16 @@ Side Two adalah PWA album/EP generator pribadi: satu album untuk hari ini di hal
 
 ## Fitur Wajib
 - [x] For You (`/`) menampilkan cover besar tanpa shadow/dekorasi latar; di bawah cover cukup judul, artis, tahun (disembunyikan jika tidak yakin), genre (tanpa Album/EP dan tanpa tanggal); **Open in Spotify** tetap tombol utama dengan **Previous** dan **Shuffle** ikon saja di sampingnya (Previous di kiri Shuffle); **Save** dan **Listened** jadi baris kecil di bawah; tombol **Genre** di pojok kanan atas — muat di 360x640 tanpa scroll (layar For You tidak bisa digeser) dan tanpa tumpang tindih.
-- [x] Filter multi-genre (99 genre + **All genres**) di bottom sheet dengan kotak cari di atas dan genre terpilih tampil paling depan, pilihan diingat (`side-two:today-genres`); setiap kali app dibuka, album For You dipilih acak berbeda dari album terakhir yang tampil (kecuali hanya tersisa satu album) dan melewati album Listened; album terakhir disimpan di `side-two:last-picks`.
+- [x] Filter multi-genre (99 genre + **All genres**) di bottom sheet dengan kotak cari di atas dan genre terpilih tampil paling depan, pilihan diingat (`side-two:today-genres`); setiap kali app dibuka, album For You dipilih acak berbeda dari album terakhir yang tampil (kecuali hanya tersisa satu album), melewati album Listened, dan **genre dipilih adil/uniform dulu** agar rekomendasi tidak condong ke genre dominan (menghindari genre yang sama berturut-turut bila ada pilihan lain); album & genre terakhir disimpan di `side-two:last-picks` dan `side-two:last-genres`.
 - [x] Shuffle dan pick For You melewati album berstatus Listened; setelah Listened langsung ke album berikutnya dengan **Undo**.
+- [x] Animasi boot-up singkat saat app dibuka (logo Side Two masuk, tagline, progress bar emas, lalu fade out) dan popup konfirmasi (Cancel/Confirm) untuk keputusan penting: **Listened** (tandai/hapus), **Move**, dan **Remove** album.
 - [x] Collection: bottom nav hanya **For You** dan **Collection** (navbar fixed; halaman Collection bisa di-scroll untuk daftar album yang banyak); tanpa tulisan "Your Library"; **Add album** ikon **+** di kanan judul; **Export/Import** di menu **⋯**; kotak cari dan tombol **Genre** satu baris; filter Genre Collection memakai daftar & perilaku yang sama dengan For You (99 genre + All genres, kotak cari, terpilih di depan); tab **Want to listen** dan **Listened**; kartu album satu baris (cover, judul, artis · tahun, ikon Spotify, menu **⋯** berisi Move dan Remove dengan Undo).
 - [x] Pencarian judul/artis + filter genre di Collection; empty state per tab dan saat pencarian kosong.
 - [x] **Add album**: cari album/EP di Deezer lewat proxy (judul/artis), tambahkan ke Want to listen atau Listened.
 - [x] Export/Import JSON: validasi ketat, merge tanpa menimpa data yang ada, file tidak valid ditolak dengan pesan; Undo setelah import.
 - [x] Migrasi aman data lama (`side-two:profile`, `side-two:v2`, `side-two:saved-items`, `side-two:search-history`, `side-two:v1`) ke `side-two:collection` tanpa menghapus kunci lama.
-- [x] PWA installable, Today + Collection + data tetap jalan offline; service worker `side-two-v48`; saat ada update, notifikasi **Update available** muncul di atas dengan tombol **Reload** (dan bisa ditutup) agar update tidak perlu uninstall.
-- [x] Katalog 6.777 album/EP tanpa duplikat, 99 genre (semua terisi); tahun rilis asli untuk sumber Rolling Stone, tahun lain disembunyikan jika ragu; GitHub Action mingguan/manual menambah rilis & artis baru dari Deezer tanpa menghapus entri lama, commit hanya jika berubah dan tidak commit saat gagal.
+- [x] PWA installable, Today + Collection + data tetap jalan offline; service worker `side-two-v49`; saat ada update, notifikasi **Update available** muncul di atas dengan tombol **Reload** (dan bisa ditutup) agar update tidak perlu uninstall.
+- [x] Katalog 6.777 album/EP tanpa duplikat, 99 genre (semua terisi); tahun rilis asli untuk sumber Rolling Stone, tahun lain disembunyikan jika ragu; GitHub Action mingguan/manual menambah rilis & artis baru dari Deezer tanpa menghapus entri lama, commit hanya jika berubah dan tidak commit saat gagal. Cara update database ada di README (Actions → Update catalog → Run workflow, atau `node scripts/update-catalog.mjs` lalu `node scripts/update-best.mjs`).
 
 ## Bukan Cakupan
 - Login/akun, database/server baru, Spotify API/OAuth, halaman Best/You/Onboarding, Like/Up Next, Find similar, navbar lebih dari For You/Collection, jadwal album harian statis (`schedule.json` sudah dihapus).
@@ -26,7 +27,7 @@ Side Two adalah PWA album/EP generator pribadi: satu album untuk hari ini di hal
 ## Data & Halaman
 - Halaman: `/` (For You), `/collection` (Collection).
 - `public/catalog.json` (6.777 album/EP, 99 genre), `public/best.json` (Rolling Stone 500 sebagai sumber album).
-- localStorage: `side-two:collection` (want/listened), `side-two:today-genres`, `side-two:last-picks`; kunci lama tidak dihapus (termasuk `side-two:daily-picks` dan `side-two:similar-cache` lama yang dibiarkan).
+- localStorage: `side-two:collection` (want/listened), `side-two:today-genres`, `side-two:last-picks`, `side-two:last-genres`; kunci lama tidak dihapus (termasuk `side-two:daily-picks` dan `side-two:similar-cache` lama yang dibiarkan).
 
 ## Stack & Perintah
 - Stack: Vite, React 19, TypeScript, CSS murni, Vercel, proxy `netlify/functions/deezer.ts` (dipakai `api/deezer.ts` & `vite.config.ts`).

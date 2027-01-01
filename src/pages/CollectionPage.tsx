@@ -25,6 +25,7 @@ export function CollectionPage({ collection, allGenres, onAddAlbum, onMoveAlbum,
   const [addSheetOpen, setAddSheetOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [albumMenu, setAlbumMenu] = useState<Album | null>(null)
+  const [confirmAction, setConfirmAction] = useState<'move' | 'remove' | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const collectionGenres = useMemo(() => {
@@ -189,7 +190,10 @@ export function CollectionPage({ collection, allGenres, onAddAlbum, onMoveAlbum,
                 <button
                   className="icon-btn card-menu-btn"
                   type="button"
-                  onClick={() => setAlbumMenu(album)}
+                  onClick={() => {
+                    setConfirmAction(null)
+                    setAlbumMenu(album)
+                  }}
                   aria-label={`Options for ${album.title}`}
                   title="Options"
                 >
@@ -246,7 +250,42 @@ export function CollectionPage({ collection, allGenres, onAddAlbum, onMoveAlbum,
       )}
 
       {albumMenu && (
-        <Sheet title="Options" onClose={() => setAlbumMenu(null)}>
+        <Sheet
+          title={
+            confirmAction === 'move'
+              ? 'Move album?'
+              : confirmAction === 'remove'
+                ? 'Remove album?'
+                : 'Options'
+          }
+          onClose={() => {
+            setAlbumMenu(null)
+            setConfirmAction(null)
+          }}
+          footer={
+            confirmAction ? (
+              <>
+                <button className="btn btn-secondary" type="button" onClick={() => setConfirmAction(null)}>
+                  Cancel
+                </button>
+                <button
+                  className={`btn ${confirmAction === 'remove' ? 'btn-danger' : 'btn-primary'}`}
+                  type="button"
+                  onClick={() => {
+                    const album = albumMenu
+                    const action = confirmAction
+                    setAlbumMenu(null)
+                    setConfirmAction(null)
+                    if (action === 'move') onMoveAlbum(album, tab)
+                    else onRemoveAlbum(album, tab)
+                  }}
+                >
+                  {confirmAction === 'remove' ? 'Remove' : 'Move'}
+                </button>
+              </>
+            ) : undefined
+          }
+        >
           <div className="menu-album">
             <CoverArt
               src={albumMenu.coverUrl}
@@ -259,29 +298,31 @@ export function CollectionPage({ collection, allGenres, onAddAlbum, onMoveAlbum,
               <span className="sheet-row-artist">{albumMenu.artist}</span>
             </div>
           </div>
-          <div className="menu-list">
-            <button
-              className="btn btn-secondary menu-btn"
-              type="button"
-              onClick={() => {
-                onMoveAlbum(albumMenu, tab)
-                setAlbumMenu(null)
-              }}
-            >
-              Move to {otherLabel[tab]}
-            </button>
-            <button
-              className="btn btn-secondary menu-btn menu-btn-danger"
-              type="button"
-              onClick={() => {
-                onRemoveAlbum(albumMenu, tab)
-                setAlbumMenu(null)
-              }}
-            >
-              <IconClose size={15} />
-              Remove
-            </button>
-          </div>
+          {confirmAction ? (
+            <p className="confirm-message">
+              {confirmAction === 'move'
+                ? `Move "${albumMenu.title}" to ${otherLabel[tab]}?`
+                : `Remove "${albumMenu.title}" from ${tab === 'want' ? 'Want to listen' : 'Listened'}?`}
+            </p>
+          ) : (
+            <div className="menu-list">
+              <button
+                className="btn btn-secondary menu-btn"
+                type="button"
+                onClick={() => setConfirmAction('move')}
+              >
+                Move to {otherLabel[tab]}
+              </button>
+              <button
+                className="btn btn-secondary menu-btn menu-btn-danger"
+                type="button"
+                onClick={() => setConfirmAction('remove')}
+              >
+                <IconClose size={15} />
+                Remove
+              </button>
+            </div>
+          )}
         </Sheet>
       )}
     </section>

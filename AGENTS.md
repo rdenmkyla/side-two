@@ -34,7 +34,7 @@
 - Perubahan desain mengikuti `DESIGN.md`; teks UI/dates English.
 - Setelah perubahan: `npm.cmd run build`, `npm.cmd run lint`, tes alur utama di browser, lalu commit.
 
-## Handoff (sesi v28 - pastikan Collection scroll & update cepat terdeteksi)
-- Selesai: verifikasi production Collection bisa di-scroll (desktop + sentuh mobile) dan For You tetap terkunci; unlock `no-scroll` dilakukan sinkron saat navigasi ke Collection; pengecekan update SW dijalankan saat load, fokus, online, kembali aktif, dan tiap 10 menit; SW `side-two-v48`.
+## Handoff (sesi v29 - boot animation, popup konfirmasi, rekomendasi genre adil)
+- Selesai: animasi boot-up (`BootScreen`: logo, tagline, progress emas, fade out ±840ms, reduced-motion aman); popup konfirmasi Cancel/Confirm untuk Listened (tandai/hapus di For You), Move, dan Remove album di Collection (tombol danger); rekomendasi For You/Shuffle/next setelah Listened memilih genre secara uniform dari genre yang tersedia lalu album acak di genre itu, menghindari album & genre terakhir (`side-two:last-picks`, `side-two:last-genres`), sehingga tidak condong ke Pop/Rock; README ditambah bagian "Update database album" (GitHub Actions workflow_dispatch / lokal / alternatif MusicBrainz, iTunes, TheAudioDB, Spotify); SW `side-two-v49`.
 - Belum: tes di HP Android asli (instalasi PWA, tombol back perangkat, offline nyata); run manual GitHub Action.
 - Keputusan: tanggal tidak ditampilkan di UI; update tidak auto-skipWaiting agar user mendapat notifikasi dan memilih Reload; cover tanpa shadow/dekorasi latar; For You tidak boleh di-scroll; Collection bisa di-scroll dengan navbar fixed; album For You selalu berbeda tiap buka (bukan stabil per tanggal lagi).

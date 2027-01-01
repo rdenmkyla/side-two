@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { BootScreen } from './components/BootScreen'
 import { BottomNav, type Route } from './components/BottomNav'
 import { Brand } from './components/Brand'
 import { GenreSheet } from './components/GenreSheet'
 import { IconClose, IconFilter, IconReload } from './components/Icons'
+import { Sheet } from './components/Sheet'
 import { UndoToast } from './components/UndoToast'
 import {
   dateKeyLocal,
   filterAlbumsByGenres,
   loadAlbumPool,
-  pickRandomAlbum,
   type Album,
 } from './lib/albums'
 import {
@@ -21,11 +22,13 @@ import {
   mergeCollection,
   moveAlbumTo,
   parseImport,
+  pickBalancedFromAvailable,
   pickNextUnlistened,
   readCollection,
   readGenreFilter,
   removeFromCollection,
   serializeCollection,
+  setLastGenre,
   setLastPickId,
   toggleWant,
   writeCollection,
@@ -64,8 +67,16 @@ export default function App() {
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
   const [updateReady, setUpdateReady] = useState(false)
   const [updateDismissed, setUpdateDismissed] = useState(false)
+  const [bootPhase, setBootPhase] = useState<'showing' | 'leaving' | 'done'>('showing')
+  const [confirmListened, setConfirmListened] = useState<{
+    title: string
+    message: string
+    confirmLabel: string
+    danger: boolean
+  } | null>(null)
   const pathRef = useRef(path)
   const toastIdRef = useRef(0)
+  const bootStartRef = useRef(0)
 
   useEffect(() => {
     pathRef.current = path
@@ -126,6 +137,24 @@ export default function App() {
     const timer = window.setTimeout(() => setToast(null), toast.undo ? 6500 : 3500)
     return () => window.clearTimeout(timer)
   }, [toast])
+
+  useEffect(() => {
+    bootStartRef.current = Date.now()
+  }, [])
+
+  useEffect(() => {
+    if (loading) return
+    const elapsed = Date.now() - bootStartRef.current
+    const wait = Math.max(0, 520 - elapsed)
+    const leaveTimer = window.setTimeout(() => {
+      setBootPhase((phase) => (phase === 'done' ? phase : 'leaving'))
+    }, wait)
+    const doneTimer = window.setTimeout(() => setBootPhase('done'), wait + 320)
+    return () => {
+      window.clearTimeout(leaveTimer)
+      window.clearTimeout(doneTimer)
+    }
+  }, [loading])
 
   useEffect(() => {
     const route: Route = path === '/collection' ? 'collection' : 'today'
@@ -208,6 +237,7 @@ export default function App() {
   useEffect(() => {
     if (!pool || !currentAlbum) return
     setLastPickId(selectedGenres, currentAlbum.id)
+    setLastGenre(selectedGenres, currentAlbum.genres[0] ?? null)
   }, [pool, currentAlbum, selectedGenres])
 
   const navigate = useCallback(
@@ -257,7 +287,12 @@ export default function App() {
     if (!pool || !currentAlbum) return
     const available = unlistenedForFilter.filter((album) => album.id !== currentAlbum.id)
     if (available.length === 0) return
-    const next = pickRandomAlbum(available, new Set([currentAlbum.id]))
+    const next = pickBalancedFromAvailable(
+      available,
+      selectedGenres,
+      currentAlbum.id,
+      currentAlbum.genres[0] ?? null,
+    )
     if (!next) return
     setHistory((previous) => [...previous.slice(0, index + 1), next])
     setIndex(index + 1)
@@ -278,6 +313,20 @@ export default function App() {
     const next = toggleWant(previous, currentAlbum)
     commitCollection(next)
     showToast(wasSaved ? 'Removed from Want to listen' : 'Added to Want to listen', () => commitCollection(previous))
+  }
+
+  function requestListened() {
+    if (!currentAlbum) return
+    const album = currentAlbum
+    const already = inListened(collection, album)
+    setConfirmListened({
+      title: already ? 'Remove from Listened?' : 'Mark as listened?',
+      message: already
+        ? `Remove "${album.title}" from Listened?`
+        : `Add "${album.title}" to Listened and move to the next album?`,
+      confirmLabel: already ? 'Remove' : 'Listened',
+      danger: already,
+    })
   }
 
   function handleListened() {
@@ -454,7 +503,7 @@ export default function App() {
         onPrevious={handlePrevious}
         onShuffle={handleShuffle}
         onSave={handleSave}
-        onListened={handleListened}
+        onListened={requestListened}
         onAllGenres={() => applyGenres([])}
         onGoCollection={() => navigate('collection')}
       />
@@ -474,6 +523,7 @@ export default function App() {
   }
 
   return (
+    <>
     <div className={`app-shell${online ? '' : ' is-offline'}`}>
       {!online && (
         <div className="offline-banner" role="status">
@@ -529,6 +579,32 @@ export default function App() {
         />
       )}
 
+      {confirmListened && (
+        <Sheet
+          title={confirmListened.title}
+          onClose={() => setConfirmListened(null)}
+          footer={
+            <>
+              <button className="btn btn-secondary" type="button" onClick={() => setConfirmListened(null)}>
+                Cancel
+              </button>
+              <button
+                className={`btn ${confirmListened.danger ? 'btn-danger' : 'btn-primary'}`}
+                type="button"
+                onClick={() => {
+                  setConfirmListened(null)
+                  handleListened()
+                }}
+              >
+                {confirmListened.confirmLabel}
+              </button>
+            </>
+          }
+        >
+          <p className="confirm-message">{confirmListened.message}</p>
+        </Sheet>
+      )}
+
       {toast && (
         <UndoToast
           key={toast.id}
@@ -545,5 +621,7 @@ export default function App() {
         />
       )}
     </div>
+    {bootPhase !== 'done' ? <BootScreen leaving={bootPhase === 'leaving'} /> : null}
+    </>
   )
 }

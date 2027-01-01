@@ -2,6 +2,7 @@ import {
   albumMatches,
   assessYear,
   filterAlbumsByGenres,
+  normalizeText,
   pickRandomAlbum,
   validYear,
   type Album,
@@ -18,6 +19,7 @@ export type CollectionTarget = 'want' | 'listened'
 export const COLLECTION_KEY = 'side-two:collection'
 export const GENRES_KEY = 'side-two:today-genres'
 export const LAST_PICKS_KEY = 'side-two:last-picks'
+export const LAST_GENRES_KEY = 'side-two:last-genres'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
@@ -431,6 +433,78 @@ export function setLastPickId(genres: string[], albumId: string): void {
   }
 }
 
+function readLastGenres(): Record<string, string> {
+  const raw = readJson(LAST_GENRES_KEY)
+  if (!isRecord(raw)) return {}
+  const result: Record<string, string> = {}
+  for (const [filter, genre] of Object.entries(raw)) {
+    if (typeof genre === 'string' && genre) result[filter] = genre
+  }
+  return result
+}
+
+export function getLastGenre(genres: string[]): string | null {
+  return readLastGenres()[genresKey(genres)] ?? null
+}
+
+export function setLastGenre(genres: string[], genre: string | null): void {
+  const map = readLastGenres()
+  const filter = genresKey(genres)
+  if (genre) map[filter] = genre
+  else delete map[filter]
+  const entries = Object.entries(map)
+  while (entries.length > 60) {
+    const [oldestKey] = entries.shift() ?? []
+    if (oldestKey) delete map[oldestKey]
+  }
+  try {
+    localStorage.setItem(LAST_GENRES_KEY, JSON.stringify(map))
+  } catch {
+    // ignore quota errors
+  }
+}
+
+type GenreGroup = { label: string; albums: Album[] }
+
+export function pickBalancedFromAvailable(
+  available: Album[],
+  selectedGenres: string[],
+  excludeId?: string,
+  previousGenre?: string | null,
+): Album | null {
+  if (available.length === 0) return null
+  const selectedKeys = selectedGenres.length > 0 ? new Set(selectedGenres.map((genre) => normalizeText(genre))) : null
+  const groups = new Map<string, GenreGroup>()
+  for (const album of available) {
+    for (const genre of album.genres) {
+      const key = normalizeText(genre)
+      if (!key) continue
+      if (selectedKeys && !selectedKeys.has(key)) continue
+      const group = groups.get(key) ?? { label: genre, albums: [] }
+      if (!group.albums.some((item) => item.id === album.id)) group.albums.push(album)
+      groups.set(key, group)
+    }
+  }
+  const fallbackPool = excludeId ? available.filter((album) => album.id !== excludeId) : available
+  const keys = [...groups.keys()].filter((key) =>
+    (groups.get(key)?.albums ?? []).some((album) => !excludeId || album.id !== excludeId),
+  )
+  if (keys.length === 0) {
+    return pickRandomAlbum(fallbackPool.length > 0 ? fallbackPool : available)
+  }
+  const previousKey = previousGenre ? normalizeText(previousGenre) : ''
+  const candidateKeys = previousKey && keys.length > 1 ? keys.filter((key) => key !== previousKey) : keys
+  const chosenKey = candidateKeys[Math.floor(Math.random() * candidateKeys.length)]
+  const group = groups.get(chosenKey)
+  const pool = group
+    ? excludeId
+      ? group.albums.filter((album) => album.id !== excludeId)
+      : group.albums
+    : []
+  const pick = pickRandomAlbum(pool.length > 0 ? pool : fallbackPool.length > 0 ? fallbackPool : available)
+  return pick ?? pickRandomAlbum(available)
+}
+
 export function emptyReasonFor(result: DailyPickResult): 'no-match' | 'all-listened' | null {
   if (result.album) return null
   return result.reason === 'no-match' ? 'no-match' : 'all-listened'
@@ -448,7 +522,8 @@ export function chooseDailyAlbum(pool: Album[], genres: string[], state: Collect
   const available = filtered.filter((album) => !inListened(state, album))
   if (available.length === 0) return { album: null, reason: 'all-listened', filterEmpty: genres.length > 0 }
   const previousId = getLastPickId(genres)
-  const pick = pickRandomAlbum(available, previousId ? new Set([previousId]) : undefined)
+  const previousGenre = getLastGenre(genres)
+  const pick = pickBalancedFromAvailable(available, genres, previousId ?? undefined, previousGenre)
   return { album: pick, reason: 'ok', filterEmpty: genres.length > 0 }
 }
 
@@ -457,6 +532,6 @@ export function pickNextUnlistened(pool: Album[], genres: string[], state: Colle
     (album) => !inListened(state, album) && album.id !== excludeId,
   )
   if (available.length === 0) return null
-  return pickRandomAlbum(available, excludeId ? new Set([excludeId]) : undefined)
+  return pickBalancedFromAvailable(available, genres, excludeId, getLastGenre(genres))
 }
 

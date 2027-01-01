@@ -387,6 +387,30 @@ h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
   cursor: pointer; touch-action: manipulation;
 }
 
+/* Boot screen */
+.boot-screen {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+  background: var(--bg); pointer-events: none; animation: boot-in 240ms ease both;
+}
+.boot-screen.boot-leave { animation: boot-out 320ms var(--ease) both; }
+.boot-inner { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px; }
+.boot-inner .brand { animation: boot-brand 520ms var(--ease) both; }
+.boot-inner .brand-mark { width: 44px; height: 44px; }
+.boot-inner .wordmark { font-size: 24px; }
+.boot-tagline { font-size: 12.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; opacity: 0; animation: boot-fade 400ms ease 180ms both; }
+.boot-progress { width: 120px; height: 4px; border-radius: 999px; background: #e7e0d2; overflow: hidden; }
+.boot-progress span { display: block; width: 42%; height: 100%; border-radius: inherit; background: var(--gold); animation: boot-slide 1s ease-in-out infinite; }
+
+/* Confirm dialog content */
+.confirm-message { font-size: 14px; line-height: 1.45; color: var(--muted); }
+.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn-danger:hover:not(:disabled) { background: #971d14; border-color: #971d14; }
+
+@keyframes boot-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes boot-out { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-12px); } }
+@keyframes boot-brand { from { opacity: 0; transform: translateY(10px) scale(0.88); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes boot-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes boot-slide { from { transform: translateX(-110%); } to { transform: translateX(340%); } }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes image-in { from { opacity: 0; } to { opacity: 1; } }
