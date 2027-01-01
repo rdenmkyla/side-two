@@ -230,7 +230,7 @@ export default function App() {
     const set = new Set<string>(selectedGenres)
     for (const album of recommendations) for (const genre of album.genres) set.add(genre)
     return [...set].sort((left, right) => left.localeCompare(right))
-  }, [recommendations, selectedGenres])
+  }, [selectedGenres, recommendations])
 
   const commitCollection = useCallback((next: CollectionState) => {
     setCollection(next)
