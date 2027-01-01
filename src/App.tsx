@@ -8,7 +8,6 @@ import {
   dateKeyLocal,
   filterAlbumsByGenres,
   loadAlbumPool,
-  pickAlbumForDate,
   pickRandomAlbum,
   type Album,
 } from './lib/albums'
@@ -17,7 +16,6 @@ import {
   chooseDailyAlbum,
   emptyReasonFor,
   genresKey,
-  getStoredDailyId,
   inListened,
   inWant,
   mergeCollection,
@@ -28,7 +26,7 @@ import {
   readGenreFilter,
   removeFromCollection,
   serializeCollection,
-  setStoredDailyId,
+  setLastPickId,
   toggleWant,
   writeCollection,
   writeGenreFilter,
@@ -134,6 +132,9 @@ export default function App() {
     document.title = `${route === 'collection' ? 'Collection' : 'For You'} - Side Two`
     const meta = document.querySelector('meta[name="theme-color"]')
     if (meta) meta.setAttribute('content', '#f7f5f0')
+    const lock = route === 'today'
+    document.documentElement.classList.toggle('no-scroll', lock)
+    document.body.classList.toggle('no-scroll', lock)
   }, [path])
 
   useEffect(() => {
@@ -148,7 +149,7 @@ export default function App() {
         if (cancelled) return
         const genres = readGenreFilter()
         const state = readCollection(albums)
-        const daily = chooseDailyAlbum(albums, date, genres, state)
+        const daily = chooseDailyAlbum(albums, genres, state)
         if (cancelled) return
         setPool(albums)
         setCollection(state)
@@ -204,6 +205,11 @@ export default function App() {
     currentAlbum && unlistenedForFilter.some((album) => album.id !== currentAlbum.id),
   )
 
+  useEffect(() => {
+    if (!pool || !currentAlbum) return
+    setLastPickId(selectedGenres, currentAlbum.id)
+  }, [pool, currentAlbum, selectedGenres])
+
   const navigate = useCallback(
     (route: Route) => {
       const next = route === 'collection' ? '/collection' : '/'
@@ -213,22 +219,31 @@ export default function App() {
       setPath(next)
       window.scrollTo({ top: 0 })
       if (route === 'today' && pool && (!currentAlbum || inListened(collection, currentAlbum))) {
-        const nextDaily = chooseDailyAlbum(pool, date, selectedGenres, collection)
+        const nextDaily = chooseDailyAlbum(pool, selectedGenres, collection)
         setHistory(nextDaily.album ? [nextDaily.album] : [])
         setIndex(0)
         setEmptyReason(emptyReasonFor(nextDaily))
       }
     },
-    [path, pool, currentAlbum, collection, date, selectedGenres],
+    [path, pool, currentAlbum, collection, selectedGenres],
   )
 
   function applyGenres(genres: string[]) {
     const clean = [...new Set(genres.filter((genre) => genreOptions.includes(genre)))]
+    const sameFilter = genresKey(clean) === genresKey(selectedGenres)
     setSelectedGenres(clean)
     writeGenreFilter(clean)
     setGenreSheetOpen(false)
     if (!pool) return
-    const result = chooseDailyAlbum(pool, date, clean, collection)
+    if (
+      sameFilter &&
+      currentAlbum &&
+      !inListened(collection, currentAlbum) &&
+      filterAlbumsByGenres(pool, clean).some((album) => album.id === currentAlbum.id)
+    ) {
+      return
+    }
+    const result = chooseDailyAlbum(pool, clean, collection)
     setHistory(result.album ? [result.album] : [])
     setIndex(0)
     setEmptyReason(emptyReasonFor(result))
@@ -268,7 +283,6 @@ export default function App() {
     const previousHistory = history
     const previousIndex = index
     const previousEmpty = emptyReason
-    const previousStored = getStoredDailyId(date, selectedGenres)
 
     if (inListened(previousCollection, current)) {
       const next = removeFromCollection(previousCollection, current)
@@ -279,22 +293,7 @@ export default function App() {
 
     const nextCollection = moveAlbumTo(previousCollection, current, 'listened')
     commitCollection(nextCollection)
-    const wasStoredDaily = previousStored === current.id
-    let nextAlbum: Album | null = null
-
-    if (wasStoredDaily) {
-      const available = filterAlbumsByGenres(pool, selectedGenres).filter(
-        (album) => !inListened(nextCollection, album),
-      )
-      if (available.length > 0) {
-        nextAlbum = pickAlbumForDate(available, date, genresKey(selectedGenres))
-        setStoredDailyId(date, selectedGenres, nextAlbum?.id ?? null)
-      } else {
-        setStoredDailyId(date, selectedGenres, null)
-      }
-    } else {
-      nextAlbum = pickNextUnlistened(pool, selectedGenres, nextCollection, current.id)
-    }
+    const nextAlbum = pickNextUnlistened(pool, selectedGenres, nextCollection, current.id)
 
     if (nextAlbum) {
       setHistory(previousHistory.slice(0, previousIndex + 1).concat(nextAlbum))
@@ -308,7 +307,6 @@ export default function App() {
 
     showToast('Added to Listened', () => {
       commitCollection(previousCollection)
-      setStoredDailyId(date, selectedGenres, previousStored)
       setHistory(previousHistory)
       setIndex(previousIndex)
       setEmptyReason(previousEmpty)

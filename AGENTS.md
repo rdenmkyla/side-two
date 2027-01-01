@@ -34,7 +34,7 @@
 - Perubahan desain mengikuti `DESIGN.md`; teks UI/dates English.
 - Setelah perubahan: `npm.cmd run build`, `npm.cmd run lint`, tes alur utama di browser, lalu commit.
 
-## Handoff (sesi v24 - Genre Collection sama, halaman & navbar terkunci, For You anti-scroll)
-- Selesai: Collection memakai daftar genre katalog yang sama dengan For You (99 genre + All genres, kotak cari, terpilih di depan, judul sheet sama "Filter by Genre"); `html, body, #root` dikunci (`overflow: hidden`, `overscroll-behavior: none`, tinggi `100dvh`), `.app-shell`/`.shell` fixed height, `.collection-content` jadi satu-satunya area scroll di Collection sehingga navbar/header tidak ikut bergeser; For You tetap `overflow: hidden` tanpa scroll sama sekali; SW `side-two-v45`.
+## Handoff (sesi v26 - tombol Previous di kiri Shuffle, album For You acak tiap buka, Collection scroll)
+- Selesai: tombol Previous dipindah dari pojok cover ke baris utama tepat di kiri Shuffle (ikon 50px, Open in Spotify tetap utama); For You memilih album acak berbeda dari album terakhir setiap app dibuka (menyimpan id terakhir per filter di `side-two:last-picks`, melewati album Listened; apply filter yang sama mempertahankan album saat ini; setelah Listened lanjut acak berikutnya + Undo); Collection memakai document scroll (aman untuk album banyak) dengan navbar tetap fixed; For You anti-scroll lewat `no-scroll` di `html`/`body` + `.today` `overflow: hidden`; Genre Collection sama dengan For You; SW `side-two-v46`.
 - Belum: tes di HP Android asli (instalasi PWA, tombol back perangkat, offline nyata); run manual GitHub Action.
-- Keputusan: tanggal tidak ditampilkan di UI; update tidak auto-skipWaiting agar user mendapat notifikasi dan memilih Reload; cover tanpa shadow/dekorasi latar; For You tidak boleh di-scroll; navbar fixed dan hanya daftar koleksi yang scroll.
+- Keputusan: tanggal tidak ditampilkan di UI; update tidak auto-skipWaiting agar user mendapat notifikasi dan memilih Reload; cover tanpa shadow/dekorasi latar; For You tidak boleh di-scroll; Collection bisa di-scroll dengan navbar fixed; album For You selalu berbeda tiap buka (bukan stabil per tanggal lagi).

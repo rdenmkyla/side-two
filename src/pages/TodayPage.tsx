@@ -42,16 +42,6 @@ export function TodayPage({
       {album ? (
         <>
           <div className="cover-stage" key={album.id}>
-            <button
-              className="cover-prev-btn"
-              type="button"
-              onClick={onPrevious}
-              disabled={!canPrevious}
-              aria-label="Previous"
-              title="Previous"
-            >
-              <IconArrowLeft size={18} />
-            </button>
             <div className="cover-wrap">
               <CoverArt src={album.coverUrl} title={album.title} className="cover" iconSize={44} eager />
             </div>
@@ -75,7 +65,17 @@ export function TodayPage({
                 <IconArrowUpRight size={18} />
               </a>
               <button
-                className="btn btn-secondary shuffle-btn"
+                className="btn btn-secondary icon-action-btn prev-btn"
+                type="button"
+                onClick={onPrevious}
+                disabled={!canPrevious}
+                aria-label="Previous"
+                title="Previous"
+              >
+                <IconArrowLeft size={20} />
+              </button>
+              <button
+                className="btn btn-secondary icon-action-btn shuffle-btn"
                 type="button"
                 onClick={onShuffle}
                 disabled={!canShuffle}

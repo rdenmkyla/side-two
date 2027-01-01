@@ -1,9 +1,7 @@
 import {
   albumMatches,
   assessYear,
-  dateKeyLocal,
   filterAlbumsByGenres,
-  pickAlbumForDate,
   pickRandomAlbum,
   validYear,
   type Album,
@@ -19,7 +17,7 @@ export type CollectionTarget = 'want' | 'listened'
 
 export const COLLECTION_KEY = 'side-two:collection'
 export const GENRES_KEY = 'side-two:today-genres'
-export const DAILY_KEY = 'side-two:daily-picks'
+export const LAST_PICKS_KEY = 'side-two:last-picks'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
@@ -402,47 +400,34 @@ export function genresKey(genres: string[]): string {
   return genres.length === 0 ? 'all' : [...genres].sort((left, right) => left.localeCompare(right)).join('|')
 }
 
-// ----- Daily pick persistence -----
+// ----- Last shown pick (agar setiap buka app albumnya berbeda) -----
 
-type DailyMap = Record<string, Record<string, string>>
-
-function readDailyMap(): DailyMap {
-  const raw = readJson(DAILY_KEY)
+function readLastPicks(): Record<string, string> {
+  const raw = readJson(LAST_PICKS_KEY)
   if (!isRecord(raw)) return {}
-  const result: DailyMap = {}
-  for (const [date, entries] of Object.entries(raw)) {
-    if (!isRecord(entries)) continue
-    const clean: Record<string, string> = {}
-    for (const [filter, id] of Object.entries(entries)) {
-      if (typeof id === 'string' && id) clean[filter] = id
-    }
-    result[date] = clean
+  const result: Record<string, string> = {}
+  for (const [filter, id] of Object.entries(raw)) {
+    if (typeof id === 'string' && id) result[filter] = id
   }
   return result
 }
 
-export function getStoredDailyId(date: Date, genres: string[]): string | null {
-  const map = readDailyMap()
-  return map[dateKeyLocal(date)]?.[genresKey(genres)] ?? null
+export function getLastPickId(genres: string[]): string | null {
+  return readLastPicks()[genresKey(genres)] ?? null
 }
 
-export function setStoredDailyId(date: Date, genres: string[], albumId: string | null): void {
-  const map = readDailyMap()
-  const key = dateKeyLocal(date)
-  const filter = genresKey(genres)
-  const entry = { ...(map[key] ?? {}) }
-  if (albumId) entry[filter] = albumId
-  else delete entry[filter]
-  map[key] = entry
-  const dates = Object.keys(map).sort()
-  while (dates.length > 16) {
-    const oldest = dates.shift()
-    if (oldest) delete map[oldest]
+export function setLastPickId(genres: string[], albumId: string): void {
+  const map = readLastPicks()
+  map[genresKey(genres)] = albumId
+  const entries = Object.entries(map)
+  while (entries.length > 60) {
+    const [oldestKey] = entries.shift() ?? []
+    if (oldestKey) delete map[oldestKey]
   }
   try {
-    localStorage.setItem(DAILY_KEY, JSON.stringify(map))
+    localStorage.setItem(LAST_PICKS_KEY, JSON.stringify(map))
   } catch {
-    // ignore
+    // ignore quota errors
   }
 }
 
@@ -457,18 +442,13 @@ export type DailyPickResult = {
   filterEmpty: boolean
 }
 
-export function chooseDailyAlbum(pool: Album[], date: Date, genres: string[], state: CollectionState): DailyPickResult {
+export function chooseDailyAlbum(pool: Album[], genres: string[], state: CollectionState): DailyPickResult {
   const filtered = filterAlbumsByGenres(pool, genres)
   if (filtered.length === 0) return { album: null, reason: 'no-match', filterEmpty: genres.length > 0 }
-  const storedId = getStoredDailyId(date, genres)
-  const stored = storedId ? pool.find((album) => album.id === storedId) : null
-  if (stored && filtered.some((album) => album.id === stored.id) && !inListened(state, stored)) {
-    return { album: stored, reason: 'ok', filterEmpty: genres.length > 0 }
-  }
   const available = filtered.filter((album) => !inListened(state, album))
   if (available.length === 0) return { album: null, reason: 'all-listened', filterEmpty: genres.length > 0 }
-  const pick = pickAlbumForDate(available, date, genresKey(genres))
-  if (pick) setStoredDailyId(date, genres, pick.id)
+  const previousId = getLastPickId(genres)
+  const pick = pickRandomAlbum(available, previousId ? new Set([previousId]) : undefined)
   return { album: pick, reason: 'ok', filterEmpty: genres.length > 0 }
 }
 

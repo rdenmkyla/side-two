@@ -9,7 +9,7 @@ Bersih, tenang, mobile-first: satu album besar sebagai fokus utama per layar, ak
 - [Letterboxd](https://letterboxd.com) diary/collection: tab want/listened dan daftar personal; kita ambil pola koleksi dua tab, buang rating bintang/sosial.
 
 ## Signature
-- Kartu For You: cover persegi besar di tengah tanpa shadow, Previous ikon di pojok kiri atas cover, judul/artis/tahun/genre, tombol utama Open in Spotify + Shuffle ikon di samping, lalu baris kecil Save & Listened.
+- Kartu For You: cover persegi besar di tengah tanpa shadow, judul/artis/tahun/genre, tombol utama Open in Spotify + Previous dan Shuffle ikon di samping (Previous di kiri Shuffle), lalu baris kecil Save & Listened.
 
 ## Font
 - Nunito (lokal, weight 400-800) karena punya karakter bulat hangat dan sesuai identitas awal; satu keluarga saja.
@@ -34,9 +34,9 @@ Bersih, tenang, mobile-first: satu album besar sebagai fokus utama per layar, ak
 
 ## Layout
 - Mobile-first, lebar konten maks 440px di tengah; breakpoint 560px (sheet jadi center) dan 768px.
-- For You muat di 360x640 tanpa scroll di semua tinggi layar: topbar 44px (logo kiri, Genre kanan atas), cover `min(70vw, calc(100dvh - 405px), 310px)` tanpa shadow dengan Previous 44px di pojok, info judul/artis/tahun/genre, baris utama 50px (Open in Spotify + Shuffle 50px) berjarak 16px, baris kecil Save/Listened 44px berjarak 16px, bottom nav 60px; `.today` memakai `overflow: hidden`.
+- For You muat di 360x640 tanpa scroll di semua tinggi layar: topbar 44px (logo kiri, Genre kanan atas), cover `min(70vw, calc(100dvh - 405px), 310px)` tanpa shadow, info judul/artis/tahun/genre, baris utama 50px (Open in Spotify + Previous 50px + Shuffle 50px) berjarak 16px, baris kecil Save/Listened 44px berjarak 16px, bottom nav 60px; route Today memakai `no-scroll` + `.today` `overflow: hidden`.
 - Notifikasi update: pill navy di atas (fixed) dengan ikon, teks Update available, tombol emas Reload, dan tombol tutup 44px.
-- Collection: shell terkunci setinggi layar (header, pencarian, tabs, bottom nav fixed); hanya `.collection-content` yang scroll vertikal di area sendiri; header judul Collection + tombol ⋯ dan + (44px); baris cari + Genre; tabs; kartu satu baris (cover 56px, judul, artis · tahun, Spotify, ⋯).
+- Collection: halaman bisa di-scroll vertikal (document scroll) dengan bottom nav tetap fixed; header judul Collection + tombol ⋯ dan + (44px); baris cari + Genre; tabs; kartu satu baris (cover 56px, judul, artis · tahun, Spotify, ⋯). For You memakai `body.no-scroll` sehingga tidak bisa di-scroll.
 
 ## Ikon
 - Satu keluarga SVG inline (stroke 2, round cap/join, viewBox 24), ukuran 13-18px; tanpa emoji.
