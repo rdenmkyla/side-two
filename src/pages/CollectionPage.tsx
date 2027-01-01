@@ -114,7 +114,6 @@ export function CollectionPage({ collection, allGenres, onAddAlbum, onMoveAlbum,
         <button className="tool-btn genre-tool" type="button" onClick={() => setGenreSheetOpen(true)}>
           <IconFilter size={16} />
           <span>Genre</span>
-          {genreFilter.length > 0 ? <span className="tool-count">{genreFilter.length}</span> : null}
         </button>
       </div>
 

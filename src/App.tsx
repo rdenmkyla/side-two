@@ -597,16 +597,15 @@ export default function App() {
               >
                 <IconFilter size={16} />
                 <span>Genre</span>
-                {genreCount > 0 ? <span className="tool-count">{genreCount}</span> : null}
               </button>
               <button
-                className="tool-btn history-tool"
+                className="tool-btn icon-tool-btn history-tool"
                 type="button"
                 onClick={() => setHistorySheetOpen(true)}
+                aria-label="History"
+                title="History"
               >
-                <IconHistory size={16} />
-                <span>History</span>
-                {openHistory.length > 0 ? <span className="tool-count">{openHistory.length}</span> : null}
+                <IconHistory size={18} />
               </button>
             </div>
           ) : null}

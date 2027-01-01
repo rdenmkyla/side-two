@@ -150,7 +150,7 @@ h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
 
 /* For You */
 .today {
-  --cover-size: min(70vw, calc(100dvh - 461px), 310px);
+  --cover-size: min(70vw, calc(100dvh - 405px), 310px);
   flex: 1;
   min-height: 0;
   display: flex;
@@ -162,7 +162,7 @@ h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
   overflow: hidden;
   animation: rise 300ms var(--ease) both;
 }
-.app-shell.is-offline .today { --cover-size: min(62vw, calc(100dvh - 493px), 270px); }
+.app-shell.is-offline .today { --cover-size: min(62vw, calc(100dvh - 437px), 270px); }
 .today-skeleton { overflow: hidden; }
 .tool-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -175,8 +175,9 @@ h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
 .tool-btn:active:not(:disabled) { transform: scale(0.97); }
 .tool-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 .tool-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--gold); color: var(--ink); font-size: 11px; font-weight: 800; }
-.topbar-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.topbar-tools { display: flex; flex-direction: row; align-items: center; gap: 8px; }
 .topbar-tools .tool-btn { min-height: 44px; }
+.tool-btn.icon-tool-btn { width: 44px; min-width: 44px; padding: 0; }
 
 /* Studio-only toggle (Genre sheet) */
 .studio-toggle {
