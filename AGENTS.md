@@ -34,7 +34,7 @@
 - Perubahan desain mengikuti `DESIGN.md`; teks UI/dates English.
 - Setelah perubahan: `npm.cmd run build`, `npm.cmd run lint`, tes alur utama di browser, lalu commit.
 
-## Handoff (sesi v23 - redesign For You, Collection, Genre; spacing 16px & radius tombol seragam)
-- Selesai: For You: Previous jadi ikon di pojok cover, info bawah cover hanya judul/artis/tahun/genre, Open in Spotify + Shuffle ikon di samping, Save/Listened baris kecil, tanpa tanggal/shadow/garis emas; Collection: "Your Library" dihapus, Add album ikon + di kanan judul, Export/Import di menu ⋯, cari + Genre satu baris, kartu satu baris cover/judul/ikon Spotify/menu ⋯ (Move & Remove di sheet), tab tetap; GenreSheet: kotak cari di atas + genre terpilih tampil paling depan; spacing layar 16px (`--gap`), semua tombol radius 14px (`--radius`); SW `side-two-v44`.
+## Handoff (sesi v24 - Genre Collection sama, halaman & navbar terkunci, For You anti-scroll)
+- Selesai: Collection memakai daftar genre katalog yang sama dengan For You (99 genre + All genres, kotak cari, terpilih di depan, judul sheet sama "Filter by Genre"); `html, body, #root` dikunci (`overflow: hidden`, `overscroll-behavior: none`, tinggi `100dvh`), `.app-shell`/`.shell` fixed height, `.collection-content` jadi satu-satunya area scroll di Collection sehingga navbar/header tidak ikut bergeser; For You tetap `overflow: hidden` tanpa scroll sama sekali; SW `side-two-v45`.
 - Belum: tes di HP Android asli (instalasi PWA, tombol back perangkat, offline nyata); run manual GitHub Action.
-- Keputusan: tanggal tidak ditampilkan di UI; update tidak auto-skipWaiting agar user mendapat notifikasi dan memilih Reload; cover tanpa shadow/dekorasi latar; For You tidak boleh di-scroll/digeser.
+- Keputusan: tanggal tidak ditampilkan di UI; update tidak auto-skipWaiting agar user mendapat notifikasi dan memilih Reload; cover tanpa shadow/dekorasi latar; For You tidak boleh di-scroll; navbar fixed dan hanya daftar koleksi yang scroll.

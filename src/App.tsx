@@ -461,6 +461,7 @@ export default function App() {
     mainContent = (
       <CollectionPage
         collection={collection}
+        allGenres={allGenres}
         onAddAlbum={handleAddAlbum}
         onMoveAlbum={handleMoveAlbum}
         onRemoveAlbum={handleRemoveAlbum}

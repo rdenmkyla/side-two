@@ -36,14 +36,14 @@ Bersih, tenang, mobile-first: satu album besar sebagai fokus utama per layar, ak
 - Mobile-first, lebar konten maks 440px di tengah; breakpoint 560px (sheet jadi center) dan 768px.
 - For You muat di 360x640 tanpa scroll di semua tinggi layar: topbar 44px (logo kiri, Genre kanan atas), cover `min(70vw, calc(100dvh - 405px), 310px)` tanpa shadow dengan Previous 44px di pojok, info judul/artis/tahun/genre, baris utama 50px (Open in Spotify + Shuffle 50px) berjarak 16px, baris kecil Save/Listened 44px berjarak 16px, bottom nav 60px; `.today` memakai `overflow: hidden`.
 - Notifikasi update: pill navy di atas (fixed) dengan ikon, teks Update available, tombol emas Reload, dan tombol tutup 44px.
-- Collection: scroll vertikal; header judul Collection + tombol ⋯ dan + (44px); baris cari + Genre; tabs; kartu satu baris (cover 56px, judul, artis · tahun, Spotify, ⋯).
+- Collection: shell terkunci setinggi layar (header, pencarian, tabs, bottom nav fixed); hanya `.collection-content` yang scroll vertikal di area sendiri; header judul Collection + tombol ⋯ dan + (44px); baris cari + Genre; tabs; kartu satu baris (cover 56px, judul, artis · tahun, Spotify, ⋯).
 
 ## Ikon
 - Satu keluarga SVG inline (stroke 2, round cap/join, viewBox 24), ukuran 13-18px; tanpa emoji.
 
 ## Komponen
 - Tombol: primary (navy), secondary (putih border), accent (emas untuk Add album), ikon; semua radius 14px; tinggi >= 44px.
-- Chip genre: radius 14px; aktif navy/putih; All genres mengosongkan pilihan; kotak cari di atas; terpilih tampil paling depan.
+- Chip genre: radius 14px; aktif navy/putih; All genres mengosongkan pilihan; kotak cari di atas; terpilih tampil paling depan; daftar & perilaku sama untuk For You dan Collection.
 - Tabs: segmented cream radius 18/14; aktif navy.
 - Sheet: bottom sheet radius 24 atas, handle, body scroll, footer Cancel/Confirm; menu ⋯ berisi daftar aksi.
 - Kartu koleksi: satu baris cover 56px, info, tombol Spotify, tombol ⋯ (Move/Remove di sheet Options).

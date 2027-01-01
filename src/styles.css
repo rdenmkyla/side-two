@@ -39,10 +39,11 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
-html { -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; background: var(--bg); }
+html, body, #root { height: 100%; margin: 0; padding: 0; }
+html, body { overflow: hidden; overscroll-behavior: none; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
 body {
-  min-height: 100vh;
+  height: 100dvh;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font);
@@ -50,7 +51,6 @@ body {
   font-weight: 600;
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
-  overflow-x: clip;
 }
 button, input { font: inherit; color: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
@@ -59,17 +59,18 @@ h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
-.app-shell { min-height: 100dvh; background: var(--bg); }
+.app-shell { height: 100dvh; overflow: hidden; background: var(--bg); }
 .shell {
+  height: 100%;
   max-width: 440px;
-  min-height: 100dvh;
   margin: 0 auto;
   padding: calc(16px + env(safe-area-inset-top)) 16px calc(86px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: var(--gap);
+  overflow: hidden;
 }
-.today-shell { height: 100dvh; overflow: hidden; }
+.today-shell, .collection-shell { overflow: hidden; }
 .app-shell.is-offline .shell { padding-top: calc(48px + env(safe-area-inset-top)); }
 
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--gap); min-height: 44px; flex: none; animation: fade 240ms ease both; }
@@ -240,7 +241,8 @@ h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
 .collection-row-skeleton { height: 80px; border-radius: 16px; }
 
 /* Collection */
-.collection-page { display: flex; flex-direction: column; gap: var(--gap); animation: rise 280ms var(--ease) both; }
+.collection-page { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); overflow: hidden; animation: rise 280ms var(--ease) both; }
+.collection-content { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 4px; }
 .collection-head { display: flex; align-items: center; justify-content: space-between; gap: var(--gap); }
 .head-actions { display: flex; align-items: center; gap: 8px; flex: none; }
 .page-title { font-size: 26px; font-weight: 800; line-height: 1.1; letter-spacing: -0.015em; color: var(--ink); }

@@ -4,7 +4,7 @@ Satu album atau EP pilihan setiap hari, plus koleksi pribadi album yang mau dide
 
 ## Fitur
 - **For You** (`/`): cover besar tanpa shadow dengan **Previous** ikon di pojok cover; di bawah cover cukup judul, artis, tahun, genre; **Open in Spotify** (tombol utama) + **Shuffle** ikon di sampingnya; **Save** dan **Listened** jadi baris kecil di bawah; tombol **Genre** di pojok kanan atas (kotak cari + genre terpilih di depan; 99 genre + All genres, diingat). Album harian stabil untuk tanggal + filter yang sama; Shuffle/daily pick melewati album Listened; setelah Listened lanjut ke album berikutnya dengan **Undo**.
-- **Collection** (`/collection`): judul + ikon **+** Add album di kanan, menu **⋯** untuk Export/Import JSON (validasi, merge tanpa menimpa), kotak cari + **Genre** satu baris, tabs **Want to listen**/**Listened**, kartu album satu baris (cover, judul, artis · tahun, ikon Spotify, menu **⋯** berisi Move/Remove + Undo).
+- **Collection** (`/collection`): halaman & navbar fixed (hanya daftar album yang scroll), judul + ikon **+** Add album di kanan, menu **⋯** untuk Export/Import JSON (validasi, merge tanpa menimpa), kotak cari + **Genre** satu baris dengan sheet genre yang sama seperti For You, tabs **Want to listen**/**Listened**, kartu album satu baris (cover, judul, artis · tahun, ikon Spotify, menu **⋯** berisi Move/Remove + Undo).
 - Bottom nav hanya **For You** dan **Collection**; data lama di localStorage utuh dan dimigrasikan.
 - Saat update tersedia, muncul notifikasi **Update available** di atas dengan tombol **Reload** (bisa ditutup), jadi update tidak perlu uninstall PWA.
 
@@ -21,4 +21,4 @@ npm.cmd run dev
 ```
 Perintah lain: `npm.cmd run build`, `npm.cmd run lint`, `npm.cmd run preview`.
 
-Service worker `public/sw.js` memakai cache `side-two-v44` dan network-first untuk `catalog.json` dan `best.json`. Push ke `main` deploy ke Vercel.
+Service worker `public/sw.js` memakai cache `side-two-v45` dan network-first untuk `catalog.json` dan `best.json`. Push ke `main` deploy ke Vercel.

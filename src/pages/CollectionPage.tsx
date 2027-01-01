@@ -9,6 +9,7 @@ import type { CollectionState, CollectionTarget } from '../lib/collection'
 
 type Props = {
   collection: CollectionState
+  allGenres: string[]
   onAddAlbum: (album: Album, target: CollectionTarget) => 'added' | 'exists'
   onMoveAlbum: (album: Album, from: CollectionTarget) => void
   onRemoveAlbum: (album: Album, from: CollectionTarget) => void
@@ -16,7 +17,7 @@ type Props = {
   onImportFile: (file: File) => void
 }
 
-export function CollectionPage({ collection, onAddAlbum, onMoveAlbum, onRemoveAlbum, onExport, onImportFile }: Props) {
+export function CollectionPage({ collection, allGenres, onAddAlbum, onMoveAlbum, onRemoveAlbum, onExport, onImportFile }: Props) {
   const [tab, setTab] = useState<CollectionTarget>('want')
   const [query, setQuery] = useState('')
   const [genreFilter, setGenreFilter] = useState<string[]>([])
@@ -35,9 +36,9 @@ export function CollectionPage({ collection, onAddAlbum, onMoveAlbum, onRemoveAl
   }, [collection])
 
   const genreOptions = useMemo(() => {
-    const set = new Set<string>([...collectionGenres, ...genreFilter])
+    const set = new Set<string>([...allGenres, ...collectionGenres, ...genreFilter])
     return [...set].sort((left, right) => left.localeCompare(right))
-  }, [collectionGenres, genreFilter])
+  }, [allGenres, collectionGenres, genreFilter])
 
   const items = collection[tab]
   const filtered = useMemo(() => {
@@ -143,16 +144,17 @@ export function CollectionPage({ collection, onAddAlbum, onMoveAlbum, onRemoveAl
         ))}
       </div>
 
-      {items.length === 0 ? (
-        <div className="empty-card">
-          <h2>{tab === 'want' ? 'Nothing in Want to listen yet' : 'Nothing in Listened yet'}</h2>
-          <p>
-            {tab === 'want'
-              ? 'Save an album from For You or add one from Deezer to listen later.'
-              : 'Mark an album as Listened from For You or move one here when you have heard it.'}
-          </p>
-        </div>
-      ) : filtered.length === 0 ? (
+      <div className="collection-content">
+        {items.length === 0 ? (
+          <div className="empty-card">
+            <h2>{tab === 'want' ? 'Nothing in Want to listen yet' : 'Nothing in Listened yet'}</h2>
+            <p>
+              {tab === 'want'
+                ? 'Save an album from For You or add one from Deezer to listen later.'
+                : 'Mark an album as Listened from For You or move one here when you have heard it.'}
+            </p>
+          </div>
+        ) : filtered.length === 0 ? (
         <div className="empty-card">
           <h2>No albums match your search</h2>
           <p>Try a different title, artist, or genre filter.</p>
@@ -195,15 +197,15 @@ export function CollectionPage({ collection, onAddAlbum, onMoveAlbum, onRemoveAl
                 </button>
               </li>
             )
-          })}
-        </ul>
-      )}
+            })}
+          </ul>
+        )}
+      </div>
 
       {genreSheetOpen && (
         <GenreSheet
           genres={genreOptions}
           selected={genreFilter}
-          title="Filter Collection by Genre"
           onClose={() => setGenreSheetOpen(false)}
           onApply={(genres) => {
             setGenreFilter(genres)
