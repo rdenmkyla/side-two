@@ -487,9 +487,24 @@ async function main() {
   const spotifyCandidates = new Map()
   const spotifyMaxArtists = Number(process.env.SPOTIFY_MAX_ARTISTS ?? 0)
   if (spotifyConfigured()) {
-    const spotifyArtistJobs = [...artistJobsByName.values()].filter((job) =>
-      [...job.genres].some((genre) => validGenres.has(genre)),
-    )
+    const missingSpotifyByArtist = new Map()
+    for (const entry of albums) {
+      const key = normalizeText(entry.artist)
+      const stat = missingSpotifyByArtist.get(key) ?? { total: 0, missing: 0 }
+      stat.total += 1
+      if (!entry.spotifyUrl) stat.missing += 1
+      missingSpotifyByArtist.set(key, stat)
+    }
+    const spotifyArtistJobs = [...artistJobsByName.values()]
+      .filter((job) => [...job.genres].some((genre) => validGenres.has(genre)))
+      .map((job) => {
+        const stat = missingSpotifyByArtist.get(normalizeText(job.name))
+        const missing = stat ? stat.missing : 1
+        return { job, missing }
+      })
+      .filter((item) => item.missing > 0)
+      .sort((left, right) => right.missing - left.missing)
+      .map((item) => item.job)
     const limitedJobs = spotifyMaxArtists > 0 ? spotifyArtistJobs.slice(0, spotifyMaxArtists) : spotifyArtistJobs
     console.log(`Mengumpulkan kandidat album dari Spotify untuk ${limitedJobs.length} artis...`)
     let spotifyArtistsDone = 0

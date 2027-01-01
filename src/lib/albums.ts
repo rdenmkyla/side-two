@@ -132,7 +132,7 @@ export async function loadAlbumPool(): Promise<Album[]> {
       genres: Array.isArray(entry.genres) ? [...entry.genres] : [],
       nbTracks: entry.nbTracks ?? null,
       duration: entry.duration ?? null,
-      spotifyUrl: entry.spotifyUrl ?? null,
+      spotifyUrl: directSpotifyUrl(entry.spotifyUrl),
       yearSource: 'catalog',
       yearUncertain: yearInfo.yearUncertain,
     }
@@ -160,7 +160,7 @@ export async function loadAlbumPool(): Promise<Album[]> {
         genres: Array.isArray(item.genres) ? [...item.genres] : [],
         nbTracks: item.nbTracks ?? null,
         duration: item.duration ?? null,
-        spotifyUrl: item.spotifyUrl ?? null,
+        spotifyUrl: directSpotifyUrl(item.spotifyUrl),
         yearSource: 'rolling-stone',
         yearUncertain: original.yearUncertain,
       }
@@ -173,7 +173,7 @@ export async function loadAlbumPool(): Promise<Album[]> {
         album.yearSource = 'rolling-stone'
         album.yearUncertain = false
       }
-      if (!album.spotifyUrl && item.spotifyUrl) album.spotifyUrl = item.spotifyUrl
+      if (!album.spotifyUrl && item.spotifyUrl) album.spotifyUrl = directSpotifyUrl(item.spotifyUrl)
       if (!album.coverUrl && item.coverUrl) album.coverUrl = item.coverUrl
       if (album.genres.length === 0 && Array.isArray(item.genres) && item.genres.length > 0) {
         album.genres = [...item.genres]
@@ -259,8 +259,14 @@ export function spotifySearchUrl(title: string, artist: string): string {
   return `https://open.spotify.com/search/${encodeURIComponent(`${title} ${artist}`)}`
 }
 
+export function directSpotifyUrl(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const match = /^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?album\/([A-Za-z0-9]+)(?:[?#].*)?$/.exec(value.trim())
+  return match ? `https://open.spotify.com/album/${match[1]}` : null
+}
+
 export function spotifyUrlFor(album: Album): string {
-  return album.spotifyUrl ?? spotifySearchUrl(album.title, album.artist)
+  return directSpotifyUrl(album.spotifyUrl) ?? spotifySearchUrl(album.title, album.artist)
 }
 
 export function formatTodayId(date: Date): string {

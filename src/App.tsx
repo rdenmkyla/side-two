@@ -8,6 +8,7 @@ import { Sheet } from './components/Sheet'
 import { UndoToast } from './components/UndoToast'
 import {
   dateKeyLocal,
+  directSpotifyUrl,
   filterAlbumsByGenres,
   loadAlbumPool,
   type Album,
@@ -18,6 +19,7 @@ import {
   emptyReasonFor,
   genresKey,
   inListened,
+  hydrateCollectionWithPool,
   inWant,
   mergeCollection,
   moveAlbumTo,
@@ -368,7 +370,11 @@ export default function App() {
 
   function handleAddAlbum(album: Album, target: CollectionTarget): 'added' | 'exists' {
     const previous = collection
-    const { state: next, status } = addAlbumTo(previous, album, target)
+    const hydrated =
+      pool && !directSpotifyUrl(album.spotifyUrl)
+        ? hydrateCollectionWithPool({ version: 1, want: [album], listened: [] }, pool).state.want[0] ?? album
+        : album
+    const { state: next, status } = addAlbumTo(previous, hydrated, target)
     if (status === 'exists') {
       showToast('Album is already in your collection')
       return 'exists'
@@ -445,7 +451,8 @@ export default function App() {
       }
       const previous = collection
       const merged = mergeCollection(previous, parsed.state)
-      if (merged.added > 0) commitCollection(merged.state)
+      const hydrated = pool ? hydrateCollectionWithPool(merged.state, pool).state : merged.state
+      if (merged.added > 0) commitCollection(hydrated)
       showToast(
         `Imported ${merged.added} album${merged.added === 1 ? '' : 's'}${merged.skipped > 0 ? `, ${merged.skipped} skipped` : ''}`,
         merged.added > 0 ? () => commitCollection(previous) : undefined,

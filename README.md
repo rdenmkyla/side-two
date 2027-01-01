@@ -23,12 +23,12 @@ npm.cmd run dev
 ```
 Perintah lain: `npm.cmd run build`, `npm.cmd run lint`, `npm.cmd run preview`.
 
-Service worker `public/sw.js` memakai cache `side-two-v50` dan network-first untuk `catalog.json` dan `best.json`. Push ke `main` deploy ke Vercel.
+Service worker `public/sw.js` memakai cache `side-two-v51` dan network-first untuk `catalog.json` dan `best.json`. Push ke `main` deploy ke Vercel.
 
 ## Update database album
 Database album ada di `public/catalog.json` (10.234 album/EP, 99 genre) dan `public/best.json` (Rolling Stone 500).
 - **Otomatis**: GitHub Actions `.github/workflows/update-catalog.yml` berjalan **setiap Senin 02:00 UTC (09:00 WIB)**.
 - **Manual lewat GitHub**: buka https://github.com/rdenmkyla/side-two/actions/workflows/update-catalog.yml → **Run workflow**. Workflow menjalankan `update-catalog.mjs` + `update-best.mjs`, memvalidasi tidak ada entri lama yang hilang/duplikat, lalu commit & push hanya jika berubah; push memicu deploy Vercel.
 - **Lokal**: `node scripts/update-catalog.mjs` lalu `node scripts/update-best.mjs`; cek `git diff public/catalog.json public/best.json`, lalu commit & push ke `main`.
-- **Spotify**: jika `SPOTIFY_CLIENT_ID` dan `SPOTIFY_CLIENT_SECRET` tersedia (di `.env` lokal atau GitHub Secrets), script update juga mencari album/EP per artis dari Spotify, menambahkan rilisan yang belum ada, dan mengisi `spotifyUrl` langsung pada album yang cocok. Jalankan `npm.cmd run enrich-spotify` untuk melengkapi link Spotify pada katalog yang sudah ada. Bila kuota harian Spotify habis (`429 QUOTA_EXCEEDED`), script berhenti dengan rapi dan lanjut memakai fallback lain tanpa menggantung.
+- **Spotify**: jika `SPOTIFY_CLIENT_ID` dan `SPOTIFY_CLIENT_SECRET` tersedia (di `.env` lokal atau GitHub Secrets), script update juga mencari album/EP per artis dari Spotify, menambahkan rilisan yang belum ada, dan mengisi `spotifyUrl` langsung pada album yang cocok. Workflow mingguan menjalankan `node scripts/enrich-spotify.mjs` setelah update utama untuk melengkapi link Spotify secara bertahap (prioritas artis yang belum punya link); bisa juga dijalankan manual dengan `npm.cmd run enrich-spotify`. Bila kuota harian Spotify habis (`429 QUOTA_EXCEEDED`), script berhenti dengan rapi dan lanjut memakai fallback lain tanpa menggantung.
 - **Fallback**: bila detail Deezer gagal, script memakai **MusicBrainz API + Cover Art Archive**, lalu **Spotify** (jika dikonfigurasi), lalu **iTunes Search API** (gratis tanpa API key; MusicBrainz wajib User-Agent dan ±1 request/detik).

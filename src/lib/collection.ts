@@ -1,6 +1,8 @@
 import {
+  albumKey,
   albumMatches,
   assessYear,
+  directSpotifyUrl,
   filterAlbumsByGenres,
   normalizeText,
   pickRandomAlbum,
@@ -62,7 +64,7 @@ export function normalizeAlbum(raw: unknown): Album | null {
     genres,
     nbTracks: typeof raw.nbTracks === 'number' ? raw.nbTracks : null,
     duration: typeof raw.duration === 'number' ? raw.duration : null,
-    spotifyUrl: typeof raw.spotifyUrl === 'string' && raw.spotifyUrl ? raw.spotifyUrl : null,
+    spotifyUrl: directSpotifyUrl(raw.spotifyUrl),
     yearSource: source,
     yearUncertain,
   }
@@ -149,7 +151,7 @@ function legacyAlbumFromSnapshot(raw: unknown): Album | null {
     genres,
     nbTracks: typeof raw.nbTracks === 'number' ? raw.nbTracks : null,
     duration: typeof raw.duration === 'number' ? raw.duration : null,
-    spotifyUrl: typeof raw.spotifyUrl === 'string' ? raw.spotifyUrl : null,
+    spotifyUrl: directSpotifyUrl(raw.spotifyUrl),
     yearSource: source,
     yearUncertain: yearInfo.yearUncertain,
   }
@@ -238,6 +240,44 @@ function migrateLegacyCollection(pool: Album[]): CollectionState {
   return dedupeState(state)
 }
 
+export function hydrateCollectionWithPool(
+  state: CollectionState,
+  pool: Album[],
+): { state: CollectionState; changed: boolean } {
+  const byId = new Map<string, Album>()
+  const byKey = new Map<string, Album>()
+  for (const album of pool) {
+    byId.set(album.id, album)
+    const key = albumKey(album.title, album.artist)
+    if (!byKey.has(key)) byKey.set(key, album)
+  }
+  let changed = false
+  const hydrate = (album: Album): Album => {
+    const match = byId.get(album.id) ?? byKey.get(albumKey(album.title, album.artist))
+    const spotifyUrl = directSpotifyUrl(album.spotifyUrl) ?? directSpotifyUrl(match?.spotifyUrl)
+    const coverUrl = album.coverUrl ?? match?.coverUrl ?? null
+    const genres = album.genres.length > 0 ? album.genres : match?.genres?.length ? [...match.genres] : album.genres
+    const year = album.year ?? match?.year ?? null
+    const yearSource = album.year ? album.yearSource : match?.yearSource ?? album.yearSource
+    const yearUncertain = album.year ? album.yearUncertain : match?.yearUncertain ?? album.yearUncertain
+    if (
+      spotifyUrl !== album.spotifyUrl ||
+      coverUrl !== album.coverUrl ||
+      genres !== album.genres ||
+      year !== album.year ||
+      yearSource !== album.yearSource ||
+      yearUncertain !== album.yearUncertain
+    ) {
+      changed = true
+      return { ...album, spotifyUrl, coverUrl, genres, year, yearSource, yearUncertain }
+    }
+    return album
+  }
+  const want = state.want.map(hydrate)
+  const listened = state.listened.map(hydrate)
+  return { state: changed ? { version: 1, want, listened } : state, changed }
+}
+
 export function readCollection(pool: Album[]): CollectionState {
   let rawText: string | null
   try {
@@ -253,8 +293,12 @@ export function readCollection(pool: Album[]): CollectionState {
       raw = null
     }
     const parsed = parseState(raw, false)
-    if (parsed) return parsed
-    const migrated = migrateLegacyCollection(pool)
+    if (parsed) {
+      const hydrated = hydrateCollectionWithPool(parsed, pool)
+      if (hydrated.changed) writeCollection(hydrated.state)
+      return hydrated.state
+    }
+    const migrated = hydrateCollectionWithPool(migrateLegacyCollection(pool), pool).state
     if (migrated.want.length > 0 || migrated.listened.length > 0) {
       try {
         const backupKey = `${COLLECTION_KEY}:backup`
@@ -267,7 +311,7 @@ export function readCollection(pool: Album[]): CollectionState {
     }
     return emptyState()
   }
-  const migrated = migrateLegacyCollection(pool)
+  const migrated = hydrateCollectionWithPool(migrateLegacyCollection(pool), pool).state
   writeCollection(migrated)
   return migrated
 }

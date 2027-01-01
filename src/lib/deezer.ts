@@ -1,4 +1,4 @@
-import { albumKey, assessYear, spotifySearchUrl, type Album } from './albums'
+import { albumKey, assessYear, type Album } from './albums'
 
 type RawCandidate = {
   id?: string | number
@@ -95,7 +95,7 @@ function mapCandidate(raw: RawCandidate): Album | null {
     genres,
     nbTracks: null,
     duration: null,
-    spotifyUrl: spotifySearchUrl(title, artist),
+    spotifyUrl: null,
     yearSource: 'deezer',
     yearUncertain: yearInfo.yearUncertain,
   }

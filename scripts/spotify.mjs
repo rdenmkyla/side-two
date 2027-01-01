@@ -161,6 +161,12 @@ export function normalizeText(value) {
     .replace(/\s+/g, ' ')
 }
 
+function artistTokenKey(value) {
+  const tokens = normalizeText(value).split(' ').filter(Boolean)
+  if (tokens.length < 2) return ''
+  return [...tokens].sort().join(' ')
+}
+
 export function artistMatches(left, right) {
   const a = normalizeText(left)
   const b = normalizeText(right)
@@ -169,6 +175,23 @@ export function artistMatches(left, right) {
   if (a.startsWith(`${b} `) || b.startsWith(`${a} `)) return true
   if (a.length >= 4 && b.includes(a)) return true
   if (b.length >= 4 && a.includes(b)) return true
+  const aKey = artistTokenKey(a)
+  const bKey = artistTokenKey(b)
+  if (aKey && aKey === bKey) return true
+  const splitArtists = (value) =>
+    String(value ?? '')
+      .split(/\s*(?:,|&|\+|\/|\bfeat\.?\b|\bft\.?\b|\band\b)\s*/i)
+      .map((part) => normalizeText(part))
+      .filter(Boolean)
+  const leftParts = splitArtists(left)
+  const rightParts = splitArtists(right)
+  if (leftParts.length > 1 || rightParts.length > 1) {
+    if (leftParts.some((part) => rightParts.some((other) => part === other))) return true
+    if (leftParts.length > 1 && rightParts.length > 1) {
+      const rightSet = new Set(rightParts)
+      if (leftParts.every((part) => rightSet.has(part))) return true
+    }
+  }
   return false
 }
 
@@ -183,7 +206,11 @@ function looseTitle(value) {
 export function titleMatches(title, candidate) {
   const a = normalizeText(title)
   const b = normalizeText(candidate)
-  if (!a || !b) return false
+  if (!a || !b) {
+    const rawA = String(title ?? '').trim().toLowerCase()
+    const rawB = String(candidate ?? '').trim().toLowerCase()
+    return Boolean(rawA) && rawA === rawB
+  }
   if (a === b) return true
   return looseTitle(title) === looseTitle(candidate)
 }
