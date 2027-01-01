@@ -3,7 +3,8 @@ import { BootScreen } from './components/BootScreen'
 import { BottomNav, type Route } from './components/BottomNav'
 import { Brand } from './components/Brand'
 import { GenreSheet } from './components/GenreSheet'
-import { IconClose, IconFilter, IconReload } from './components/Icons'
+import { IconArrowUpRight, IconClose, IconFilter, IconHistory, IconReload } from './components/Icons'
+import { CoverArt } from './components/CoverArt'
 import { Sheet } from './components/Sheet'
 import { UndoToast } from './components/UndoToast'
 import {
@@ -11,6 +12,7 @@ import {
   directSpotifyUrl,
   filterAlbumsByGenres,
   loadAlbumPool,
+  spotifyUrlFor,
   studioOnly as studioOnlyAlbums,
   type Album,
 } from './lib/albums'
@@ -29,6 +31,8 @@ import {
   pickNextUnlistened,
   readCollection,
   readGenreFilter,
+  readOpenHistory,
+  readStudioOnly,
   removeFromCollection,
   serializeCollection,
   setLastGenre,
@@ -36,6 +40,9 @@ import {
   toggleWant,
   writeCollection,
   writeGenreFilter,
+  writeOpenHistory,
+  writeStudioOnly,
+  addOpenHistory,
   type CollectionState,
   type CollectionTarget,
 } from './lib/collection'
@@ -62,6 +69,9 @@ export default function App() {
   const [retryTick, setRetryTick] = useState(0)
   const [collection, setCollection] = useState<CollectionState>(EMPTY_COLLECTION)
   const [selectedGenres, setSelectedGenres] = useState<string[]>(() => readGenreFilter())
+  const [studioOnly, setStudioOnly] = useState<boolean>(() => readStudioOnly())
+  const [openHistory, setOpenHistory] = useState<Album[]>(() => readOpenHistory())
+  const [historySheetOpen, setHistorySheetOpen] = useState(false)
   const [history, setHistory] = useState<Album[]>([])
   const [index, setIndex] = useState(0)
   const [emptyReason, setEmptyReason] = useState<'no-match' | 'all-listened' | null>(null)
@@ -181,10 +191,10 @@ export default function App() {
         if (cancelled) return
         const genres = readGenreFilter()
         const state = readCollection(albums)
-        const recommendations = studioOnlyAlbums(albums)
+        const recommendations = studioOnly ? studioOnlyAlbums(albums) : albums
         const daily = chooseDailyAlbum(recommendations, genres, state)
         if (cancelled) return
-        setPool(recommendations)
+        setPool(albums)
         setCollection(state)
         setSelectedGenres(genres)
         setHistory(daily.album ? [daily.album] : [])
@@ -200,7 +210,7 @@ export default function App() {
     return () => {
       cancelled = true
     }
-  }, [retryTick, date])
+  }, [retryTick, date, studioOnly])
 
   const allGenres = useMemo(() => {
     if (!pool) return []
@@ -213,6 +223,11 @@ export default function App() {
     const set = new Set<string>([...allGenres, ...selectedGenres])
     return [...set].sort((left, right) => left.localeCompare(right))
   }, [allGenres, selectedGenres])
+
+  const recommendations = useMemo(() => {
+    if (!pool) return []
+    return studioOnly ? studioOnlyAlbums(pool) : pool
+  }, [pool, studioOnly])
 
   const commitCollection = useCallback((next: CollectionState) => {
     setCollection(next)
@@ -230,9 +245,8 @@ export default function App() {
   const canPrevious = index > 0
 
   const unlistenedForFilter = useMemo(() => {
-    if (!pool) return []
-    return filterAlbumsByGenres(pool, selectedGenres).filter((album) => !inListened(collection, album))
-  }, [pool, selectedGenres, collection])
+    return filterAlbumsByGenres(recommendations, selectedGenres).filter((album) => !inListened(collection, album))
+  }, [recommendations, selectedGenres, collection])
 
   const canShuffle = Boolean(
     currentAlbum && unlistenedForFilter.some((album) => album.id !== currentAlbum.id),
@@ -256,14 +270,14 @@ export default function App() {
       }
       setPath(next)
       window.scrollTo({ top: 0 })
-      if (route === 'today' && pool && (!currentAlbum || inListened(collection, currentAlbum))) {
-        const nextDaily = chooseDailyAlbum(pool, selectedGenres, collection)
+      if (route === 'today' && recommendations.length > 0 && (!currentAlbum || inListened(collection, currentAlbum))) {
+        const nextDaily = chooseDailyAlbum(recommendations, selectedGenres, collection)
         setHistory(nextDaily.album ? [nextDaily.album] : [])
         setIndex(0)
         setEmptyReason(emptyReasonFor(nextDaily))
       }
     },
-    [path, pool, currentAlbum, collection, selectedGenres],
+    [path, recommendations, currentAlbum, collection, selectedGenres],
   )
 
   function applyGenres(genres: string[]) {
@@ -272,16 +286,16 @@ export default function App() {
     setSelectedGenres(clean)
     writeGenreFilter(clean)
     setGenreSheetOpen(false)
-    if (!pool) return
+    if (recommendations.length === 0) return
     if (
       sameFilter &&
       currentAlbum &&
       !inListened(collection, currentAlbum) &&
-      filterAlbumsByGenres(pool, clean).some((album) => album.id === currentAlbum.id)
+      filterAlbumsByGenres(recommendations, clean).some((album) => album.id === currentAlbum.id)
     ) {
       return
     }
-    const result = chooseDailyAlbum(pool, clean, collection)
+    const result = chooseDailyAlbum(recommendations, clean, collection)
     setHistory(result.album ? [result.album] : [])
     setIndex(0)
     setEmptyReason(emptyReasonFor(result))
@@ -304,6 +318,16 @@ export default function App() {
 
   function handlePrevious() {
     if (index > 0) setIndex(index - 1)
+  }
+
+  function handleStudioOnlyToggle() {
+    const next = !studioOnly
+    setStudioOnly(next)
+    writeStudioOnly(next)
+  }
+
+  function handleSpotifyOpen(album: Album) {
+    setOpenHistory((current) => addOpenHistory(album, current))
   }
 
   function handleSave() {
@@ -350,7 +374,7 @@ export default function App() {
 
     const nextCollection = moveAlbumTo(previousCollection, current, 'listened')
     commitCollection(nextCollection)
-    const nextAlbum = pickNextUnlistened(pool, selectedGenres, nextCollection, current.id)
+    const nextAlbum = pickNextUnlistened(recommendations, selectedGenres, nextCollection, current.id)
 
     if (nextAlbum) {
       setHistory(previousHistory.slice(0, previousIndex + 1).concat(nextAlbum))
@@ -515,6 +539,7 @@ export default function App() {
         onListened={requestListened}
         onAllGenres={() => applyGenres([])}
         onGoCollection={() => navigate('collection')}
+        onSpotifyOpen={handleSpotifyOpen}
       />
     )
   } else {
@@ -527,6 +552,7 @@ export default function App() {
         onRemoveAlbum={handleRemoveAlbum}
         onExport={handleExport}
         onImportFile={(file) => void handleImportFile(file)}
+        onSpotifyOpen={handleSpotifyOpen}
       />
     )
   }
@@ -562,16 +588,27 @@ export default function App() {
         <header className="topbar">
           <Brand />
           {route === 'today' ? (
-            <button
-              className="tool-btn genre-tool"
-              type="button"
-              onClick={() => setGenreSheetOpen(true)}
-              disabled={!pool || loading}
-            >
-              <IconFilter size={16} />
-              <span>Genre</span>
-              {genreCount > 0 ? <span className="tool-count">{genreCount}</span> : null}
-            </button>
+            <div className="topbar-tools">
+              <button
+                className="tool-btn genre-tool"
+                type="button"
+                onClick={() => setGenreSheetOpen(true)}
+                disabled={!pool || loading}
+              >
+                <IconFilter size={16} />
+                <span>Genre</span>
+                {genreCount > 0 ? <span className="tool-count">{genreCount}</span> : null}
+              </button>
+              <button
+                className="tool-btn history-tool"
+                type="button"
+                onClick={() => setHistorySheetOpen(true)}
+              >
+                <IconHistory size={16} />
+                <span>History</span>
+                {openHistory.length > 0 ? <span className="tool-count">{openHistory.length}</span> : null}
+              </button>
+            </div>
           ) : null}
         </header>
         <main className="main">{mainContent}</main>
@@ -583,9 +620,62 @@ export default function App() {
         <GenreSheet
           genres={genreOptions}
           selected={selectedGenres}
+          studioOnly={studioOnly}
+          onToggleStudioOnly={handleStudioOnlyToggle}
           onClose={() => setGenreSheetOpen(false)}
           onApply={applyGenres}
         />
+      )}
+
+      {historySheetOpen && (
+        <Sheet
+          title="Recently opened"
+          onClose={() => setHistorySheetOpen(false)}
+          footer={
+            openHistory.length > 0 ? (
+              <button
+                className="btn btn-secondary menu-btn"
+                type="button"
+                onClick={() => {
+                  setOpenHistory([])
+                  writeOpenHistory([])
+                }}
+              >
+                Clear history
+              </button>
+            ) : undefined
+          }
+        >
+          {openHistory.length === 0 ? (
+            <div className="sheet-state">
+              <h3>No history yet</h3>
+              <p>Albums you open in Spotify will show up here.</p>
+            </div>
+          ) : (
+            <ul className="sheet-list">
+              {openHistory.map((album) => (
+                <li className="sheet-row" key={album.id}>
+                  <CoverArt src={album.coverUrl} title={album.title} className="sheet-row-cover" iconSize={20} />
+                  <div className="sheet-row-info">
+                    <span className="sheet-row-title">{album.title}</span>
+                    <span className="sheet-row-artist">{album.artist}</span>
+                  </div>
+                  <a
+                    className="icon-btn spotify-link"
+                    href={spotifyUrlFor(album)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => handleSpotifyOpen(album)}
+                    aria-label={`Open ${album.title} in Spotify`}
+                    title="Spotify"
+                  >
+                    <IconArrowUpRight size={17} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Sheet>
       )}
 
       {confirmListened && (

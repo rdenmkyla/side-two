@@ -15,9 +15,10 @@ type Props = {
   onRemoveAlbum: (album: Album, from: CollectionTarget) => void
   onExport: () => void
   onImportFile: (file: File) => void
+  onSpotifyOpen?: (album: Album) => void
 }
 
-export function CollectionPage({ collection, allGenres, onAddAlbum, onMoveAlbum, onRemoveAlbum, onExport, onImportFile }: Props) {
+export function CollectionPage({ collection, allGenres, onAddAlbum, onMoveAlbum, onRemoveAlbum, onExport, onImportFile, onSpotifyOpen }: Props) {
   const [tab, setTab] = useState<CollectionTarget>('want')
   const [query, setQuery] = useState('')
   const [genreFilter, setGenreFilter] = useState<string[]>([])
@@ -182,6 +183,7 @@ export function CollectionPage({ collection, allGenres, onAddAlbum, onMoveAlbum,
                   href={spotifyUrlFor(album)}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => onSpotifyOpen?.(album)}
                   aria-label={`Open ${album.title} in Spotify`}
                   title="Spotify"
                 >

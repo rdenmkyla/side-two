@@ -7,11 +7,13 @@ type Props = {
   genres: string[]
   selected: string[]
   title?: string
+  studioOnly?: boolean
+  onToggleStudioOnly?: () => void
   onApply: (genres: string[]) => void
   onClose: () => void
 }
 
-export function GenreSheet({ genres, selected, title = 'Filter by Genre', onApply, onClose }: Props) {
+export function GenreSheet({ genres, selected, title = 'Filter by Genre', studioOnly = false, onToggleStudioOnly, onApply, onClose }: Props) {
   const [draft, setDraft] = useState<string[]>(selected)
   const [query, setQuery] = useState('')
 
@@ -67,6 +69,24 @@ export function GenreSheet({ genres, selected, title = 'Filter by Genre', onAppl
           </button>
         ) : null}
       </div>
+
+      {onToggleStudioOnly ? (
+        <button
+          className={`studio-toggle${studioOnly ? ' studio-toggle-on' : ''}`}
+          type="button"
+          role="switch"
+          aria-checked={studioOnly}
+          onClick={onToggleStudioOnly}
+        >
+          <span className="studio-toggle-text">
+            <span className="studio-toggle-title">Studio only</span>
+            <span className="studio-toggle-hint">Hide live albums, EPs and concerts</span>
+          </span>
+          <span className="studio-toggle-track" aria-hidden="true">
+            <span className="studio-toggle-thumb" />
+          </span>
+        </button>
+      ) : null}
 
       <p className="sheet-hint">Choose one or more genres. Leave all unselected to see all genres.</p>
       <div className="chip-wrap sheet-chips" role="group" aria-label="Genres">

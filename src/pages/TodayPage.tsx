@@ -16,6 +16,7 @@ type Props = {
   onListened: () => void
   onAllGenres: () => void
   onGoCollection: () => void
+  onSpotifyOpen: (album: Album) => void
 }
 
 export function TodayPage({
@@ -32,6 +33,7 @@ export function TodayPage({
   onListened,
   onAllGenres,
   onGoCollection,
+  onSpotifyOpen,
 }: Props) {
   const year = album ? displayYear(album) : null
   const genre = album ? genreLabel(album) : ''
@@ -60,6 +62,7 @@ export function TodayPage({
                 href={spotifyUrlFor(album)}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => onSpotifyOpen(album)}
               >
                 Open in Spotify
                 <IconArrowUpRight size={18} />

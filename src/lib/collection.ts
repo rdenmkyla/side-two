@@ -22,6 +22,8 @@ export const COLLECTION_KEY = 'side-two:collection'
 export const GENRES_KEY = 'side-two:today-genres'
 export const LAST_PICKS_KEY = 'side-two:last-picks'
 export const LAST_GENRES_KEY = 'side-two:last-genres'
+export const STUDIO_ONLY_KEY = 'side-two:studio-only'
+export const OPEN_HISTORY_KEY = 'side-two:open-history'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
@@ -442,6 +444,51 @@ export function writeGenreFilter(genres: string[]): void {
   }
 }
 
+// ----- Studio-only filter persistence (default ON) -----
+
+export function readStudioOnly(): boolean {
+  const raw = readJson(STUDIO_ONLY_KEY)
+  return raw !== false
+}
+
+export function writeStudioOnly(value: boolean): void {
+  try {
+    localStorage.setItem(STUDIO_ONLY_KEY, JSON.stringify(value))
+  } catch {
+    // ignore
+  }
+}
+
+// ----- Recently opened albums (History) -----
+
+export function readOpenHistory(): Album[] {
+  const raw = readJson(OPEN_HISTORY_KEY)
+  if (!Array.isArray(raw)) return []
+  const result: Album[] = []
+  for (const item of raw) {
+    const album = normalizeAlbum(item)
+    if (!album) continue
+    if (result.some((existing) => albumMatches(existing, album))) continue
+    result.push(album)
+    if (result.length >= 100) break
+  }
+  return result
+}
+
+export function writeOpenHistory(albums: Album[]): void {
+  try {
+    localStorage.setItem(OPEN_HISTORY_KEY, JSON.stringify(albums.slice(0, 100)))
+  } catch {
+    // ignore
+  }
+}
+
+export function addOpenHistory(album: Album, current?: Album[]): Album[] {
+  const base = current ?? readOpenHistory()
+  const next = [album, ...base.filter((item) => !albumMatches(item, album))].slice(0, 100)
+  writeOpenHistory(next)
+  return next
+}
 export function genresKey(genres: string[]): string {
   return genres.length === 0 ? 'all' : [...genres].sort((left, right) => left.localeCompare(right)).join('|')
 }
