@@ -191,7 +191,8 @@ export default function App() {
         if (cancelled) return
         const genres = readGenreFilter()
         const state = readCollection(albums)
-        const recommendations = studioOnly ? studioOnlyAlbums(albums) : albums
+        const studio = readStudioOnly()
+        const recommendations = studio ? studioOnlyAlbums(albums) : albums
         const daily = chooseDailyAlbum(recommendations, genres, state)
         if (cancelled) return
         setPool(albums)
@@ -210,7 +211,7 @@ export default function App() {
     return () => {
       cancelled = true
     }
-  }, [retryTick, date, studioOnly])
+  }, [retryTick, date])
 
   const allGenres = useMemo(() => {
     if (!pool) return []
@@ -219,15 +220,16 @@ export default function App() {
     return [...set].sort((left, right) => left.localeCompare(right))
   }, [pool])
 
-  const genreOptions = useMemo(() => {
-    const set = new Set<string>([...allGenres, ...selectedGenres])
-    return [...set].sort((left, right) => left.localeCompare(right))
-  }, [allGenres, selectedGenres])
-
   const recommendations = useMemo(() => {
     if (!pool) return []
     return studioOnly ? studioOnlyAlbums(pool) : pool
   }, [pool, studioOnly])
+
+  const genreOptions = useMemo(() => {
+    const set = new Set<string>(selectedGenres)
+    for (const album of recommendations) for (const genre of album.genres) set.add(genre)
+    return [...set].sort((left, right) => left.localeCompare(right))
+  }, [recommendations, selectedGenres])
 
   const commitCollection = useCallback((next: CollectionState) => {
     setCollection(next)
@@ -324,10 +326,27 @@ export default function App() {
     const next = !studioOnly
     setStudioOnly(next)
     writeStudioOnly(next)
+    if (!pool) return
+    const nextPool = next ? studioOnlyAlbums(pool) : pool
+    if (
+      currentAlbum &&
+      !inListened(collection, currentAlbum) &&
+      nextPool.some((album) => album.id === currentAlbum.id)
+    ) {
+      setHistory([currentAlbum])
+      setIndex(0)
+      setEmptyReason(null)
+      return
+    }
+    const result = chooseDailyAlbum(nextPool, selectedGenres, collection)
+    setHistory(result.album ? [result.album] : [])
+    setIndex(0)
+    setEmptyReason(emptyReasonFor(result))
   }
 
   function handleSpotifyOpen(album: Album) {
-    setOpenHistory((current) => addOpenHistory(album, current))
+    const next = addOpenHistory(album, openHistory)
+    setOpenHistory(next)
   }
 
   function handleSave() {
