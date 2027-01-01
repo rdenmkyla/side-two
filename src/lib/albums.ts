@@ -280,3 +280,44 @@ export function formatTodayId(date: Date): string {
 export function metaLine(album: Album): string {
   return [displayYear(album), kindLabel(album), genreLabel(album)].filter(Boolean).join(' \u00b7 ')
 }
+
+const LIVE_TITLE_PATTERNS: RegExp[] = [
+  /\(\s*live\b/i,
+  /\[\s*live\b/i,
+  /\([^)]*\blive\b[^)]*\)/i,
+  /\blive\s+(?:at|from|in|on|@|with)\b/i,
+  /\blive\s+à\s+/i,
+  /\blive\s+'?\d{2,4}\b/i,
+  /\blive\s+(?:[A-Z][A-Za-z.]+\s+){1,4}'?\d{2,4}\b/,
+  /\blive\s+\d{2}\s*\/\s*\d{2}\b/i,
+  /\bunplugged\b/i,
+  /\bin concert\b/i,
+  /\bconcerts?\b/i,
+  /\blive\s*!/i,
+  /\blive\s*[.]?\s*$/i,
+  /\blive\s+(?:album|concert|recording|recordings|sessions?|versions?|experience|ep|performance|tour)\b/i,
+  /\blive\s*(?:&\s*\w|and\s+\w)/i,
+  /\blive\s+(?:after|era|home|infinity|is|world|nude)\b/i,
+  /\baudiotree live\b/i,
+  /\bpresents live\b/i,
+  /\bfestival live\b/i,
+  /^\s*live[:\-–—]/i,
+  /\blive\s*\.\.\./i,
+  /\blive\s*\(/i,
+  /\bl\.i\.v\.e\.?\b/i,
+  /\balive\s+(?:19|20)\d{2}\b/i,
+  /\bblues\s+alive\b/i,
+  /\bit'?s\s+alive\b/i,
+  /\bcovered:\s*alive\b/i,
+]
+
+export function isLiveTitle(title: string): boolean {
+  const value = String(title ?? '')
+  if (!value) return false
+  if (/\b(?:to|you|shall|we|they|who|long|i|will)\s+live[.]?\s*$/i.test(value)) return false
+  return LIVE_TITLE_PATTERNS.some((pattern) => pattern.test(value))
+}
+
+export function studioOnly(albums: Album[]): Album[] {
+  return albums.filter((album) => !isLiveTitle(album.title))
+}

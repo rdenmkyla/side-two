@@ -11,6 +11,7 @@ import {
   directSpotifyUrl,
   filterAlbumsByGenres,
   loadAlbumPool,
+  studioOnly as studioOnlyAlbums,
   type Album,
 } from './lib/albums'
 import {
@@ -180,9 +181,10 @@ export default function App() {
         if (cancelled) return
         const genres = readGenreFilter()
         const state = readCollection(albums)
-        const daily = chooseDailyAlbum(albums, genres, state)
+        const recommendations = studioOnlyAlbums(albums)
+        const daily = chooseDailyAlbum(recommendations, genres, state)
         if (cancelled) return
-        setPool(albums)
+        setPool(recommendations)
         setCollection(state)
         setSelectedGenres(genres)
         setHistory(daily.album ? [daily.album] : [])
