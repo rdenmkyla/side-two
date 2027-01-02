@@ -43,13 +43,13 @@ export function TodayPage({
     <section className="today" aria-label="Album of the day">
       {album ? (
         <>
-          <div className="cover-stage" key={album.id}>
+          <div className="cover-stage" key={`cover-${album.id}`}>
             <div className="cover-wrap">
               <CoverArt src={album.coverUrl} title={album.title} className="cover" iconSize={44} eager />
             </div>
           </div>
 
-          <div className="album-info" key={album.id}>
+          <div className="album-info" key={`info-${album.id}`}>
             <h1 className="album-title">{album.title}</h1>
             <p className="album-artist">{album.artist}</p>
             {parts.length > 0 ? <p className="album-meta">{parts.join(' \u00b7 ')}</p> : null}
