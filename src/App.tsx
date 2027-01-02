@@ -672,8 +672,12 @@ export default function App() {
             </div>
           ) : (
             <ul className="sheet-list">
-              {openHistory.map((album) => (
-                <li className="sheet-row" key={album.id}>
+              {openHistory.map((album, index) => (
+                <li
+                  className="sheet-row"
+                  key={album.id}
+                  style={{ animationDelay: `${Math.min(index, 10) * 25}ms` }}
+                >
                   <CoverArt src={album.coverUrl} title={album.title} className="sheet-row-cover" iconSize={20} />
                   <div className="sheet-row-info">
                     <span className="sheet-row-title">{album.title}</span>

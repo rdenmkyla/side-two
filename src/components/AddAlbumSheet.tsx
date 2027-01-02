@@ -105,12 +105,16 @@ export function AddAlbumSheet({ collection, onAdd, onClose }: Props) {
         </ul>
       ) : results.length > 0 ? (
         <ul className="sheet-list">
-          {results.map((album) => {
+          {results.map((album, index) => {
             const status = collectionStatus(collection, album)
             const year = displayYear(album)
             const meta = [year, kindLabel(album)].filter(Boolean).join(' \u00b7 ')
             return (
-              <li className="sheet-row" key={album.id}>
+              <li
+                className="sheet-row"
+                key={album.id}
+                style={{ animationDelay: `${Math.min(index, 10) * 25}ms` }}
+              >
                 <CoverArt src={album.coverUrl} title={album.title} className="sheet-row-cover" iconSize={20} />
                 <div className="sheet-row-info">
                   <span className="sheet-row-title">{album.title}</span>

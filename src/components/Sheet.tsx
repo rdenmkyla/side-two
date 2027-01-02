@@ -9,9 +9,10 @@ type Props = {
   children: ReactNode
   footer?: ReactNode
   labelledBy?: string
+  panelClassName?: string
 }
 
-export function Sheet({ title, onClose, children, footer, labelledBy = 'sheet-title' }: Props) {
+export function Sheet({ title, onClose, children, footer, labelledBy = 'sheet-title', panelClassName }: Props) {
   const sheetRef = useRef<HTMLElement>(null)
   const requestClose = useOverlayBack(true, onClose)
 
@@ -63,7 +64,7 @@ export function Sheet({ title, onClose, children, footer, labelledBy = 'sheet-ti
   return createPortal(
     <div className="sheet-backdrop" role="presentation" onClick={requestClose}>
       <section
-        className="sheet"
+        className={`sheet${panelClassName ? ` ${panelClassName}` : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}

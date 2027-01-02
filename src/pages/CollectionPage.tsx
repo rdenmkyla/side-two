@@ -145,7 +145,7 @@ export function CollectionPage({ collection, allGenres, onAddAlbum, onMoveAlbum,
         ))}
       </div>
 
-      <div className="collection-content">
+      <div className="collection-content" key={tab}>
         {items.length === 0 ? (
           <div className="empty-card">
             <h2>{tab === 'want' ? 'Nothing in Want to listen yet' : 'Nothing in Listened yet'}</h2>
@@ -256,6 +256,7 @@ export function CollectionPage({ collection, allGenres, onAddAlbum, onMoveAlbum,
 
       {albumMenu && (
         <Sheet
+          panelClassName="sheet-album-menu"
           title={
             confirmAction === 'move'
               ? 'Move album?'
@@ -303,31 +304,33 @@ export function CollectionPage({ collection, allGenres, onAddAlbum, onMoveAlbum,
               <span className="sheet-row-artist">{albumMenu.artist}</span>
             </div>
           </div>
-          {confirmAction ? (
-            <p className="confirm-message">
-              {confirmAction === 'move'
-                ? `Move "${albumMenu.title}" to ${otherLabel[tab]}?`
-                : `Remove "${albumMenu.title}" from ${tab === 'want' ? 'Want to listen' : 'Listened'}?`}
-            </p>
-          ) : (
-            <div className="menu-list">
-              <button
-                className="btn btn-secondary menu-btn"
-                type="button"
-                onClick={() => setConfirmAction('move')}
-              >
-                Move to {otherLabel[tab]}
-              </button>
-              <button
-                className="btn btn-secondary menu-btn menu-btn-danger"
-                type="button"
-                onClick={() => setConfirmAction('remove')}
-              >
-                <IconClose size={15} />
-                Remove
-              </button>
-            </div>
-          )}
+          <div className="menu-swap" key={confirmAction ?? 'options'}>
+            {confirmAction ? (
+              <p className="confirm-message">
+                {confirmAction === 'move'
+                  ? `Move "${albumMenu.title}" to ${otherLabel[tab]}?`
+                  : `Remove "${albumMenu.title}" from ${tab === 'want' ? 'Want to listen' : 'Listened'}?`}
+              </p>
+            ) : (
+              <div className="menu-list">
+                <button
+                  className="btn btn-secondary menu-btn"
+                  type="button"
+                  onClick={() => setConfirmAction('move')}
+                >
+                  Move to {otherLabel[tab]}
+                </button>
+                <button
+                  className="btn btn-secondary menu-btn menu-btn-danger"
+                  type="button"
+                  onClick={() => setConfirmAction('remove')}
+                >
+                  <IconClose size={15} />
+                  Remove
+                </button>
+              </div>
+            )}
+          </div>
         </Sheet>
       )}
     </section>
